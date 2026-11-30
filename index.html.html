@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Dashboard CRM · Jornadas e Ações</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --card: #ffffff;
+      --tx: #0f1b3d;
+      --mu: #6b7490;
+      --bd: #e5e8f0;
+      --bl: #3b6cf0;
+      --pu: #7c5cf0;
+      --gr: #16a34a;
+      --am: #d97706;
+      --rd: #dc2626;
+      --ac: #14264f;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1226;
+        --card: #161d38;
+        --tx: #e8ecf8;
+        --mu: #97a0bd;
+        --bd: #262f52;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    nav {
+      width: 224px;
+      background: #14264f;
+      color: #cfd8f5;
+      padding: 18px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    nav h1 { font-size: 15px; color: #fff; margin: 0 8px 16px; line-height: 1.3; }
+    nav a {
+      display: block;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 3px;
+      transition: background .15s;
+      user-select: none;
+    }
+    nav a:hover { background: #ffffff18; }
+    nav a.on { background: #fff; color: #14264f; font-weight: 600; }
+
+    .nav-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid #ffffff20;
+    }
+    .nav-actions button {
+      width: 100%;
+      text-align: left;
+      font-size: 12px;
+      padding: 8px 10px;
+      background: #ffffff14;
+      color: #fff;
+      border: 1px solid #ffffff24;
+      border-radius: 8px;
+    }
+    .nav-actions button:hover { background: #ffffff26; }
+    .nav-actions button.btn-new {
+      background: var(--bl);
+      border-color: var(--bl);
+      font-weight: 600;
+      text-align: center;
+      font-size: 13px;
+      padding: 10px;
+      margin-bottom: 4px;
+    }
+    .nav-actions button.btn-new:hover { filter: brightness(1.08); }
+
+    /* Main */
+    main { flex: 1; min-width: 0; padding: 18px 22px; }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    h2 { margin: 0; font-size: 21px; }
+    .sub { color: var(--mu); margin-bottom: 12px; font-size: 13px; }
+
+    .fb { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; align-items: center; }
+    select, input, textarea, button {
+      font: inherit;
+      padding: 7px 10px;
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--tx);
+    }
+    button { cursor: pointer; transition: opacity .15s, border-color .15s; }
+    button:hover { border-color: var(--bl); }
+    button.p { background: var(--bl); color: #fff; border-color: var(--bl); font-weight: 600; }
+    button.danger { background: #dc262615; color: var(--rd); border-color: #dc262640; }
+
+    .g { display: grid; gap: 12px; }
+    .exec-k { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .k { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+    .c2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--mu);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    /* Cards Executivos */
+    .ecard {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ecard::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--bl);
+    }
+    .ecard.c-gr::before { background: var(--gr); }
+    .ecard.c-pu::before { background: var(--pu); }
+    .ecard .elbl {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--mu);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ecard .big-num {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.1;
+      cursor: pointer;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .ecard .big-num:hover { color: var(--bl); }
+    .ecard .sub-note { font-size: 12px; color: var(--mu); margin-top: 4px; }
+
+    .split-sec { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--bd); }
+    .split-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--mu);
+      margin-bottom: 5px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .chip-btn:hover { border-color: var(--bl); color: var(--bl); }
+    .chip-btn b { font-weight: 700; }
+
+    .last-upd-box {
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .last-upd-box:hover { border-color: var(--gr); }
+
+    /* KPIs Secundários */
+    .kp { cursor: pointer; transition: border-color .15s, transform .1s; }
+    .kp:hover { border-color: var(--bl); transform: translateY(-1px); }
+    .kp b { font-size: 24px; display: block; }
+    .kp span { color: var(--mu); font-size: 12px; }
+
+    /* Barras e Gráficos */
+    .br {
+      display: grid;
+      grid-template-columns: 115px 1fr 38px;
+      gap: 8px;
+      align-items: center;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    .br i {
+      display: block;
+      height: 9px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, var(--ac), var(--bl));
+    }
+    .br:hover span { color: var(--bl); }
+    .br b { text-align: right; font-size: 13px; }
+    .br span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .st { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--bd); margin-top: 4px; }
+    .st i { display: block; }
+
+    .mo { display: flex; gap: 4px; align-items: flex-end; height: 120px; }
+    .mo div { flex: 1; text-align: center; font-size: 10px; color: var(--mu); }
+    .mo i { display: block; background: var(--pu); border-radius: 4px 4px 0 0; margin-bottom: 3px; }
+
+    /* Funil Visual */
+    .funnel-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 6px 0; }
+    .funnel-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+      transition: transform .15s;
+    }
+    .funnel-stage:hover { transform: scale(1.015); }
+    .funnel-stage small { font-weight: 400; opacity: .9; font-size: 11px; display: block; }
+
+    /* Tabela */
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--mu);
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--bd);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    th:hover { color: var(--bl); }
+    td { padding: 8px; border-bottom: 1px solid var(--bd); vertical-align: middle; font-size: 13px; }
+    tr[data-k]:hover td { background: #7c5cf012; cursor: pointer; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .warn { color: #c2410c; font-size: 12px; font-weight: 500; }
+
+    /* Calendário */
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal > div {
+      min-height: 84px;
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      padding: 4px;
+      font-size: 11px;
+      background: var(--card);
+    }
+    .cal .h { min-height: 0; border: 0; background: none; color: var(--mu); text-align: center; font-weight: 600; }
+    .ch {
+      display: block;
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 5px;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+      font-size: 10px;
+    }
+
+    /* Drawer Lateral (Detalhe) */
+    #dr {
+      position: fixed;
+      right: 0; top: 0; bottom: 0;
+      width: min(460px, 100%);
+      background: var(--card);
+      border-left: 1px solid var(--bd);
+      box-shadow: -8px 0 30px #0003;
+      padding: 20px;
+      overflow-y: auto;
+      display: none;
+      z-index: 20;
+    }
+    #dr dt { color: var(--mu); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-top: 10px; font-weight: 600; }
+    #dr dd { margin: 2px 0 0; word-break: break-word; font-size: 14px; }
+
+    /* Pop-up Modal Centralizado */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 35, 0.62);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      width: min(680px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: popIn .16s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fgrid .full { grid-column: 1 / -1; }
+    .fgroup { display: flex; flex-direction: column; gap: 4px; }
+    .fgroup label { font-size: 12px; font-weight: 600; color: var(--mu); }
+    .fgroup input, .fgroup select, .fgroup textarea { width: 100%; }
+
+    .preview-tag {
+      background: var(--bg);
+      border: 1px dashed var(--bl);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--tx);
+    }
+
+    /* Checklist QA */
+    .qa-box {
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .qa-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 6px; margin-top: 6px; }
+    .qa-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+    }
+    .qa-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--gr); cursor: pointer; }
+
+    /* Tags de Filtro Ativo */
+    .ftag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #3b6cf018;
+      color: var(--bl);
+      border: 1px solid #3b6cf040;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #14264f;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 6px 20px #0004;
+      z-index: 90;
+      display: none;
+    }
+
+    .mob-nav { display: none; width: 100%; margin-bottom: 10px; }
+    @media (max-width: 780px) {
+      nav { display: none; }
+      .mob-nav { display: flex; gap: 8px; }
+      .br { grid-template-columns: 85px 1fr 34px; }
+      .fgrid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Modo visualização x editor ===== */
+    body:not(.is-editor) [data-new],
+    body:not(.is-editor) [data-new-tab],
+    body:not(.is-editor) [data-tpl-csv],
+    body:not(.is-editor) [data-imp],
+    body:not(.is-editor) [data-json-imp],
+    body:not(.is-editor) [data-edit],
+    body:not(.is-editor) [data-dup],
+    body:not(.is-editor) [data-del],
+    body:not(.is-editor) [data-del-tab],
+    body:not(.is-editor) [data-edit-funnel], body:not(.is-editor) [data-edtxt] { display: none !important; }
+    body.edit-text [data-tx]:hover { outline: 1px dashed var(--bl); outline-offset: 2px; cursor: text; background: color-mix(in srgb, transparent, var(--bl) 10%); }
+    body.edit-text nav [data-edtxt] { background: var(--bl); color: #fff; }
+    body:not(.is-editor) [data-dr-qa] { pointer-events: none; opacity: .55; }
+    .auth-box { font-size: 11px; color: #cfd8f5; padding: 2px 4px 6px; line-height: 1.5; word-break: break-all; }
+    .auth-box b { color: #fff; }
+    nav .nav-actions button[data-auth] { background: #fff; color: #14264f; font-weight: 600; text-align: center; }
+    .mob-nav button[data-auth] { white-space: nowrap; }
+    #cloudBanner {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      background: #14264f; color: #fff; padding: 8px 14px; border-radius: 10px;
+      font-size: 12.5px; z-index: 9999; display: none; max-width: 92vw; text-align: center;
+      box-shadow: 0 6px 20px #0004;
+    }
+    #cloudBanner.err { background: #b91c1c; }
+    /* ===== v2: tabela editável, colunas, kanban, histórico ===== */
+    .tw { overflow: auto; max-height: 74vh; position: relative; }
+    .tw th { position: sticky; top: 0; z-index: 3; background: var(--card); box-shadow: 0 1px 0 var(--bd); }
+    .tw td.sticky-o, .tw th.sticky-o { position: sticky; left: 0; z-index: 2; background: var(--card); width: 78px; min-width: 78px; padding: 4px; text-align: center; white-space: nowrap; }
+    .tw td.sticky-n, .tw th.sticky-n { position: sticky; left: 78px; z-index: 2; background: var(--card); min-width: 280px; max-width: 360px; box-shadow: 1px 0 0 var(--bd); }
+    .tw th.sticky-o, .tw th.sticky-n { z-index: 4; }
+    tr[data-k]:hover td.sticky-o, tr[data-k]:hover td.sticky-n { background: color-mix(in srgb, var(--card) 92%, var(--pu)); }
+    .tw.compact td { padding: 3px 8px; font-size: 12px; }
+    .tw.compact th { padding: 6px 8px; }
+    .tw.compact .chn i { display: none; }
+    .tw.compact td .sub { display: none; }
+    .open-btn { padding: 2px 7px; border-radius: 6px; font-size: 13px; line-height: 1.2; }
+    .ie-nm { padding: 0 5px; font-size: 11px; border-radius: 6px; opacity: .55; margin-left: 4px; }
+    .ie-nm:hover { opacity: 1; }
+    body.is-editor td.ed:hover { outline: 1px dashed var(--bl); outline-offset: -2px; cursor: text; background: color-mix(in srgb, var(--card) 94%, var(--bl)); }
+    td.ie-on { padding: 3px 4px !important; background: color-mix(in srgb, var(--card) 90%, var(--bl)); }
+    td.ie-on .ie { width: 100%; min-width: 110px; padding: 5px 7px; border: 2px solid var(--bl); border-radius: 7px; }
+    .ie-chan { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 2px solid var(--bl); border-radius: 8px; background: var(--card); min-width: 130px; }
+    .ie-chan label { display: flex; gap: 6px; align-items: center; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+    .ie-chan input { padding: 0; }
+    .ie-chan div { display: flex; gap: 6px; margin-top: 2px; }
+    .chn { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; font-size: 12px; white-space: nowrap; }
+    .chn i { font-style: normal; color: var(--mu); font-size: 11.5px; }
+    .prio { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
+    .prio.p-alta { background: #dc262618; color: var(--rd); border-color: #dc262640; }
+    .prio.p-media { background: #d9770618; color: var(--am); border-color: #d9770640; }
+    .prio.p-baixa { background: #16a34a18; color: var(--gr); border-color: #16a34a40; }
+    .tbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+    .tbar #q { min-width: 240px; flex: 1; max-width: 420px; }
+    .seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 9px; overflow: hidden; }
+    .seg button { border: 0; border-radius: 0; background: var(--card); }
+    .seg button.on { background: var(--bl); color: #fff; font-weight: 600; }
+    .colwrap { position: relative; }
+    .colpanel { position: absolute; right: 0; top: 36px; z-index: 30; background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px #0003; min-width: 210px; max-height: 60vh; overflow: auto; }
+    .colpanel[hidden] { display: none; }
+    .colpanel label { display: flex; gap: 8px; align-items: center; padding: 3px 0; font-size: 13px; cursor: pointer; }
+    .colpanel input { padding: 0; }
+    .kb { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start; padding-bottom: 8px; }
+    .kcol { min-width: 255px; flex: 1 0 255px; background: color-mix(in srgb, var(--bg) 70%, var(--card)); border: 1px solid var(--bd); border-radius: 12px; padding: 8px; }
+    .kcol.over { outline: 2px dashed var(--bl); background: color-mix(in srgb, var(--card) 90%, var(--bl)); }
+    .kh { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 12.5px; padding: 2px 4px 8px; }
+    .kh .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .kh b { margin-left: auto; color: var(--mu); font-weight: 600; }
+    .kbody { display: flex; flex-direction: column; gap: 6px; max-height: 66vh; overflow-y: auto; min-height: 40px; }
+    .kcard { background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 8px 9px; cursor: pointer; }
+    .kcard:hover { border-color: var(--bl); }
+    .kcard.dragging { opacity: .45; }
+    body.is-editor .kcard[draggable="true"] { cursor: grab; }
+    .kt { font-size: 12.5px; font-weight: 600; margin: 5px 0 4px; word-break: break-word; }
+    .km { font-size: 11.5px; color: var(--mu); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+    .ktype { font-size: 10.5px; font-weight: 700; color: var(--mu); text-transform: uppercase; margin-left: 6px; }
+    .kmore { width: 100%; font-size: 12px; }
+    .hist-box { margin-top: 14px; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; }
+    .hist-box > b { font-size: 12px; text-transform: uppercase; color: var(--mu); }
+    .hist-it { padding: 7px 0; border-bottom: 1px dashed var(--bd); font-size: 12.5px; }
+    .hist-it:last-child { border-bottom: 0; }
+    .hist-h { font-weight: 700; color: var(--bl); font-size: 11.5px; margin-bottom: 2px; }
+    .selbox { padding: 0; width: 15px; height: 15px; vertical-align: middle; margin-right: 4px; cursor: pointer; }
+    tr.sel td { background: color-mix(in srgb, var(--card) 88%, var(--bl)); }
+    #bulkBar { position: fixed; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 9000; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: center;
+      background: var(--card); border: 1px solid var(--bl); border-radius: 14px; padding: 10px 14px; box-shadow: 0 12px 34px #0004; max-width: 96vw; font-size: 13px; }
+    #bulkBar[hidden] { display: none; }
+    #bulkBar b { color: var(--bl); }
+    #bulkBar .bk-chan { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+    #bulkBar .bk-chan label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+    #bulkBar .bk-chan input { padding: 0; }
+    .cal > div.cal-over { outline: 2px dashed var(--bl); outline-offset: -2px; background: color-mix(in srgb, var(--card) 90%, var(--bl)); }
+    .ch[draggable="true"] { cursor: grab; }
+    @media (max-width: 780px) {
+      .tw { max-height: none; overflow: visible; }
+      .tw table, .tw tbody, .tw tr, .tw td { display: block; width: 100%; }
+      .tw tr.thr { display: none; }
+      .tw tr[data-k] { border: 1px solid var(--bd); border-radius: 12px; margin-bottom: 10px; padding: 6px 8px; background: var(--card); }
+      .tw td { border: 0; padding: 4px 2px; display: flex; gap: 8px; align-items: baseline; }
+      .tw td::before { content: attr(data-label); flex: 0 0 96px; font-size: 11px; font-weight: 700; color: var(--mu); text-transform: uppercase; }
+      .tw td.sticky-o, .tw td.sticky-n { position: static; min-width: 0; max-width: none; box-shadow: none; text-align: left; width: 100%; }
+      .tw td.sticky-o::before { content: ''; flex: 0; }
+      .tw td.sticky-n::before { content: ''; flex: 0; }
+      .kcol { min-width: 82vw; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="nav"></nav>
+
+<main>
+  <div class="mob-nav">
+    <select id="mobNav" style="flex:1"></select>
+    <button class="p" data-new>+ Novo registro</button>
+    <button data-auth id="mobAuth">🔒 Entrar</button>
+  </div>
+  <div id="app"></div>
+</main>
+
+<aside id="dr"></aside>
+
+<!-- Modal Pop-up Centralizado (Cadastro / Edição) -->
+<div id="modalForm" class="modal-backdrop">
+  <div class="modal-box" id="modalFormContent"></div>
+</div>
+
+<div id="toast"></div>
+<div id="bulkBar" hidden></div>
+<div id="cloudBanner">Conectando ao banco de dados…</div>
+
+<script>
+/* =========================================================================
+   1. CONFIGURAÇÕES, CORES DE MARCA, CHECKLIST QA E PADRÃO DE IMPORTAÇÃO
+   ========================================================================= */
+const STORAGE_KEY = 'crm_dashboard_unificado_clean_v1';
+const CUSTOM_TABS_KEY = 'crm_dashboard_custom_tabs_v1';
+const CUSTOM_FUNNELS_KEY = 'crm_dashboard_custom_funnels_v1';
+const NI = 'Não informado';
+const T0 = new Date();
+T0.setHours(0, 0, 0, 0);
+
+const BASE_SQUADS = ['Graduação', 'Pós-Graduação', 'Medicina'];
+let CUSTOM_SQUADS = [];
+let CUSTOM_FUNNELS = {};
+
+/* Estado de edição (controlado pelo login do Firebase) */
+let IS_EDITOR = false;
+let LABELS = {};
+let EDIT_TEXT = false;
+let EDITOR_EMAIL = '';
+let SYNC_TXT = 'Conectando…';
+
+function guardEdit() {
+  if (IS_EDITOR) return true;
+  showToast('Entre como editor para alterar os dados.');
+  if (window.__cloud && window.__cloud.resync) window.__cloud.resync();
+  return false;
+}
+
+function loadCustomSquads() {
+  CUSTOM_SQUADS = [];
+  CUSTOM_FUNNELS = {};
+}
+
+function pushConfig() {
+  if (!guardEdit()) return;
+  if (window.__cloud && window.__cloud.pushConfig) window.__cloud.pushConfig(CUSTOM_SQUADS, CUSTOM_FUNNELS, LABELS);
+}
+
+function saveCustomSquads() { pushConfig(); }
+function saveCustomFunnels() { pushConfig(); }
+
+function getAllSquads() {
+  const fromRecords = D.map(r => r.squad).filter(Boolean);
+  return [...new Set([...BASE_SQUADS, ...CUSTOM_SQUADS, ...fromRecords])];
+}
+
+function getBrandStyle(marca) {
+  const m = (marca || '').toLowerCase();
+  if (m.includes('anhanguera')) {
+    return { bg: '#ea580c', lightBg: '#ea580c18', border: '#ea580c55', text: '#ea580c' }; // Laranja
+  }
+  if (m.includes('unopar')) {
+    return { bg: '#2563eb', lightBg: '#2563eb18', border: '#2563eb55', text: '#2563eb' }; // Azul
+  }
+  return null;
+}
+
+function brandBadge(marca) {
+  const st = getBrandStyle(marca);
+  if (!st) return e(marca || NI);
+  return `<span class="brand-tag" style="background:${st.lightBg};color:${st.text};border:1px solid ${st.border}">● ${e(marca)}</span>`;
+}
+
+const FUNNELS = {
+  'Graduação': [
+    { key: 'Leads', label: '1. Leads', desc: 'Topo · Captação e Inscritos', width: '100%', bg: 'linear-gradient(90deg, #1e3a8a, #3b6cf0)' },
+    { key: 'PDP', label: '2. PDP (Pendente de Prova)', desc: 'Aguardando realização de prova', width: '88%', bg: 'linear-gradient(90deg, #3730a3, #6366f1)' },
+    { key: 'PDM', label: '3. PDM (Pendente de Matrícula)', desc: 'Aprovado aguardando matrícula', width: '76%', bg: 'linear-gradient(90deg, #5b21b6, #7c5cf0)' },
+    { key: 'PDA', label: '4. PDA (Pendente de Aceite)', desc: 'Aguardando aceite de contrato', width: '64%', bg: 'linear-gradient(90deg, #0369a1, #0284c7)' },
+    { key: 'Matriculado', label: '5. Matriculado', desc: 'Fundo · Conversão Finalizada', width: '52%', bg: 'linear-gradient(90deg, #0f766e, #16a34a)' }
+  ],
+  'Medicina': [
+    { key: 'Leads', label: '1. Leads', desc: 'Topo · Captação Medicina', width: '100%', bg: 'linear-gradient(90deg, #1e3a8a, #3b6cf0)' },
+    { key: 'PDP', label: '2. PDP (Pendente de Prova)', desc: 'Aguardando prova / ENEM', width: '88%', bg: 'linear-gradient(90deg, #3730a3, #6366f1)' },
+    { key: 'PDM', label: '3. PDM (Pendente de Matrícula)', desc: 'Aprovado aguardando matrícula', width: '76%', bg: 'linear-gradient(90deg, #5b21b6, #7c5cf0)' },
+    { key: 'PDA', label: '4. PDA (Pendente de Aceite)', desc: 'Aguardando aceite de contrato', width: '64%', bg: 'linear-gradient(90deg, #0369a1, #0284c7)' },
+    { key: 'Matriculado', label: '5. Matriculado', desc: 'Fundo · Matriculado Medicina', width: '52%', bg: 'linear-gradient(90deg, #0f766e, #16a34a)' }
+  ],
+  'Pós-Graduação': [
+    { key: 'Leads', label: '1. Leads', desc: 'Topo · Captação e Pop-up', width: '100%', bg: 'linear-gradient(90deg, #1e3a8a, #3b6cf0)' },
+    { key: 'PMA', label: '2. PMA', desc: 'Meio · Inscritos e Pagamento', width: '80%', bg: 'linear-gradient(90deg, #4f46e5, #7c5cf0)' },
+    { key: 'Matrícula', label: '3. Matrícula', desc: 'Fundo · Conversão Final', width: '62%', bg: 'linear-gradient(90deg, #0f766e, #16a34a)' }
+  ]
+};
+
+function getSquadFunnelStages(squadName) {
+  if (CUSTOM_FUNNELS[squadName] && Array.isArray(CUSTOM_FUNNELS[squadName]) && CUSTOM_FUNNELS[squadName].length) {
+    const widths = ['100%', '88%', '76%', '64%', '54%', '46%'];
+    const bgs = [
+      'linear-gradient(90deg, #1e3a8a, #3b6cf0)',
+      'linear-gradient(90deg, #3730a3, #6366f1)',
+      'linear-gradient(90deg, #5b21b6, #7c5cf0)',
+      'linear-gradient(90deg, #0369a1, #0284c7)',
+      'linear-gradient(90deg, #0f766e, #16a34a)',
+      'linear-gradient(90deg, #15803d, #22c55e)'
+    ];
+    return CUSTOM_FUNNELS[squadName].map((st, idx) => ({
+      key: st.key,
+      label: `${idx + 1}. ${st.key}`,
+      desc: st.desc || 'Etapa personalizada',
+      width: widths[idx % widths.length],
+      bg: bgs[idx % bgs.length]
+    }));
+  }
+  return FUNNELS[squadName] || null;
+}
+
+const QA_ITEMS = [
+  { key: 'id_testes', label: 'ID Jornada testes' },
+  { key: 'copy', label: 'Copy' },
+  { key: 'taxonomia', label: 'Taxonomia' },
+  { key: 'testes', label: 'Testes' },
+  { key: 'documentacao', label: 'Documentação' }
+];
+
+const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+const pd = s => {
+  const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || '');
+  if (!m) {
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec((s || '').trim());
+    if (!iso) return { d: null, y: null };
+    const y = +iso[1];
+    return { d: (y < 2000 || y > 2030) ? null : new Date(y, +iso[2] - 1, +iso[3]), y };
+  }
+  const y = +m[3];
+  return { d: (y < 2000 || y > 2030) ? null : new Date(y, +m[2] - 1, +m[1]), y };
+};
+
+const fd = d => d ? d.toLocaleDateString('pt-BR') : '';
+const isoToBr = iso => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+};
+const brToIso = br => {
+  if (/^\d{4}-\d{2}-\d{2}$/.test((br || '').trim())) return br.trim();
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((br || '').trim());
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+};
+
+const parseVol = v => {
+  if (typeof v === 'number') return isNaN(v) ? 0 : v;
+  const s = String(v || '').trim();
+  if (!s) return 0;
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) return parseInt(s.replace(/\./g, ''), 10) || 0;
+  const n = parseFloat(s.replace(/\./g, '').replace(',', '.'));
+  return isNaN(n) ? 0 : Math.round(n);
+};
+
+const SC = s => {
+  s = (s || '').toLowerCase();
+  return /ativ[ao]$|^ativa/.test(s) && !/inativ/.test(s) ? 'Ativa'
+    : /realizad[ao]|disparad[ao]|conclu/.test(s) ? 'Concluída'
+    : /aguardando|agendad[ao]|planej|desenvolv/.test(s) ? 'Planejada'
+    : /inativ/.test(s) ? 'Inativa'
+    : /sunset|descontinu/.test(s) ? 'Sunset'
+    : /impedid/.test(s) ? 'Impedida'
+    : NI;
+};
+
+const COL = {
+  Ativa: '#16a34a',
+  Planejada: '#7c5cf0',
+  'Concluída': '#3b6cf0',
+  Inativa: '#8b93a8',
+  Sunset: '#d97706',
+  Impedida: '#dc2626',
+  [NI]: '#b7bdcc'
+};
+
+const chans = s => {
+  s = (s || '').toLowerCase();
+  const o = [];
+  /e-?mail/.test(s) && o.push('E-mail');
+  /wpp|whats/.test(s) && o.push('WhatsApp');
+  /sms/.test(s) && o.push('SMS');
+  /web ?push|\bweb\b/.test(s) && o.push('Web Push');
+  /multicanal/.test(s) && o.push('Multicanal');
+  return o.length ? o : [NI];
+};
+
+const cap = m => {
+  m = (m || '').trim();
+  if (!m) return NI;
+  if (/^(aedu|unic|unime|uniderp|pitagoras|pitágoras)$/i.test(m)) {
+    if (/^pitagoras$/i.test(m)) return 'Pitágoras';
+    if (/^unime$/i.test(m)) return 'Unime';
+    if (/^uniderp$/i.test(m)) return 'Uniderp';
+    return m.toUpperCase();
+  }
+  return m[0].toUpperCase() + m.slice(1).toLowerCase();
+};
+
+function normalizeSquad(sq) {
+  const raw = (sq || '').trim();
+  if (!raw) return 'Graduação';
+  const s = raw.toLowerCase();
+  if (s === 'graduação' || s === 'graduacao') return 'Graduação';
+  if (s === 'pós-graduação' || s === 'pos-graduacao' || s === 'pós' || s === 'pos') return 'Pós-Graduação';
+  if (s === 'medicina') return 'Medicina';
+  const existingCustom = CUSTOM_SQUADS.find(c => c.toLowerCase() === s);
+  return existingCustom || raw;
+}
+
+function normalizeFunnelStage(squad, rawStage, fullText = '') {
+  const rawClean = (rawStage || '').trim();
+  if (CUSTOM_FUNNELS[squad] && Array.isArray(CUSTOM_FUNNELS[squad]) && CUSTOM_FUNNELS[squad].length) {
+    const match = CUSTOM_FUNNELS[squad].find(s => s.key.toLowerCase() === rawClean.toLowerCase());
+    return match ? match.key : (rawClean || CUSTOM_FUNNELS[squad][0].key);
+  }
+  const txt = `${rawClean} ${fullText || ''}`.toLowerCase();
+  if (squad === 'Pós-Graduação') {
+    if (/matr[ií]cul|conclus/.test(txt)) return 'Matrícula';
+    if (/pma|meio|boleto|pix|cart[aã]o|inscrit/.test(txt)) return 'PMA';
+    return 'Leads';
+  }
+  if (squad === 'Graduação') {
+    if (/\bpda\b|aceite/.test(txt)) return 'PDA';
+    if (/\bpdm\b|pendente de matr/.test(txt)) return 'PDM';
+    if (/\bpdp\b|pendente de prova/.test(txt)) return 'PDP';
+    if (/matriculad|fim|fundo/.test(txt)) return 'Matriculado';
+    if (/meio/.test(txt)) return 'PDM';
+    return 'Leads';
+  }
+  if (squad === 'Medicina') {
+    if (rawClean && !/^(topo|meio|fim|fundo)$/i.test(rawClean)) return rawClean;
+    if (/\bpda\b|aceite/.test(txt)) return 'PDA';
+    if (/\bpdm\b|pendente de matr/.test(txt)) return 'PDM';
+    if (/\bpdp\b|pendente de prova/.test(txt)) return 'PDP';
+    if (/matriculad|fim|fundo/.test(txt)) return 'Matriculado';
+    if (/meio/.test(txt)) return 'PDM';
+    return 'Leads';
+  }
+  // Para novas abas/squads personalizadas, preserva o texto digitado livremente
+  return rawClean || 'Leads';
+}
+
+function formatStandardName(id, rawName) {
+  const cleanId = (id || '').trim();
+  let cleanName = (rawName || '').trim();
+  if (!cleanName) return NI;
+  if (!cleanId) return cleanName;
+  const bracketMatch = /^([^\[\]]+?)\s*\[(.+)\]$/.exec(cleanName);
+  if (bracketMatch) cleanName = bracketMatch[2].trim();
+  return `${cleanId} [${cleanName}]`;
+}
+
+function extractRawName(storedName) {
+  const m = /^([^\[\]]+?)\s*\[(.+)\]$/.exec((storedName || '').trim());
+  return m ? m[2].trim() : (storedName || '').trim();
+}
+
+function qaSummary(qaObj) {
+  const qa = qaObj || {};
+  const done = QA_ITEMS.filter(it => !!qa[it.key]).length;
+  return { done, total: QA_ITEMS.length };
+}
+
+/* =========================================================================
+   2. MODELO DE DADOS & ARMAZENAMENTO LOCAL (BASE ZERADA)
+   ========================================================================= */
+let RAW = [];
+let D = [];
+
+function enrich(o, idx) {
+  const squad = normalizeSquad(o.squad);
+  const a = pd(o.iniS);
+  const b = pd(o.fimS);
+  const fl = [];
+  if (a.y === 1900) fl.push('Data de ativação 1900 (placeholder da planilha)');
+  else if (a.y > 2030 || (a.y && a.y < 2000)) fl.push('Ano de ativação inválido: ' + a.y);
+  if (b.y > 2030) fl.push('Ano de encerramento inválido: ' + b.y);
+  if (a.d && b.d && b.d < a.d) fl.push('Encerramento anterior à ativação');
+  const sc = SC(o.st);
+  if (sc === 'Ativa' && b.d) fl.push('Status ativo com data de encerramento');
+
+  const displayName = formatStandardName(o.id, o.nome);
+  const etapaNorm = normalizeFunnelStage(squad, o.etapa, o.nome + ' ' + o.obj);
+
+  return {
+    ...o,
+    k: idx,
+    squad,
+    marca: cap(o.marca),
+    id: (o.id || '').trim(),
+    nome: displayName,
+    rawNome: extractRawName(o.nome),
+    kind: o.kind === 'A' ? 'A' : 'J',
+    tipo: (o.tipo || '').trim() || (o.kind === 'A' ? 'Ação pontual' : 'Jornada'),
+    sc,
+    ini: a.d,
+    fim: b.d,
+    ch: chans(o.canais),
+    etapaNorm,
+    volNum: parseVol(o.vol),
+    qa: o.qa || {},
+    fl
+  };
+}
+
+function rebuild() {
+  D = RAW.map((o, i) => enrich(o, i));
+}
+
+/* ===== Histórico de alterações ===== */
+const TRACK = { squad: 'Squad', marca: 'Marca', id: 'ID', nome: 'Nome', kind: 'Tipo', st: 'Status', pub: 'Público', obj: 'Objetivo', vol: 'Volume', link: 'Link', iniS: 'Ativação', fimS: 'Encerramento', canais: 'Canais', etapa: 'Etapa', obs: 'Observações', resp: 'Responsável', prio: 'Prioridade', tax: 'Taxonomia', hora: 'Horário', hasUpdate: 'Atualizada', updNote: 'Nota de atualização' };
+let PREV = {};
+const trackVal = (r, k) => k === 'kind' ? (r.kind === 'A' ? 'Ação pontual' : 'Jornada') : (r[k] == null ? '' : String(r[k]));
+const shortTxt = v => { v = String(v || ''); return v.length > 70 ? v.slice(0, 67) + '…' : v; };
+function snapOf(r) {
+  const o = { qa: { ...(r.qa || {}) } };
+  Object.keys(TRACK).forEach(k => o[k] = trackVal(r, k));
+  return o;
+}
+function snapPrev() {
+  PREV = {};
+  RAW.forEach(r => { if (r && r.uid) PREV[r.uid] = snapOf(r); });
+}
+function logHistory() {
+  const now = new Date().toISOString();
+  const who = EDITOR_EMAIL || 'editor';
+  RAW.forEach(r => {
+    if (!r || !r.uid) return;
+    const cur = snapOf(r), old = PREV[r.uid];
+    if (!old) {
+      r.hist = [{ t: now, by: who, c: ['Registro criado'] }];
+      r.updatedAt = now; r.updatedBy = who;
+      PREV[r.uid] = cur;
+      return;
+    }
+    const ch = [];
+    Object.keys(TRACK).forEach(k => {
+      if (cur[k] !== old[k]) ch.push(`${TRACK[k]}: ${shortTxt(old[k]) || '—'} → ${shortTxt(cur[k]) || '—'}`);
+    });
+    QA_ITEMS.forEach(it => {
+      if (!!cur.qa[it.key] !== !!old.qa[it.key]) ch.push(`Checklist "${it.label}": ${cur.qa[it.key] ? 'marcado ✓' : 'desmarcado'}`);
+    });
+    if (ch.length) {
+      r.hist = [...(r.hist || []), { t: now, by: who, c: ch }].slice(-25);
+      r.updatedAt = now; r.updatedBy = who;
+    }
+    PREV[r.uid] = cur;
+  });
+}
+
+function saveStorage() {
+  if (!guardEdit()) return;
+  logHistory();
+  if (window.__cloud && window.__cloud.pushRecords) window.__cloud.pushRecords(RAW);
+  else showToast('Sem conexão com o banco de dados. Alteração não salva.');
+}
+
+function loadStorage() {
+  RAW = [];
+  rebuild();
+}
+
+/* Parser inteligente para CSV (;) ou TSV (Tab) */
+function parseDelimited(text) {
+  const cleanText = text.replace(/^\uFEFF/, '');
+  const firstLine = (cleanText.split(/\r?\n/)[0] || '');
+  const sep = firstLine.includes('\t') ? '\t' : (firstLine.split(';').length >= firstLine.split(',').length ? ';' : ',');
+  const R = [];
+  let r = [], c = '', q = 0;
+  for (let i = 0; i < cleanText.length; i++) {
+    const h = cleanText[i];
+    if (q) {
+      if (h === '"') {
+        if (cleanText[i + 1] === '"') { c += '"'; i++; }
+        else q = 0;
+      } else c += h;
+    } else if (h === '"') q = 1;
+    else if (h === sep) { r.push(c); c = ''; }
+    else if (h === '\n' || h === '\r') {
+      if (h === '\r' && cleanText[i + 1] === '\n') i++;
+      r.push(c); R.push(r); r = []; c = '';
+    } else c += h;
+  }
+  if (c.length || r.length) { r.push(c); R.push(r); }
+  return R.filter(row => row.some(cell => (cell || '').trim() !== ''));
+}
+
+function splitObsMeta(obs) {
+  const out = { resp: '', prio: '', tax: '', hora: '', rest: [] };
+  String(obs || '').split(/\s*\|\s*/).forEach(seg => {
+    let m;
+    if ((m = seg.match(/^(?:Resp|Responsável|Responsavel)\s*:\s*(.+)$/i))) out.resp = m[1].trim();
+    else if ((m = seg.match(/^Prioridade\s*:\s*(.+)$/i))) out.prio = m[1].trim();
+    else if ((m = seg.match(/^(?:Taxonomia|Nome t[eé]cnico)\s*:\s*(.+)$/i))) out.tax = m[1].trim();
+    else if ((m = seg.match(/^Hor[aá]rio\s*:\s*(.+)$/i))) out.hora = m[1].trim();
+    else if (seg.trim()) out.rest.push(seg.trim());
+  });
+  return out;
+}
+
+function importSpreadsheet(text) {
+  const rows = parseDelimited(text);
+  if (rows.length < 2) {
+    showToast('Arquivo vazio ou sem linhas de dados.');
+    return;
+  }
+
+  const header = rows[0].map(x => x.replace(/\s+/g, ' ').trim().toLowerCase());
+  const findCol = (...prefixes) => header.findIndex(h => prefixes.some(p => h === p || h.startsWith(p)));
+
+  const col = {
+    squad: findCol('squad', 'produto', 'frente'),
+    marca: findCol('marca', 'marcas'),
+    id: findCol('id', 'código', 'codigo'),
+    nome: findCol('nome', 'campanha', 'jornada'),
+    tipo: findCol('tipo'),
+    status: findCol('status'),
+    ini: findCol('data ativa', 'ativação', 'ativacao', 'data início', 'data inicio', 'data'),
+    fim: findCol('data desativa', 'data encerr', 'encerramento', 'data fim'),
+    canais: findCol('canal', 'canais'),
+    etapa: findCol('etapa', 'funil'),
+    publico: findCol('público', 'publico', 'segmento'),
+    objetivo: findCol('objetivo'),
+    vol: findCol('volumetria', 'volume', 'leads'),
+    link: findCol('link', 'url'),
+    obs: findCol('observa', 'obs'),
+    resp: findCol('responsável', 'responsavel', 'resp'),
+    prio: findCol('prioridade'),
+    tax: findCol('taxonomia', 'nome técnico', 'nome tecnico'),
+    hora: findCol('horário', 'horario', 'hora')
+  };
+
+  if (col.nome < 0 && col.id < 0) {
+    showToast('Colunas "ID" ou "Nome" não encontradas no cabeçalho. Baixe o modelo CSV padrão.');
+    return;
+  }
+
+  const get = (r, idx) => idx >= 0 ? (r[idx] || '').trim() : '';
+  let added = 0, updated = 0;
+
+  rows.slice(1).forEach((r, idx) => {
+    const rawNome = get(r, col.nome);
+    const rawId = get(r, col.id);
+    if (!rawNome && !rawId) return;
+
+    const rawSquad = get(r, col.squad);
+    const rawMarca = get(r, col.marca);
+    // Se a coluna Squad estiver vazia mas a marca for de Medicina, já classifica automaticamente em Medicina
+    let squad = rawSquad ? normalizeSquad(rawSquad)
+      : (/medicina/i.test(rawMarca) ? 'Medicina' : 'Graduação');
+
+    const rawTipo = get(r, col.tipo);
+    const kind = /pontual|ad ?hoc|disparo/i.test(rawTipo) ? 'A' : 'J';
+
+    const meta = splitObsMeta(get(r, col.obs));
+    const payload = {
+      uid: 'imp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+      squad,
+      marca: rawMarca,
+      id: rawId,
+      nome: formatStandardName(rawId, rawNome),
+      kind,
+      tipo: kind === 'A' ? 'Ação pontual' : 'Jornada',
+      st: get(r, col.status),
+      iniS: isoToBr(get(r, col.ini)),
+      fimS: isoToBr(get(r, col.fim)),
+      canais: get(r, col.canais),
+      etapa: get(r, col.etapa),
+      pub: get(r, col.publico),
+      obj: get(r, col.objetivo),
+      vol: get(r, col.vol),
+      link: get(r, col.link),
+      obs: meta.rest.join(' | '),
+      resp: get(r, col.resp) || meta.resp,
+      prio: get(r, col.prio) || meta.prio,
+      tax: get(r, col.tax) || meta.tax,
+      hora: get(r, col.hora) || meta.hora,
+      qa: {}
+    };
+
+    const existingIdx = rawId
+      ? RAW.findIndex(x => x.id && x.id.toLowerCase() === rawId.toLowerCase() && normalizeSquad(x.squad) === squad)
+      : -1;
+
+    if (existingIdx >= 0) {
+      const old = RAW[existingIdx];
+      ['resp', 'prio', 'tax', 'hora'].forEach(k => { if (!payload[k]) payload[k] = old[k] || ''; });
+      RAW[existingIdx] = { ...old, ...payload, uid: old.uid, qa: old.qa || {} };
+      updated++;
+    } else {
+      RAW.unshift(payload);
+      added++;
+    }
+  });
+
+  rebuild();
+  saveStorage();
+  render();
+  showToast(`Planilha importada: ${added} novos registros, ${updated} atualizados!`);
+}
+
+function downloadTemplateCSV() {
+  const headers = [
+    'Squad', 'Marca', 'ID', 'Nome', 'Tipo', 'Status',
+    'Data Ativacao', 'Data Encerramento', 'Canais',
+    'Etapa Funil', 'Publico', 'Objetivo', 'Volumetria', 'Link', 'Observacoes',
+    'Responsavel', 'Prioridade', 'Taxonomia', 'Horario'
+  ];
+  const exampleRows = [
+    ['Graduação', 'Anhanguera', '5241', 'Black Friday Inscritos 27.1', 'Jornada', 'Ativa', '13/11/2026', '', 'E-mail, WhatsApp', 'PDP', 'Inscritos sem prova 30D', 'Conversão Vestibular', '334836', 'https://app.useinsider.com/...', 'Resp: Ana'],
+    ['Pós-Graduação', 'Unopar', 'POS-102', 'Oferta Black PMA 30D', 'Jornada', 'Ativa', '12/11/2026', '', 'Multicanal', 'PMA', 'Inscritos não pagos', 'Matrícula Pós', '18500', 'https://app.useinsider.com/...', 'Resp: Paula'],
+    ['Medicina', 'AEDU', '5271', 'Captação ENEM Medicina', 'Ação pontual', 'Planejada', '23/11/2026', '', 'E-mail, WhatsApp, SMS', 'Leads', 'Leads Medicina ENEM', 'Inscrição Medicina', '12400', 'https://app.useinsider.com/...', 'Resp: Lucas']
+  ];
+
+  const csv = [headers].concat(exampleRows.map(r => [...r, '', '', '', '']))
+    .map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';'))
+    .join('\n');
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'modelo_padrao_crm_squads.csv';
+  a.click();
+  showToast('Modelo CSV padrão baixado!');
+}
+
+loadCustomSquads();
+loadStorage();
+
+/* Ponte usada pelo módulo do Firebase (final do arquivo) */
+let __rt = null;
+function scheduleRender() {
+  clearTimeout(__rt);
+  const tryRender = () => {
+    const a = document.activeElement;
+    const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest('#app');
+    if (typing) { __rt = setTimeout(tryRender, 1200); return; }
+    render();
+  };
+  __rt = setTimeout(tryRender, 150);
+}
+window.__app = {
+  getRaw: () => RAW,
+  getSquads: () => CUSTOM_SQUADS,
+  getFunnels: () => CUSTOM_FUNNELS,
+  getLabels: () => LABELS,
+  setCloudData(records, squads, funnels, labels) {
+    LABELS = (labels && typeof labels === 'object') ? labels : {};
+    RAW = records;
+    CUSTOM_SQUADS = Array.isArray(squads) ? squads : [];
+    CUSTOM_FUNNELS = (funnels && typeof funnels === 'object') ? funnels : {};
+    snapPrev();
+    rebuild();
+  },
+  setEditor(on, email) {
+    IS_EDITOR = !!on;
+    EDITOR_EMAIL = email || '';
+    document.body.classList.toggle('is-editor', IS_EDITOR);
+    const m = document.getElementById('mobAuth');
+    if (m) m.textContent = IS_EDITOR ? '🔓 Sair' : '🔒 Entrar';
+  },
+  setSync(txt) {
+    SYNC_TXT = txt;
+    const el = document.getElementById('syncState');
+    if (el) el.textContent = txt;
+  },
+  banner(msg, isErr) {
+    const b = document.getElementById('cloudBanner');
+    if (!msg) { b.style.display = 'none'; return; }
+    b.textContent = msg; b.className = isErr ? 'err' : ''; b.style.display = 'block';
+  },
+  render: () => render(),
+  scheduleRender,
+  toast: m => showToast(m),
+  closeModal: () => closeFormModal()
+};
+
+/* =========================================================================
+   3. ESTADO, FILTROS E CARDS EXECUTIVOS (ABAS DINÂMICAS)
+   ========================================================================= */
+function getViewsMap() {
+  const map = {
+    ov: 'Visão geral',
+    gr: 'Graduação',
+    po: 'Pós-Graduação',
+    me: 'Medicina'
+  };
+  getAllSquads().forEach(sq => {
+    if (!BASE_SQUADS.includes(sq)) {
+      map['sq_' + sq] = sq;
+    }
+  });
+  map.pl = 'Planejamento';
+  return map;
+}
+
+function getActiveSquadForView(v) {
+  if (v === 'gr') return 'Graduação';
+  if (v === 'po') return 'Pós-Graduação';
+  if (v === 'me') return 'Medicina';
+  if (v && v.startsWith('sq_')) return v.slice(3);
+  return null;
+}
+
+function getViewKeyForSquad(sq) {
+  if (sq === 'Graduação') return 'gr';
+  if (sq === 'Pós-Graduação') return 'po';
+  if (sq === 'Medicina') return 'me';
+  return 'sq_' + sq;
+}
+
+const FILTER_LABELS = {
+  squad: 'Squad / Aba',
+  marca: 'Marca',
+  kind: 'Tipo',
+  sc: 'Status',
+  ch: 'Canal',
+  from: 'Ativação de',
+  to: 'Ativação até',
+  flag: 'Com alerta'
+};
+
+const currentYM = `${T0.getFullYear()}-${String(T0.getMonth() + 1).padStart(2, '0')}`;
+let view = 'ov';
+let f = {};
+let S = { q: '', p: 0, k: 0, d: 1 };
+let cal = new Date(T0.getFullYear(), T0.getMonth(), 1);
+let pm = 'cal';
+let fut = 1;
+let refMonth = currentYM;
+
+const uniq = fn => [...new Set(D.map(fn))].filter(Boolean).sort();
+
+const filt = r =>
+  (!f.squad || r.squad == f.squad) &&
+  (!f.marca || r.marca == f.marca) &&
+  (!f.kind || r.kind == f.kind) &&
+  (!f.sc || r.sc == f.sc) &&
+  (!f.ch || r.ch.includes(f.ch)) &&
+  (!f.from || (r.ini && r.ini >= new Date(f.from + 'T00:00'))) &&
+  (!f.to || (r.ini && r.ini <= new Date(f.to + 'T00:00'))) &&
+  (!f.flag || r.fl.length);
+
+function scope() {
+  let rs = D.filter(filt);
+  const sq = getActiveSquadForView(view);
+  if (sq) {
+    rs = rs.filter(r => r.squad === sq);
+  }
+  return rs;
+}
+
+const cnt = (rs, fn) => {
+  const m = {};
+  rs.forEach(r => [].concat(fn(r)).forEach(k => m[k] = (m[k] || 0) + 1));
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+};
+
+const sumBy = (rs, fnKey, fnVal) => {
+  const m = {};
+  rs.forEach(r => {
+    const k = fnKey(r);
+    m[k] = (m[k] || 0) + fnVal(r);
+  });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+};
+
+const pill = s => `<span class="pill" style="background:${COL[s] || '#6b7490'}">${e(s)}</span>`;
+
+function getMonthOptions() {
+  const set = new Set([currentYM]);
+  D.forEach(r => {
+    if (r.ini) {
+      set.add(`${r.ini.getFullYear()}-${String(r.ini.getMonth() + 1).padStart(2, '0')}`);
+    }
+  });
+  return [...set].sort().reverse();
+}
+
+function formatYM(ym) {
+  if (!ym) return '';
+  const [y, m] = ym.split('-').map(Number);
+  const dt = new Date(y, m - 1, 1);
+  const str = dt.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function renderSplitChips(entries, extraAttrs = '', formatter = n => n, isBrand = false) {
+  if (!entries.length) return `<span class="sub" style="font-size:11px">Nenhum registro</span>`;
+  return `<div class="chip-row">${entries.map(([label, val]) => {
+    const bStyle = isBrand ? getBrandStyle(label) : null;
+    const inlineCss = bStyle ? `style="background:${bStyle.lightBg};border-color:${bStyle.border};color:${bStyle.text}"` : '';
+    return `<span class="chip-btn" ${inlineCss} ${extraAttrs} data-card-val="${e(label)}" title="Filtrar por ${e(label)}">${e(label)}: <b>${formatter(val)}</b></span>`;
+  }).join('')}</div>`;
+}
+
+function execCards(rs) {
+  const activeSq = getActiveSquadForView(view);
+  const isSquadView = !!activeSq;
+
+  // 1. Jornadas Ativas
+  const jAtivas = rs.filter(r => r.kind === 'J' && r.sc === 'Ativa');
+  const jBySquad = cnt(jAtivas, r => r.squad);
+  const jByMarca = cnt(jAtivas, r => r.marca);
+
+  const sortedActiveJ = [...jAtivas].sort((a, b) => {
+    const ua = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+    const ub = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+    if (ub !== ua) return ub - ua;
+    const ta = a.ini ? a.ini.getTime() : 0;
+    const tb = b.ini ? b.ini.getTime() : 0;
+    if (tb !== ta) return tb - ta;
+    return b.k - a.k;
+  });
+  const lastActiveJ = sortedActiveJ[0];
+
+  // 2. Disparos no Mês + Disparos no Ano
+  const [ry, rm] = (refMonth || currentYM).split('-').map(Number);
+  const lastDayOfMonth = new Date(ry, rm, 0).getDate();
+  const fromDate = `${refMonth}-01`;
+  const toDate = `${refMonth}-${String(lastDayOfMonth).padStart(2, '0')}`;
+
+  const dispMesList = rs.filter(r => {
+    if (r.kind !== 'A' || !r.ini) return false;
+    const ym = `${r.ini.getFullYear()}-${String(r.ini.getMonth() + 1).padStart(2, '0')}`;
+    return ym === refMonth;
+  });
+  const dBySquad = cnt(dispMesList, r => r.squad);
+  const dByMarca = cnt(dispMesList, r => r.marca);
+  const dispAnoList = rs.filter(r => r.kind === 'A' && r.ini && r.ini.getFullYear() === ry);
+
+  // 3. Volume Total de Público
+  const totalVol = rs.reduce((acc, r) => acc + r.volNum, 0);
+  const volBySquad = sumBy(rs.filter(r => r.volNum > 0), r => r.squad, r => r.volNum);
+  const volByMarca = sumBy(rs.filter(r => r.volNum > 0), r => r.marca, r => r.volNum);
+
+  const monthSelect = `<select id="refMonthSel" style="padding:2px 6px;font-size:11px;border-radius:6px" title="Escolher mês de referência">
+    ${getMonthOptions().map(ym => `<option value="${ym}" ${ym === refMonth ? 'selected' : ''}>${formatYM(ym)}</option>`).join('')}
+  </select>`;
+
+  return `
+    <div class="g exec-k">
+      <!-- Card 1: Jornadas Ativas -->
+      <div class="ecard c-gr">
+        <div>
+          <div class="elbl">
+            <span>${isSquadView ? 'Jornadas ativas' : 'Jornadas ativas hoje'}</span>
+            ${isSquadView ? '' : '<span style="color:var(--gr)">● Ativas</span>'}
+          </div>
+          <div class="big-num" data-go="${isSquadView ? view : 'ov'}" data-f="kind" data-v="J" data-ex-sc="Ativa" title="Clique para filtrar jornadas ativas">
+            ${jAtivas.length}
+          </div>
+        </div>
+        <div>
+          ${isSquadView ? `
+            <div class="split-sec">
+              <div class="split-lbl">Última atualização</div>
+              ${lastActiveJ
+                ? `<div class="last-upd-box" data-k="${lastActiveJ.k}" title="Clique para abrir detalhes desta jornada">
+                     <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${lastActiveJ.hasUpdate ? '🔄 ' : ''}${e(lastActiveJ.nome)}</div>
+                     <div class="sub" style="margin:2px 0 0;font-size:11px">${brandBadge(lastActiveJ.marca)} · ${lastActiveJ.updNote ? e(lastActiveJ.updNote) : (lastActiveJ.ini ? 'Ativada em ' + fd(lastActiveJ.ini) : 'Ativa na base')}</div>
+                   </div>`
+                : `<span class="sub" style="font-size:11px">Nenhuma jornada ativa cadastrada</span>`}
+            </div>
+          ` : `
+            <div class="split-sec">
+              <div class="split-lbl">Por Squad / Aba</div>
+              ${renderSplitChips(jBySquad, 'data-card-filter="squad" data-ex-kind="J" data-ex-sc="Ativa"')}
+            </div>
+          `}
+          <div class="split-sec">
+            <div class="split-lbl">Por Marca</div>
+            ${renderSplitChips(jByMarca, 'data-card-filter="marca" data-ex-kind="J" data-ex-sc="Ativa"', n => n, true)}
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Disparos no Mês -->
+      <div class="ecard">
+        <div>
+          <div class="elbl">
+            <span>Disparos no mês</span>
+            ${monthSelect}
+          </div>
+          <div class="big-num" id="cardDispMesNum" title="Clique para filtrar disparos deste mês">
+            ${dispMesList.length}
+          </div>
+          ${isSquadView ? `<div class="sub-note">Total acumulado em ${ry}: <b>${dispAnoList.length} disparos no ano</b></div>` : ''}
+        </div>
+        <div>
+          ${!isSquadView ? `
+            <div class="split-sec">
+              <div class="split-lbl">Por Squad / Aba</div>
+              ${renderSplitChips(dBySquad, `data-card-filter="squad" data-ex-kind="A" data-ex-from="${fromDate}" data-ex-to="${toDate}"`)}
+            </div>
+          ` : ''}
+          <div class="split-sec">
+            <div class="split-lbl">Por Marca (${formatYM(refMonth)})</div>
+            ${renderSplitChips(dByMarca, `data-card-filter="marca" data-ex-kind="A" data-ex-from="${fromDate}" data-ex-to="${toDate}"`, n => n, true)}
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Volume Total de Público -->
+      <div class="ecard c-pu">
+        <div>
+          <div class="elbl">
+            <span>Volume total de público</span>
+            <span style="color:var(--pu)">Leads / Envios</span>
+          </div>
+          <div class="big-num" data-go="${isSquadView ? view : 'ov'}" title="Soma da volumetria informada nos registros filtrados">
+            ${totalVol.toLocaleString('pt-BR')}
+          </div>
+        </div>
+        <div>
+          ${!isSquadView ? `
+            <div class="split-sec">
+              <div class="split-lbl">Volume por Squad / Aba</div>
+              ${renderSplitChips(volBySquad, 'data-card-filter="squad"', v => v.toLocaleString('pt-BR'))}
+            </div>
+          ` : ''}
+          <div class="split-sec">
+            <div class="split-lbl">Volume por Marca</div>
+            ${renderSplitChips(volByMarca, 'data-card-filter="marca"', v => v.toLocaleString('pt-BR'), true)}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+const bars = (t, l, key) => {
+  const mx = l.length ? l[0][1] : 1;
+  return `<div class="card"><h3>${t}</h3>${l.slice(0, 10).map(([k, n]) => {
+    const bStyle = key === 'marca' ? getBrandStyle(k) : null;
+    const barFill = bStyle ? `background:${bStyle.bg}` : '';
+    const labelStyle = bStyle ? `style="color:${bStyle.text};font-weight:700"` : '';
+    return `<div class="br" ${key ? `data-f="${key}" data-v="${e(k)}"` : ''}>
+      <span title="${e(k)}" ${labelStyle}>${e(k)}</span>
+      <div><i style="width:${n / mx * 100}%;${barFill}"></i></div>
+      <b>${n}</b>
+    </div>`;
+  }).join('') || '<span class="sub">Sem dados</span>'}</div>`;
+};
+
+const months = rs => {
+  const m = cnt(rs.filter(r => r.ini), r => r.ini.getFullYear() + '-' + String(r.ini.getMonth() + 1).padStart(2, '0'))
+    .sort((a, b) => a[0] < b[0] ? -1 : 1)
+    .slice(-14);
+  const mx = Math.max(1, ...m.map(x => x[1]));
+  return `<div class="card"><h3>Distribuição temporal (por data de ativação)</h3><div class="mo">${m.map(([k, n]) =>
+    `<div title="${n}"><i style="height:${n / mx * 90}px"></i>${k.slice(2)}</div>`
+  ).join('') || '<span class="sub">Sem datas válidas</span>'}</div></div>`;
+};
+
+const kpi = (l, n, fk, fv, go2) =>
+  `<div class="card kp" data-go="${go2 || (getActiveSquadForView(view) ? view : 'ov')}" data-f="${fk || ''}" data-v="${e(fv || '')}"><b>${n}</b><span>${l}</span></div>`;
+
+const kpis = rs => {
+  const j = rs.filter(r => r.kind == 'J').length;
+  const a = rs.length - j;
+  const c = x => rs.filter(r => r.sc == x).length;
+  const targetView = getActiveSquadForView(view) ? view : 'ov';
+  return `
+    ${execCards(rs)}
+    <div class="g k">
+      ${kpi('Total de Jornadas', j, 'kind', 'J', targetView)}
+      ${kpi('Total de Ações Pontuais', a, 'kind', 'A', targetView)}
+      ${kpi('Planejadas', c('Planejada'), 'sc', 'Planejada', 'pl')}
+      ${kpi('Concluídas', c('Concluída'), 'sc', 'Concluída', targetView)}
+      ${kpi('Com alerta de dados', rs.filter(r => r.fl.length).length, 'flag', '1', targetView)}
+    </div>
+  `;
+};
+
+const sortv = (r, k) => {
+  const v = k(r);
+  return v instanceof Date ? v.getTime() : v == null ? '' : v;
+};
+
+/* =========================================================================
+   4. TABELA UNIFICADA v2: colunas configuráveis, edição direta, Kanban
+   ========================================================================= */
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { } };
+let COLPREF = lsGet('crm_cols_v2', {});
+let DENSITY = lsGet('crm_density_v1', 'comfy');
+let TV = lsGet('crm_tv_v1', 'table');
+let KLIM = {};
+const SEL = new Set();
+let BK = { f: 'st' };
+
+const CHIP = { 'E-mail': '✉️', 'WhatsApp': '💬', 'SMS': '📱', 'Web Push': '🔔', 'Multicanal': '🌐' };
+const chanChips = r => {
+  const l = chans(r.canais);
+  if (l[0] === NI) return '<span class="sub">—</span>';
+  return l.map(c => `<span class="chn" title="${e(c)}">${CHIP[c] || '•'}<i>${e(c)}</i></span>`).join('');
+};
+const STATUS_OPTS = ['Ativa', 'Planejada', 'Concluída', 'Inativa', 'Sunset', 'Impedida'];
+const PRIO_OPTS = ['Alta', 'Média', 'Baixa'];
+const CHAN_OPTS = ['E-mail', 'WhatsApp', 'SMS', 'Webpush'];
+const dash = '<span class="sub">—</span>';
+const plain = f => r => r[f] ? e(r[f]) : dash;
+const prioPill = p => p ? `<span class="prio p-${e(String(p).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}">${e(p)}</span>` : dash;
+const shortUser = s => { const n = String(s || '').split('@')[0]; return n ? n.charAt(0).toUpperCase() + n.slice(1) : '—'; };
+const fdt = iso => {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+};
+
+function colDefs() {
+  return [
+    {
+      id: 'open', label: '', cls: 'sticky-o', always: true,
+      head: all => IS_EDITOR ? `<input type="checkbox" data-selall title="Selecionar todos os registros filtrados"${all ? ' checked' : ''}>` : '',
+      html: r => `${IS_EDITOR ? `<input type="checkbox" class="selbox" data-sel="${e(r.uid)}"${SEL.has(r.uid) ? ' checked' : ''}> ` : ''}<button class="open-btn" data-k="${r.k}" title="Abrir detalhes">⤢</button>`
+    },
+    {
+      id: 'nome', label: 'Nome (ID [Campanha])', cls: 'sticky-n', always: true, sort: r => r.nome, f: 'nome', t: 'text', noClick: true, raw: r => r.rawNome,
+      html: r => `<b>${e(r.nome)}</b>${IS_EDITOR ? ` <button class="ie-nm" data-ie-nome="${e(r.uid)}" title="Renomear aqui">✎</button>` : ''}${r.hasUpdate ? ` <span style="display:inline-block;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;background:#3b6cf018;color:var(--bl);border:1px solid #3b6cf040" title="${e(r.updNote || 'Jornada com atualização sinalizada')}">🔄 Atualizada</span>` : ''}${r.updNote ? `<div style="font-size:11px;color:var(--bl);margin-top:2px">↻ ${e(r.updNote)}</div>` : ''}${r.pub ? `<div class="sub" style="margin:2px 0 0;font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e(r.pub)}">Público: ${e(r.pub)}</div>` : ''}`
+    },
+    { id: 'squad', label: 'Squad', def: true, sort: r => r.squad, f: 'squad', t: 'select', opts: () => getAllSquads(), html: r => e(r.squad) },
+    { id: 'marca', label: 'Marca', def: true, sort: r => r.marca, f: 'marca', t: 'text', list: 'marcasListTbl', raw: r => r.marca === NI ? '' : r.marca, html: r => brandBadge(r.marca) },
+    {
+      id: 'link', label: 'Link', def: true, sort: r => r.link ? 1 : 0, f: 'link', t: 'text', raw: r => r.link || '',
+      html: r => r.link ? `<a href="${e(r.link)}" target="_blank" rel="noopener" data-ext-link style="color:var(--bl);font-weight:700;text-decoration:none;white-space:nowrap">Abrir ↗</a>` : dash
+    },
+    { id: 'etapa', label: 'Etapa Funil', def: true, sort: r => r.etapaNorm, f: 'etapa', t: 'select', opts: r => (getSquadFunnelStages(r.squad) || []).map(s => s.key), raw: r => r.etapaNorm === NI ? '' : r.etapaNorm, html: r => e(r.etapaNorm || NI) },
+    { id: 'tipo', label: 'Tipo', def: true, sort: r => r.tipo, f: 'kind', t: 'select', opts: () => ['Jornada', 'Ação pontual'], raw: r => r.kind === 'A' ? 'Ação pontual' : 'Jornada', html: r => e(r.tipo) },
+    { id: 'st', label: 'Status', def: true, sort: r => r.sc, f: 'st', t: 'select', opts: () => STATUS_OPTS, raw: r => r.sc === NI ? '' : r.sc, html: r => pill(r.sc) },
+    { id: 'ini', label: 'Ativação', def: true, sort: r => r.ini || r.iniS, f: 'iniS', t: 'date', html: r => r.ini ? fd(r.ini) : r.iniS ? `<span class="warn">${e(r.iniS)}</span>` : dash },
+    { id: 'fim', label: 'Encerramento', def: true, sort: r => r.fim || r.fimS, f: 'fimS', t: 'date', html: r => r.fim ? fd(r.fim) : r.fimS ? `<span class="warn">${e(r.fimS)}</span>` : dash },
+    { id: 'canais', label: 'Canais', def: true, sort: r => r.canais, f: 'canais', t: 'chan', html: r => chanChips(r) },
+    { id: 'vol', label: 'Volume', def: true, sort: r => r.volNum, f: 'vol', t: 'number', html: r => r.volNum ? r.volNum.toLocaleString('pt-BR') : dash },
+    { id: 'resp', label: 'Responsável', def: true, sort: r => r.resp || '', f: 'resp', t: 'text', list: 'respListTbl', html: plain('resp') },
+    { id: 'prio', label: 'Prioridade', def: false, sort: r => r.prio || '', f: 'prio', t: 'select', opts: () => PRIO_OPTS, html: r => prioPill(r.prio) },
+    { id: 'pub', label: 'Público', def: false, sort: r => r.pub || '', f: 'pub', t: 'text', html: plain('pub') },
+    { id: 'obj', label: 'Objetivo', def: false, sort: r => r.obj || '', f: 'obj', t: 'text', html: plain('obj') },
+    { id: 'tax', label: 'Taxonomia', def: false, sort: r => r.tax || '', f: 'tax', t: 'text', html: plain('tax') },
+    { id: 'hora', label: 'Horário', def: false, sort: r => r.hora || '', f: 'hora', t: 'text', html: plain('hora') },
+    { id: 'obs', label: 'Observações', def: false, sort: r => r.obs || '', f: 'obs', t: 'text', html: plain('obs') },
+    {
+      id: 'qa', label: 'Checklist QA', def: true, sort: r => qaSummary(r.qa).done, html: r => {
+        const { done, total } = qaSummary(r.qa);
+        const color = done === total ? '#16a34a' : done > 0 ? '#d97706' : '#8b93a8';
+        return `<span style="font-weight:700;color:${color};white-space:nowrap">${done}/${total}${done === total ? ' ✓' : ''}</span>`;
+      }
+    },
+    { id: 'alerta', label: 'Alerta', def: true, sort: r => r.fl.length, html: r => r.fl.length ? '<span class="warn">⚠ ' + r.fl.length + '</span>' : '' },
+    {
+      id: 'upd', label: 'Última alteração', def: false, sort: r => r.updatedAt || '',
+      html: r => r.updatedAt ? `${e(fdt(r.updatedAt))}<div class="sub" style="margin:0;font-size:11px">${e(shortUser(r.updatedBy))}</div>` : dash
+    }
+  ];
+}
+const colVisible = c => c.always || (c.id in COLPREF ? COLPREF[c.id] : c.def);
+function cols() {
+  const sq = getActiveSquadForView(view);
+  return colDefs().filter(c => (c.id !== 'squad' || !sq) && colVisible(c));
+}
+
+const cellHtml = (c, r) => {
+  const ed = IS_EDITOR && c.f && !c.noClick;
+  return `<td class="${c.cls || ''}${ed ? ' ed' : ''}" data-label="${e(c.label)}"${ed ? ` data-c="${c.id}" data-fld="${c.f}" data-uid="${e(r.uid)}"` : ''}>${c.html ? c.html(r) : e(r[c.f] || '')}</td>`;
+};
+
+/* ---------- edição direta ---------- */
+function inlineHtml(c, r) {
+  const val = c.raw ? c.raw(r) : (r[c.f] == null ? '' : r[c.f]);
+  if (c.t === 'select') {
+    const opts = (typeof c.opts === 'function' ? c.opts(r) : c.opts || []).slice();
+    if (opts.length) {
+      if (val && !opts.includes(val)) opts.unshift(val);
+      return `<select class="ie"><option value=""${val ? '' : ' selected'}>—</option>${opts.map(o => `<option value="${e(o)}"${o === val ? ' selected' : ''}>${e(o)}</option>`).join('')}</select>`;
+    }
+  }
+  if (c.t === 'date') return `<input type="date" class="ie" value="${e(brToIso(val))}">`;
+  if (c.t === 'number') return `<input type="number" min="0" step="1" class="ie" value="${e(parseVol(val) || '')}">`;
+  if (c.t === 'chan') {
+    const cur = chans(val);
+    return `<div class="ie-chan">${CHAN_OPTS.map(o => `<label><input type="checkbox" value="${o}"${cur.includes(o === 'Webpush' ? 'Web Push' : o) ? ' checked' : ''}> ${CHIP[o === 'Webpush' ? 'Web Push' : o]} ${o}</label>`).join('')}<div><button class="p" data-ie-ok>OK</button><button data-ie-cancel>✕</button></div></div>`;
+  }
+  return `<input type="text" class="ie" value="${e(val)}"${c.list ? ` list="${c.list}"` : ''}>`;
+}
+
+function startInline(td) {
+  if (!IS_EDITOR || !td || td.classList.contains('ie-on')) return;
+  const c = colDefs().find(x => x.id === td.dataset.c);
+  const r = D.find(x => x.uid === td.dataset.uid);
+  if (!c || !r) return;
+  td.classList.add('ie-on');
+  td.innerHTML = inlineHtml(c, r);
+  const el = td.querySelector('.ie, .ie-chan input');
+  if (el) { el.focus(); if (el.select && el.type === 'text') { try { el.select(); } catch (_) { } } }
+}
+
+function readInline(td) {
+  const c = colDefs().find(x => x.id === td.dataset.c);
+  if (c.t === 'chan') return [...td.querySelectorAll('.ie-chan input:checked')].map(i => i.value).join(', ');
+  const el = td.querySelector('.ie');
+  if (!el) return '';
+  return c.t === 'date' ? isoToBr(el.value) : el.value;
+}
+
+function applyField(r, f, raw) {
+  const v = String(raw == null ? '' : raw).trim();
+  if (f === 'kind') { r.kind = /pontual/i.test(v) ? 'A' : 'J'; r.tipo = r.kind === 'A' ? 'Ação pontual' : 'Jornada'; return; }
+  if (f === 'nome') { r.nome = formatStandardName(r.id, v); return; }
+  if (f === 'squad') { r.squad = normalizeSquad(v || 'Graduação'); return; }
+  if (f === 'vol') { r.vol = v; return; }
+  r[f] = v;
+}
+
+function softRender() {
+  const y = window.scrollY;
+  const tw = document.querySelector('.tw');
+  const sl = tw ? tw.scrollLeft : 0, st = tw ? tw.scrollTop : 0;
+  render();
+  window.scrollTo(0, y);
+  const t2 = document.querySelector('.tw');
+  if (t2) { t2.scrollLeft = sl; t2.scrollTop = st; }
+}
+
+function commitField(uid, f, value) {
+  if (!guardEdit()) return renderTbl();
+  const r = RAW.find(x => x.uid === uid);
+  if (!r) return renderTbl();
+  const before = JSON.stringify(r);
+  applyField(r, f, value);
+  if (JSON.stringify(r) === before) return renderTbl();
+  if (f === 'squad' && !BASE_SQUADS.includes(r.squad) && !CUSTOM_SQUADS.includes(r.squad)) { CUSTOM_SQUADS.push(r.squad); saveCustomSquads(); }
+  rebuild();
+  saveStorage();
+  softRender();
+}
+
+function finishInline(td) {
+  if (!td || !td.classList.contains('ie-on') || td.dataset.done) return;
+  td.dataset.done = '1';
+  commitField(td.dataset.uid, td.dataset.fld, readInline(td));
+}
+
+document.addEventListener('keydown', ev => {
+  const el = ev.target;
+  if (!el.classList || !el.classList.contains('ie')) return;
+  if (ev.key === 'Enter') { ev.preventDefault(); finishInline(el.closest('td')); }
+  else if (ev.key === 'Escape') { ev.stopPropagation(); renderTbl(); }
+});
+document.addEventListener('focusout', ev => {
+  const el = ev.target;
+  if (!el.classList || !el.classList.contains('ie')) return;
+  const td = el.closest('td');
+  setTimeout(() => { if (td && td.isConnected && td.classList.contains('ie-on')) finishInline(td); }, 0);
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.classList && el.classList.contains('ie') && (el.tagName === 'SELECT' || el.type === 'date')) finishInline(el.closest('td'));
+  if (el.id === 'bkField') { BK.f = el.value; const b = document.getElementById('bulkBar'); if (b) b.dataset.f = ''; updateBulkBar(); return; }
+  if (el.dataset && el.dataset.colchk) {
+    COLPREF[el.dataset.colchk] = el.checked;
+    lsSet('crm_cols_v2', COLPREF);
+    renderTbl();
+  }
+});
+
+/* ---------- busca + tabela ---------- */
+const matchQ = r => !S.q || (r.nome + ' ' + r.id + ' ' + r.marca + ' ' + r.etapaNorm + ' ' + r.canais + ' ' + r.pub + ' ' + r.obj + ' ' + r.obs + ' ' + (r.resp || '') + ' ' + (r.tax || '')).toLowerCase().includes(S.q.toLowerCase());
+
+function renderTbl() {
+  const tblEl = document.getElementById('tbl');
+  if (!tblEl) return;
+  const rs = scope().filter(matchQ);
+  if (TV === 'kanban') { updateBulkBar(); return renderKanban(tblEl, rs); }
+
+  const C = cols();
+  let get = C[S.k];
+  if (!get || !get.sort) get = C.find(c => c.id === 'nome') || C[0];
+  rs.sort((a, b) => {
+    const x = sortv(a, get.sort), y = sortv(b, get.sort);
+    return (x > y ? 1 : x < y ? -1 : 0) * S.d;
+  });
+  const N = 25;
+  const pg = Math.max(0, Math.min(S.p, Math.ceil(rs.length / N) - 1));
+  S.p = pg;
+  const hint = IS_EDITOR ? 'clique numa célula para editar · marque as caixinhas para editar vários de uma vez · ⤢ abre os detalhes' : 'clique numa linha para ver detalhes, checklist QA e histórico';
+  const allSel = rs.length > 0 && rs.every(r => SEL.has(r.uid));
+
+  tblEl.innerHTML = `
+    <div class="sub">${rs.length} registro(s) · ${rs.length ? hint : 'use "+ Novo registro" ou "Importar Planilha (CSV/TSV)" para começar'}</div>
+    <div class="tw${DENSITY === 'compact' ? ' compact' : ''}">
+      <table>
+        <tr class="thr">${C.map((c, i) => `<th class="${c.cls || ''}"${c.sort ? ` data-s="${i}"` : ''}>${c.head ? c.head(allSel) : e(c.label)}${get === c ? (S.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>
+        ${rs.slice(pg * N, pg * N + N).map(r => `<tr data-k="${r.k}"${SEL.has(r.uid) ? ' class="sel"' : ''}>${C.map(c => cellHtml(c, r)).join('')}</tr>`).join('') || `<tr><td colspan="${C.length}" style="text-align:center;padding:24px;color:var(--mu)">Nenhum registro cadastrado neste recorte.</td></tr>`}
+      </table>
+    </div>
+    <div class="fb">
+      <button data-pg="-1">‹</button>
+      pág. ${pg + 1}/${Math.max(1, Math.ceil(rs.length / N))}
+      <button data-pg="1">›</button>
+      <button data-exp>Exportar CSV</button>
+    </div>
+  `;
+  updateBulkBar();
+}
+
+/* ---------- Kanban por status ---------- */
+const KCOLS = ['Planejada', 'Ativa', 'Concluída', 'Inativa', 'Sunset', 'Impedida', NI];
+function kCard(r) {
+  return `<div class="kcard" draggable="${IS_EDITOR ? 'true' : 'false'}" data-uid="${e(r.uid)}" data-k="${r.k}">
+    <div>${brandBadge(r.marca)}<span class="ktype">${r.kind === 'A' ? 'Ação' : 'Jornada'}</span></div>
+    <div class="kt">${e(r.nome)}</div>
+    <div class="km">${chanChips(r)}${r.ini ? `<span>📅 ${fd(r.ini)}</span>` : ''}${r.resp ? `<span>👤 ${e(r.resp)}</span>` : ''}${r.prio ? prioPill(r.prio) : ''}</div>
+  </div>`;
+}
+function renderKanban(tblEl, rs) {
+  const g = {};
+  KCOLS.forEach(k => g[k] = []);
+  rs.forEach(r => (g[r.sc] || g[NI]).push(r));
+  rs.forEach(() => { });
+  Object.values(g).forEach(a => a.sort((x, y) => (y.ini ? y.ini.getTime() : 0) - (x.ini ? x.ini.getTime() : 0)));
+  const hint = IS_EDITOR ? 'arraste um card para outra coluna para mudar o status' : 'clique num card para ver os detalhes';
+  tblEl.innerHTML = `
+    <div class="sub">${rs.length} registro(s) · ${hint}</div>
+    <div class="kb">${KCOLS.filter(k => k !== NI || g[NI].length).map(k => {
+    const lim = KLIM[k] || 30;
+    return `<div class="kcol" data-ks="${e(k)}">
+        <div class="kh"><span class="dot" style="background:${COL[k] || '#b7bdcc'}"></span>${e(k)}<b>${g[k].length}</b></div>
+        <div class="kbody">${g[k].slice(0, lim).map(kCard).join('') || '<div class="sub" style="text-align:center;margin:8px 0">vazio</div>'}
+        ${g[k].length > lim ? `<button class="kmore" data-kmore="${e(k)}">+ ${g[k].length - lim} mais</button>` : ''}</div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+let DRAG_UID = null;
+document.addEventListener('dragstart', ev => {
+  const c = ev.target.closest && ev.target.closest('.kcard');
+  if (!c || !IS_EDITOR) return;
+  DRAG_UID = c.dataset.uid;
+  c.classList.add('dragging');
+  ev.dataTransfer.effectAllowed = 'move';
+  try { ev.dataTransfer.setData('text/plain', DRAG_UID); } catch (_) { }
+});
+document.addEventListener('dragend', () => {
+  DRAG_UID = null;
+  document.querySelectorAll('.kcard.dragging,.kcol.over').forEach(x => x.classList.remove('dragging', 'over'));
+});
+document.addEventListener('dragover', ev => {
+  const col = ev.target.closest && ev.target.closest('.kcol');
+  if (!col || !DRAG_UID) return;
+  ev.preventDefault();
+  document.querySelectorAll('.kcol.over').forEach(x => { if (x !== col) x.classList.remove('over'); });
+  col.classList.add('over');
+});
+document.addEventListener('drop', ev => {
+  const col = ev.target.closest && ev.target.closest('.kcol');
+  if (!col || !DRAG_UID) return;
+  ev.preventDefault();
+  const uid = DRAG_UID, st = col.dataset.ks;
+  DRAG_UID = null;
+  if (st && st !== NI) commitField(uid, 'st', st);
+});
+
+/* ---------- barra de ferramentas ---------- */
+const tblBox = () => {
+  const sq = getActiveSquadForView(view);
+  const chooser = colDefs().filter(c => !c.always && (c.id !== 'squad' || !sq));
+  const brands = [...new Set(RAW.map(r => cap(r.marca)).filter(m => m && m !== NI))];
+  const resps = [...new Set(RAW.map(r => (r.resp || '').trim()).filter(Boolean))].sort();
+  return `
+  <div class="card">
+    <div class="tbar">
+      <input id="q" placeholder="Pesquisar nome, ID, marca, responsável, público…" value="${e(S.q)}">
+      <div class="seg"><button data-tv="table" class="${TV === 'table' ? 'on' : ''}">☰ Tabela</button><button data-tv="kanban" class="${TV === 'kanban' ? 'on' : ''}">▦ Kanban</button></div>
+      ${TV === 'table' ? `
+        <div class="colwrap">
+          <button data-colbtn>Colunas ▾</button>
+          <div id="colPanel" class="colpanel" hidden>${chooser.map(c => `<label><input type="checkbox" data-colchk="${c.id}"${colVisible(c) ? ' checked' : ''}> ${e(c.label)}</label>`).join('')}</div>
+        </div>
+        <button data-dens>${DENSITY === 'compact' ? '↕ Confortável' : '↕ Compacto'}</button>` : ''}
+      <button class="p" data-new style="margin-left:auto">+ Novo registro</button>
+    </div>
+    <datalist id="marcasListTbl">${brands.map(b => `<option value="${e(b)}">`).join('')}</datalist>
+    <datalist id="respListTbl">${resps.map(b => `<option value="${e(b)}">`).join('')}</datalist>
+    <div id="tbl"></div>
+  </div>
+`;
+};
+
+
+/* ---------- Edição em lote ---------- */
+const BULK_FIELDS = ['st', 'resp', 'prio', 'ini', 'fim', 'marca', 'etapa', 'canais', 'obj', 'pub', 'tipo', 'squad'];
+
+function bulkControl(c) {
+  const sel = [...SEL].map(u => D.find(x => x.uid === u)).filter(Boolean);
+  if (c.t === 'select') {
+    const opts = c.id === 'etapa'
+      ? [...new Set(sel.flatMap(r => (getSquadFunnelStages(r.squad) || []).map(s => s.key)))]
+      : (typeof c.opts === 'function' ? c.opts({ squad: sel[0] ? sel[0].squad : 'Graduação' }) : c.opts || []);
+    if (opts.length) return `<select id="bkVal"><option value="">— (limpar campo)</option>${opts.map(o => `<option value="${e(o)}">${e(o)}</option>`).join('')}</select>`;
+  }
+  if (c.t === 'date') return '<input type="date" id="bkVal">';
+  if (c.t === 'number') return '<input type="number" min="0" id="bkVal" placeholder="0">';
+  if (c.t === 'chan') return `<span id="bkVal" class="bk-chan">${CHAN_OPTS.map(o => `<label><input type="checkbox" value="${o}"> ${CHIP[o === 'Webpush' ? 'Web Push' : o]} ${o}</label>`).join('')}</span>`;
+  return `<input type="text" id="bkVal" placeholder="Novo valor"${c.list ? ` list="${c.list}"` : ''}>`;
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('bulkBar');
+  if (!bar) return;
+  [...SEL].forEach(u => { if (!RAW.some(r => r.uid === u)) SEL.delete(u); });
+  if (!IS_EDITOR || TV !== 'table' || !SEL.size || !document.getElementById('tbl')) { bar.hidden = true; bar.innerHTML = ''; bar.dataset.f = ''; return; }
+  bar.hidden = false;
+  if (bar.dataset.f === BK.f && document.getElementById('bkCount')) { document.getElementById('bkCount').textContent = SEL.size + ' selecionado(s)'; return; }
+  const defs = colDefs();
+  const c = defs.find(x => x.id === BK.f) || defs.find(x => x.id === 'st');
+  bar.dataset.f = BK.f;
+  bar.innerHTML = `
+    <b id="bkCount">${SEL.size} selecionado(s)</b>
+    <span>Alterar</span>
+    <select id="bkField">${BULK_FIELDS.map(id => `<option value="${id}"${id === BK.f ? ' selected' : ''}>${e(defs.find(d => d.id === id).label)}</option>`).join('')}</select>
+    <span>para</span>
+    ${bulkControl(c)}
+    <button class="p" data-bk-apply>Aplicar</button>
+    <button data-bk-clear>Limpar seleção</button>
+    <button class="danger" data-bk-del>Excluir</button>`;
+}
+
+function bulkApply() {
+  if (!guardEdit()) return;
+  const c = colDefs().find(x => x.id === BK.f);
+  const box = document.getElementById('bkVal');
+  if (!c || !box) return;
+  let v;
+  if (c.t === 'chan') v = [...box.querySelectorAll('input:checked')].map(i => i.value).join(', ');
+  else v = c.t === 'date' ? isoToBr(box.value) : String(box.value || '').trim();
+  const n = SEL.size;
+  const msg = v ? `Alterar "${c.label}" para "${v}" em ${n} registro(s)?` : `LIMPAR o campo "${c.label}" em ${n} registro(s)?`;
+  if (!confirm(msg)) return;
+  let changed = 0;
+  RAW.forEach(r => {
+    if (!SEL.has(r.uid)) return;
+    const before = JSON.stringify(r);
+    applyField(r, c.f, v);
+    if (JSON.stringify(r) !== before) changed++;
+  });
+  if (c.f === 'squad' && v && !BASE_SQUADS.includes(normalizeSquad(v)) && !CUSTOM_SQUADS.includes(normalizeSquad(v))) { CUSTOM_SQUADS.push(normalizeSquad(v)); saveCustomSquads(); }
+  rebuild();
+  saveStorage();
+  SEL.clear();
+  softRender();
+  showToast(`${changed} registro(s) atualizado(s).`);
+}
+
+function bulkDelete() {
+  if (!guardEdit()) return;
+  const n = SEL.size;
+  if (!confirm(`Excluir ${n} registro(s)? Esta ação não pode ser desfeita.`)) return;
+  RAW = RAW.filter(r => !SEL.has(r.uid));
+  SEL.clear();
+  rebuild();
+  saveStorage();
+  softRender();
+  showToast(`${n} registro(s) excluído(s).`);
+}
+
+/* ---------- Calendário arrastável ---------- */
+let CAL_DRAG = null;
+function moveToDate(uid, iso) {
+  if (!guardEdit()) return;
+  const r = RAW.find(x => x.uid === uid);
+  if (!r) return;
+  const br = isoToBr(iso);
+  if (r.iniS === br) return;
+  if (r.kind === 'A' && r.fimS && r.fimS === r.iniS) r.fimS = br; // ação pontual: mantém início = fim
+  r.iniS = br;
+  rebuild();
+  saveStorage();
+  softRender();
+  showToast('Data de ativação alterada para ' + br + '.');
+}
+document.addEventListener('dragstart', ev => {
+  const c = ev.target.closest && ev.target.closest('.ch[draggable="true"]');
+  if (!c || !IS_EDITOR) return;
+  CAL_DRAG = c.dataset.uid;
+  c.style.opacity = '.5';
+  ev.dataTransfer.effectAllowed = 'move';
+  try { ev.dataTransfer.setData('text/plain', CAL_DRAG); } catch (_) { }
+});
+document.addEventListener('dragover', ev => {
+  const cell = ev.target.closest && ev.target.closest('[data-date]');
+  if (!cell || !CAL_DRAG) return;
+  ev.preventDefault();
+  document.querySelectorAll('.cal-over').forEach(x => { if (x !== cell) x.classList.remove('cal-over'); });
+  cell.classList.add('cal-over');
+});
+document.addEventListener('drop', ev => {
+  const cell = ev.target.closest && ev.target.closest('[data-date]');
+  if (!cell || !CAL_DRAG) return;
+  ev.preventDefault();
+  const uid = CAL_DRAG;
+  CAL_DRAG = null;
+  moveToDate(uid, cell.dataset.date);
+});
+document.addEventListener('dragend', () => {
+  CAL_DRAG = null;
+  document.querySelectorAll('.cal-over').forEach(x => x.classList.remove('cal-over'));
+  document.querySelectorAll('.ch[draggable="true"]').forEach(x => x.style.opacity = '');
+});
+
+/* ---------- Editar textos (títulos, legendas, nomes de caixinhas) ---------- */
+const LBL_SKIP = '#tbl, .cal, .kb, .tw, #bulkBar, #modalForm, #toast, #cloudBanner, #dr, .auth-box, [data-k], input, textarea, script, style';
+const ORIG_TXT = new WeakMap();
+function applyLabels() {
+  document.body.classList.toggle('edit-text', EDIT_TEXT && IS_EDITOR);
+  document.querySelectorAll('[data-tx]').forEach(x => x.removeAttribute('data-tx'));
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  let n;
+  while ((n = w.nextNode())) { const p = n.parentElement; if (p && !p.closest(LBL_SKIP)) nodes.push(n); }
+  nodes.forEach(nd => {
+    const raw = nd.nodeValue, t = raw.trim();
+    if (!t || /^[\d.,%\s/:·+-]+$/.test(t)) return;
+    const orig = ORIG_TXT.get(nd) || t;
+    const lab = LABELS[orig];
+    if (lab) { ORIG_TXT.set(nd, orig); nd.nodeValue = raw.replace(t, () => lab); }
+    nd.parentElement.setAttribute('data-tx', '1');
+  });
+}
+function openLabelModal(orig, cur) {
+  document.getElementById('modalFormContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div><h2 style="margin:0">Renomear texto</h2><div class="sub" style="margin:2px 0 0">Texto original: <b>${e(orig)}</b></div></div>
+      <button type="button" data-close-modal>✕</button>
+    </div>
+    <form id="lblForm" class="fgrid">
+      <input type="hidden" name="orig" value="${e(orig)}">
+      <div class="fgroup full"><label>Novo texto</label><input type="text" name="lbl" value="${e(cur)}" required></div>
+      <div class="full" style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--bd)">
+        <button type="button" data-lbl-reset="${e(orig)}">Restaurar original</button>
+        <div style="display:flex;gap:8px"><button type="button" data-close-modal>Cancelar</button><button type="submit" class="p">Salvar</button></div>
+      </div>
+    </form>`;
+  document.getElementById('modalForm').classList.add('open');
+  setTimeout(() => { const i = document.querySelector('#lblForm input[name=lbl]'); if (i) { i.focus(); i.select(); } }, 50);
+}
+function setLabel(orig, val) {
+  if (!guardEdit()) return;
+  if (val && val !== orig) LABELS[orig] = val; else delete LABELS[orig];
+  pushConfig();
+  closeFormModal();
+  softRender();
+  showToast('Texto atualizado.');
+}
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  if (!t.closest) return;
+  const tog = t.closest('[data-edtxt]');
+  if (tog) { EDIT_TEXT = !EDIT_TEXT; render(); showToast(EDIT_TEXT ? 'Modo edição de textos ligado: clique em qualquer título ou legenda para renomear.' : 'Modo edição de textos desligado.'); return; }
+  const rs = t.closest('[data-lbl-reset]');
+  if (rs) setLabel(rs.dataset.lblReset, '');
+}, false);
+document.addEventListener('click', ev => {
+  if (!(EDIT_TEXT && IS_EDITOR)) return;
+  const t = ev.target;
+  if (!t.closest || t.closest('[data-edtxt], #modalForm, #bulkBar, #cloudBanner')) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  let node = null;
+  if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(ev.clientX, ev.clientY); node = r && r.startContainer; }
+  else if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(ev.clientX, ev.clientY); node = p && p.offsetNode; }
+  if (!node || node.nodeType !== 3 || !node.parentElement || !node.parentElement.hasAttribute('data-tx')) {
+    const el = t.closest('[data-tx]');
+    node = el ? [...el.childNodes].find(c => c.nodeType === 3 && c.nodeValue.trim()) : null;
+  }
+  if (!node) return;
+  openLabelModal(ORIG_TXT.get(node) || node.nodeValue.trim(), node.nodeValue.trim());
+}, true);
+document.addEventListener('submit', ev => {
+  if (ev.target.id !== 'lblForm') return;
+  ev.preventDefault();
+  const fdo = new FormData(ev.target);
+  setLabel(String(fdo.get('orig')), String(fdo.get('lbl') || '').trim());
+});
+
+/* =========================================================================
+   5. PÁGINAS E COMPONENTES VISUAIS (FUNIL POR SQUAD + CALENDÁRIO)
+   ========================================================================= */
+function squadCmp(rs) {
+  const allSq = getAllSquads();
+  return `
+    <div class="card">
+      <h3>Comparativo entre Abas / Squads</h3>
+      ${allSq.map(s => {
+        const x = rs.filter(r => r.squad == s);
+        const j = x.filter(r => r.kind == 'J').length;
+        const a = x.length - j;
+        const t = Math.max(1, j + a);
+        return `
+          <div style="margin-bottom:12px;cursor:pointer" data-f="squad" data-v="${e(s)}">
+            <b>${e(s)}</b> <span class="sub">${j} jornadas · ${a} ações pontuais</span>
+            <div class="st">
+              <i style="width:${j / t * 100}%;background:var(--bl)"></i>
+              <i style="width:${a / t * 100}%;background:var(--pu)"></i>
+            </div>
+          </div>
+        `;
+      }).join('')}
+      <span class="sub"><b style="color:var(--bl)">■</b> Jornadas &nbsp; <b style="color:var(--pu)">■</b> Ações pontuais</span>
+    </div>
+  `;
+}
+
+function nextBox(rs) {
+  const n = rs.filter(r => r.ini && r.ini >= T0 && (r.sc == 'Planejada' || r.sc == 'Ativa'))
+    .sort((a, b) => a.ini - b.ini)
+    .slice(0, 8);
+  return `
+    <div class="card">
+      <h3>Próximas ações (a partir de hoje)</h3>
+      ${n.map(r => `
+        <div data-k="${r.k}" style="cursor:pointer;padding:6px 0;border-bottom:1px solid var(--bd)">
+          <b>${fd(r.ini)}</b> · ${e(r.nome)}<br>
+          <small class="sub">${e(r.squad)} · ${brandBadge(r.marca)} · ${e(r.etapaNorm)} </small>${pill(r.sc)}
+        </div>
+      `).join('') || '<span class="sub">Nenhuma data futura cadastrada.</span>'}
+    </div>
+  `;
+}
+
+function funnelDiagram(rs, squadName) {
+  const stages = getSquadFunnelStages(squadName);
+  const canEditFunnel = true;
+  const editBtnHtml = canEditFunnel
+    ? `<button type="button" data-edit-funnel="${e(squadName)}" style="font-size:11px;padding:3px 8px">✎ Editar etapas</button>`
+    : '';
+
+  if (!stages) {
+    // Funil dinâmico para abas/squads personalizadas criadas pelo usuário
+    const customStages = cnt(rs, r => r.etapaNorm || 'Leads');
+    const widths = ['100%', '88%', '76%', '64%', '54%'];
+    const bgs = [
+      'linear-gradient(90deg, #1e3a8a, #3b6cf0)',
+      'linear-gradient(90deg, #3730a3, #6366f1)',
+      'linear-gradient(90deg, #5b21b6, #7c5cf0)',
+      'linear-gradient(90deg, #0369a1, #0284c7)',
+      'linear-gradient(90deg, #0f766e, #16a34a)'
+    ];
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0">Etapas do Funil (${e(squadName)})</h3>
+          ${editBtnHtml}
+        </div>
+        <div class="funnel-wrap">
+          ${customStages.length ? customStages.map(([stName, count], idx) => `
+            <div class="funnel-stage" style="width:${widths[idx % widths.length]};background:${bgs[idx % bgs.length]}">
+              <div>${idx + 1}. ${e(stName)}<small>Etapa cadastrada nesta aba</small></div>
+              <b style="font-size:18px">${count}</b>
+            </div>
+          `).join('') : '<span class="sub">Cadastre registros ou clique em "✎ Editar etapas" para definir o funil.</span>'}
+        </div>
+      </div>
+    `;
+  }
+
+  const titleMap = {
+    'Graduação': 'Funil Graduação (Leads → PDP → PDM → PDA → Matriculado)',
+    'Medicina': 'Funil Medicina (' + stages.map(s => s.key).join(' → ') + ')',
+    'Pós-Graduação': 'Funil Pós-Graduação (Leads → PMA → Matrícula)'
+  };
+
+  return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0">Funil ${e(squadName)} (${stages.map(s => e(s.key)).join(' → ')})</h3>
+        ${editBtnHtml}
+      </div>
+      <div class="funnel-wrap">
+        ${stages.map(st => {
+          const count = rs.filter(r => r.etapaNorm === st.key).length;
+          return `
+            <div class="funnel-stage" style="width:${st.width};background:${st.bg}">
+              <div>${st.label}<small>${st.desc}</small></div>
+              <b style="font-size:18px">${count}</b>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function calendarBox(rs, allowToggle = false) {
+  const dated = rs.filter(r => r.ini);
+  const sd = rs.filter(r => !r.ini).length;
+  const y = cal.getFullYear();
+  const m = cal.getMonth();
+  const off = new Date(y, m, 1).getDay();
+  const nd = new Date(y, m + 1, 0).getDate();
+  const dows = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+  let h = `
+    <div class="fb">
+      ${allowToggle ? `
+        <button class="${pm == 'cal' ? 'p' : ''}" data-pm="cal">Calendário</button>
+        <button class="${pm == 'tab' ? 'p' : ''}" data-pm="tab">Lista cronológica</button>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="fut" ${fut ? 'checked' : ''}> Somente a partir de hoje
+        </label>
+      ` : ''}
+      <span class="sub" style="margin:0">${sd} registro(s) sem data válida de ativação</span>
+    </div>
+    <div class="fb" style="margin-top:0">${Object.keys(COL).map(pill).join(' ')}</div>
+  `;
+
+  if (!allowToggle || pm == 'cal') {
+    h += `
+      <div class="card">
+        <div class="fb" style="margin-top:0;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button data-cm="-1">‹ Mês anterior</button>
+            <b style="text-transform:capitalize;min-width:140px;text-align:center">${cal.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b>
+            <button data-cm="1">Próximo mês ›</button>
+          </div>
+          <span class="sub" style="margin:0">Calendário de disparos e ativações</span>
+        </div>
+        <div class="cal">
+          ${dows.map(x => `<div class="h">${x}</div>`).join('')}
+          ${'<div style="border:0;background:none"></div>'.repeat(off)}
+          ${Array.from({ length: nd }, (_, i) => {
+            const dt = new Date(y, m, i + 1);
+            const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+            const x = dated.filter(r => +r.ini == +dt);
+            return `
+              <div data-date="${iso}">
+                <b>${i + 1}</b>
+                ${x.slice(0, 3).map(r => {
+                  const bStyle = getBrandStyle(r.marca);
+                  const chipBg = bStyle ? bStyle.bg : COL[r.sc];
+                  return `<span class="ch" draggable="${IS_EDITOR ? 'true' : 'false'}" data-uid="${e(r.uid)}" data-k="${r.k}" style="background:${chipBg}" title="${e(r.marca)} · ${e(r.nome)}">${e(r.marca)} · ${e(r.nome)}</span>`;
+                }).join('')}
+                ${x.length > 3 ? `<a style="cursor:pointer;color:var(--bl);font-size:10px;font-weight:600" data-day="${+dt}">+${x.length - 3} mais</a>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  } else {
+    const l = dated.filter(r => !fut || r.ini >= T0).sort((a, b) => a.ini - b.ini);
+    h += `
+      <div class="card tw">
+        <table>
+          <tr><th>Ativação</th><th>Encerramento</th><th>Squad</th><th>Marca</th><th>Etapa</th><th>Nome</th><th>Status</th></tr>
+          ${l.map(r => `
+            <tr data-k="${r.k}">
+              <td>${fd(r.ini)}</td>
+              <td>${r.fim ? fd(r.fim) : '—'}</td>
+              <td>${e(r.squad)}</td>
+              <td>${brandBadge(r.marca)}</td>
+              <td>${e(r.etapaNorm)}</td>
+              <td><b>${e(r.nome)}</b></td>
+              <td>${pill(r.sc)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan=7>Nenhum registro encontrado.</td></tr>'}
+        </table>
+      </div>
+    `;
+  }
+  return h;
+}
+
+function pOv() {
+  const rs = scope();
+  return `
+    <div class="g">
+      ${kpis(rs)}
+      <div class="g c2">
+        ${squadCmp(rs)}
+        ${bars('Status', cnt(rs, r => r.sc), 'sc')}
+        ${bars('Distribuição por marca', cnt(rs, r => r.marca), 'marca')}
+        ${bars('Canais', cnt(rs, r => r.ch), 'ch')}
+        ${months(rs)}
+        ${nextBox(rs)}
+      </div>
+      ${tblBox()}
+    </div>
+  `;
+}
+
+function pSq() {
+  const rs = scope();
+  const squadName = getActiveSquadForView(view) || 'Graduação';
+  const isCustomTab = CUSTOM_SQUADS.includes(squadName);
+  return `
+    <div class="g">
+      ${isCustomTab ? `
+        <div style="display:flex;justify-content:flex-end">
+          <button type="button" class="danger" data-del-tab="${e(squadName)}" style="font-size:12px">🗑 Excluir esta aba personalizada</button>
+        </div>
+      ` : ''}
+      ${kpis(rs)}
+      <div class="g c2">
+        ${funnelDiagram(rs, squadName)}
+        ${bars('Marcas (' + squadName + ')', cnt(rs, r => r.marca), 'marca')}
+        ${bars('Status das ações', cnt(rs, r => r.sc), 'sc')}
+        ${bars('Canais utilizados', cnt(rs, r => r.ch), 'ch')}
+        ${months(rs)}
+        ${nextBox(rs)}
+      </div>
+      ${calendarBox(rs, false)}
+      ${tblBox()}
+    </div>
+  `;
+}
+
+function pPl() {
+  return calendarBox(scope(), true);
+}
+
+/* =========================================================================
+   6. DETALHES (DRAWER) & POP-UP CENTRALIZADO (TODOS OS CAMPOS EDITÁVEIS)
+   ========================================================================= */
+function openRec(k) {
+  const r = D.find(x => x.k == k);
+  if (!r) return;
+  const L = [
+    ['Squad / Aba', r.squad],
+    ['Marca', r.marca],
+    ['Etapa do funil', r.etapaNorm],
+    ['Tipo', r.tipo],
+    ['ID', r.id],
+    ['Nome padronizado', r.nome],
+    ['Status de atualização', r.hasUpdate ? `🔄 Atualizada${r.updNote ? ' — ' + r.updNote : ''}` : 'Sem alteração sinalizada'],
+    ['Link da campanha', r.link],
+    ['Público', r.pub],
+    ['Objetivo', r.obj],
+    ['Volumetria', r.volNum ? r.volNum.toLocaleString('pt-BR') : r.vol],
+    ['Status', r.sc],
+    ['Ativação', r.iniS],
+    ['Encerramento', r.fimS],
+    ['Canais', r.canais],
+    ['Responsável', r.resp],
+    ['Prioridade', r.prio],
+    ['Taxonomia / Nome técnico', r.tax],
+    ['Horário', r.hora],
+    ['Observações', r.obs],
+    ['Última alteração', r.updatedAt ? `${fdt(r.updatedAt)} · ${shortUser(r.updatedBy)}` : '']
+  ];
+
+  const { done, total } = qaSummary(r.qa);
+
+  dr(`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <button data-x>✕ Fechar</button>
+      <div style="display:flex;gap:6px">
+        <button data-dup="${r.uid}" title="Duplicar registro">Duplicar</button>
+        <button class="p" data-edit="${r.uid}">✎ Editar</button>
+      </div>
+    </div>
+    <h2 style="margin-top:14px">${e(r.nome)}</h2>
+    <div style="margin:6px 0 10px">${pill(r.sc)} <span class="sub">${e(r.squad)} · ${brandBadge(r.marca)} · ${e(r.etapaNorm)}</span></div>
+    ${r.fl.map(x => `<div class="warn">⚠ ${e(x)}</div>`).join('')}
+
+    <div class="qa-box" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:12px;text-transform:uppercase;color:var(--mu)">Checklist de Produção / QA</b>
+        <span style="font-size:12px;font-weight:700;color:${done === total ? 'var(--gr)' : 'var(--bl)'}">${done}/${total} concluídos</span>
+      </div>
+      <div class="qa-list">
+        ${QA_ITEMS.map(it => `
+          <label class="qa-item">
+            <input type="checkbox" data-dr-qa="${r.uid}" data-qa-key="${it.key}" ${r.qa && r.qa[it.key] ? 'checked' : ''}>
+            <span>${it.label}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+
+    <dl>
+      ${L.map(([a, b]) => `
+        <dt>${a}</dt>
+        <dd>${a === 'Marca' ? brandBadge(b) : (/^https?:/.test(b) ? `<a href="${e(b)}" target="_blank" rel="noopener" style="color:var(--bl);font-weight:600">${e(b)} ↗</a>` : e(b || NI))}</dd>
+      `).join('')}
+    </dl>
+
+    <div class="hist-box">
+      <b>Histórico de alterações</b>
+      ${(r.hist || []).length ? (r.hist || []).slice().reverse().map(h => `
+        <div class="hist-it"><div class="hist-h">${e(fdt(h.t))} · ${e(shortUser(h.by))}</div>${(h.c || []).map(c => `<div>${e(c)}</div>`).join('')}</div>`).join('')
+        : '<div class="sub" style="margin:6px 0 0">Sem histórico registrado para este registro.</div>'}
+    </div>
+  `);
+}
+
+function dr(h) {
+  const d = document.getElementById('dr');
+  d.innerHTML = h;
+  d.style.display = 'block';
+}
+
+function closeDr() {
+  document.getElementById('dr').style.display = 'none';
+}
+
+function getFunnelSuggestionsHtml(squadName) {
+  const stages = getSquadFunnelStages(squadName);
+  if (stages) {
+    const existing = squadName === 'Medicina' ? uniq(r => r.etapaNorm) : [];
+    const keys = [...new Set([...stages.map(s => s.key), ...existing])];
+    return keys.map(k => {
+      const found = stages.find(s => s.key === k);
+      return `<option value="${e(k)}">${found ? e(found.label) : e(k)}</option>`;
+    }).join('');
+  }
+  const existing = uniq(r => r.etapaNorm);
+  return [...new Set(['Leads', 'Topo', 'Meio', 'Fundo', ...existing])].map(s => `<option value="${e(s)}">`).join('');
+}
+
+function openForm(uid = null, isDuplicate = false) {
+  closeDr();
+  const existing = uid ? RAW.find(x => x.uid === uid) : null;
+  const defaultSquad = getActiveSquadForView(view) || 'Graduação';
+
+  const data = existing ? { ...existing } : {
+    uid: '',
+    squad: defaultSquad,
+    marca: defaultSquad === 'Medicina' ? 'AEDU' : 'Anhanguera',
+    kind: 'J',
+    tipo: 'Jornada',
+    id: '',
+    nome: '',
+    pub: '',
+    obj: 'Captação / Matrícula',
+    vol: '',
+    link: '',
+    st: 'Ativa',
+    iniS: fd(T0),
+    fimS: '',
+    canais: 'E-mail, WhatsApp',
+    etapa: 'Leads',
+    obs: '',
+    resp: '',
+    prio: '',
+    tax: '',
+    hora: '',
+    hasUpdate: false,
+    updNote: '',
+    qa: {}
+  };
+
+  if (isDuplicate && existing) {
+    data.uid = '';
+    data.id = existing.id ? existing.id + '-COPIA' : '';
+    data.nome = extractRawName(existing.nome) + ' (Cópia)';
+    data.st = 'Aguardando';
+    data.iniS = fd(T0);
+    data.qa = {};
+  }
+
+  const rawNomeVal = extractRawName(data.nome);
+  const iniIso = brToIso(data.iniS);
+  const fimIso = brToIso(data.fimS);
+  const allSquads = getAllSquads();
+  const allBrands = [...new Set(['Anhanguera', 'Unopar', 'Pitágoras', 'Ampli', 'AEDU', 'Unime', 'Uniderp', 'UNIC', ...uniq(r => r.marca).filter(m => m !== NI)])];
+
+  const modal = document.getElementById('modalForm');
+  document.getElementById('modalFormContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">${isDuplicate ? 'Duplicar Registro' : existing ? 'Editar Registro (Todos os campos livres)' : 'Novo Registro de CRM'}</h2>
+        <div class="sub" style="margin:2px 0 0">Você pode editar qualquer campo ou digitar uma nova Marca / Aba livremente</div>
+      </div>
+      <button type="button" data-close-modal>✕</button>
+    </div>
+
+    <form id="recForm" class="fgrid">
+      <input type="hidden" name="uid" value="${e(data.uid)}">
+
+      <!-- Link logo no topo -->
+      <div class="fgroup full">
+        <label>Link da Jornada / Campanha (Insider / Briefing)</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="fLinkInput" name="link" value="${e(data.link)}" placeholder="https://..." style="flex:1">
+          <button type="button" id="btnTestLink" title="Abrir link em nova aba">Testar link ↗</button>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label>Squad / Aba (escolha ou digite uma nova) *</label>
+        <input type="text" name="squad" id="fSquadInput" list="squadsList" value="${e(data.squad)}" required placeholder="Ex: Graduação, Pós-Graduação, Medicina ou nova aba">
+        <datalist id="squadsList">
+          ${allSquads.map(sq => `<option value="${e(sq)}">`).join('')}
+        </datalist>
+      </div>
+
+      <div class="fgroup">
+        <label>Marca (escolha ou digite uma nova) *</label>
+        <input type="text" name="marca" list="marcasList" value="${e(data.marca)}" required placeholder="Ex: Anhanguera (laranja), Unopar (azul) ou nova marca">
+        <datalist id="marcasList">
+          ${allBrands.map(m => `<option value="${e(m)}">`).join('')}
+        </datalist>
+      </div>
+
+      <div class="fgroup">
+        <label>ID *</label>
+        <input type="text" id="fIdInput" name="id" value="${e(data.id)}" required placeholder="Ex: 5241 ou POS-012">
+      </div>
+
+      <div class="fgroup">
+        <label>Nome da Campanha *</label>
+        <input type="text" id="fNomeInput" name="nome" value="${e(rawNomeVal)}" required placeholder="Ex: Black Friday Leads 27.1">
+      </div>
+
+      <div class="preview-tag full" id="nameStandardPreview">
+        Nome padronizado: <b>${e(formatStandardName(data.id, rawNomeVal))}</b>
+      </div>
+
+      <div class="fgroup">
+        <label>Tipo de Ação *</label>
+        <select name="kind">
+          <option value="J" ${data.kind === 'J' ? 'selected' : ''}>Jornada Contínua</option>
+          <option value="A" ${data.kind === 'A' ? 'selected' : ''}>Ação Pontual / Disparo</option>
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label>Status *</label>
+        <input type="text" name="st" list="statusList" value="${e(data.st || 'Ativa')}" required placeholder="Ex: Ativa, Planejada, Concluída, Inativa">
+        <datalist id="statusList">
+          <option value="Ativa">
+          <option value="Planejada">
+          <option value="Concluída">
+          <option value="Inativa">
+          <option value="Sunset">
+          <option value="Impedida">
+        </datalist>
+      </div>
+
+      <div class="fgroup full">
+        <label>Público / Segmento *</label>
+        <input type="text" name="pub" value="${e(data.pub)}" placeholder="Ex: Inscritos não matriculados últimos 30D">
+      </div>
+
+      <div class="fgroup">
+        <label>Objetivo *</label>
+        <input type="text" name="obj" list="objList" value="${e(data.obj)}" placeholder="Ex: Matrícula / Conversão">
+        <datalist id="objList">
+          <option value="Captação / Inscrição">
+          <option value="Matrícula / Conversão">
+          <option value="Engajamento / Nutrição">
+          <option value="Reativação">
+          <option value="Retenção / Rematrícula">
+        </datalist>
+      </div>
+
+      <div class="fgroup">
+        <label>Volumetria (nº de leads) *</label>
+        <input type="number" name="vol" min="0" step="1" value="${parseVol(data.vol) || ''}" placeholder="Ex: 45000">
+      </div>
+
+      <div class="fgroup">
+        <label>Data de Ativação / Disparo *</label>
+        <input type="date" name="iniDate" value="${iniIso}">
+      </div>
+
+      <div class="fgroup">
+        <label>Data de Encerramento (opcional)</label>
+        <input type="date" name="fimDate" value="${fimIso}">
+      </div>
+
+      <div class="fgroup">
+        <label>Canais (livre ou sugestão)</label>
+        <input type="text" name="canais" list="canaisList" value="${e(data.canais)}" placeholder="Ex: E-mail, WhatsApp, Web Push">
+        <datalist id="canaisList">
+          <option value="E-mail">
+          <option value="WhatsApp">
+          <option value="Push">
+          <option value="SMS">
+          <option value="Multicanal">
+          <option value="E-mail, WhatsApp">
+          <option value="E-mail, WhatsApp, Web Push">
+        </datalist>
+      </div>
+
+      <div class="fgroup">
+        <label>Etapa do Funil (escolha ou digite) *</label>
+        <input type="text" name="etapa" id="fEtapaInput" list="etapaList" value="${e(normalizeFunnelStage(data.squad, data.etapa))}" placeholder="Ex: Leads, PDP, PDM, PDA, Matriculado, PMA">
+        <datalist id="etapaList">
+          ${getFunnelSuggestionsHtml(data.squad)}
+        </datalist>
+      </div>
+
+      <!-- Checklist QA -->
+      <div class="qa-box full">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <label style="font-size:12px;font-weight:700;color:var(--tx)">Checklist de Entrega / QA</label>
+          <button type="button" id="btnCheckAllQa" style="font-size:11px;padding:3px 8px">Marcar todos</button>
+        </div>
+        <div class="qa-list">
+          ${QA_ITEMS.map(it => `
+            <label class="qa-item">
+              <input type="checkbox" name="qa_${it.key}" ${data.qa && data.qa[it.key] ? 'checked' : ''}>
+              <span>${it.label}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Atualizações na Jornada -->
+      <div class="qa-box full" style="border-color:#3b6cf045">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--tx);cursor:pointer">
+          <input type="checkbox" name="hasUpdate" ${data.hasUpdate ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--bl)">
+          <span>🔄 Sinalizar atualização recente nesta jornada</span>
+        </label>
+        <div class="fgroup" style="margin-top:8px">
+          <label>O que foi atualizado? (Ex: Nova régua D+5, troca de oferta, ajuste de público)</label>
+          <input type="text" name="updNote" value="${e(data.updNote || '')}" placeholder="Descreva rapidamente a atualização feita na jornada...">
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label>Responsável</label>
+        <input type="text" name="resp" list="respListForm" value="${e(data.resp || '')}" placeholder="Ex: Paula">
+        <datalist id="respListForm">${uniq(r => r.resp).map(x => `<option value="${e(x)}">`).join('')}</datalist>
+      </div>
+      <div class="fgroup">
+        <label>Prioridade</label>
+        <select name="prio">${['', ...PRIO_OPTS].map(o => `<option value="${o}"${(data.prio || '') === o ? ' selected' : ''}>${o || '—'}</option>`).join('')}</select>
+      </div>
+      <div class="fgroup">
+        <label>Horário (ações pontuais)</label>
+        <input type="text" name="hora" value="${e(data.hora || '')}" placeholder="Ex: 17h00">
+      </div>
+      <div class="fgroup">
+        <label>Taxonomia / Nome técnico</label>
+        <input type="text" name="tax" value="${e(data.tax || '')}" placeholder="Ex: anhanguerabr_4720_flx_...">
+      </div>
+      <div class="fgroup full">
+        <label>Observações</label>
+        <input type="text" name="obs" value="${e(data.obs)}" placeholder="Anotações importantes">
+      </div>
+
+      <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--bd)">
+        ${existing && !isDuplicate
+          ? `<button type="button" class="danger" data-del="${e(existing.uid)}">Excluir registro</button>`
+          : '<span></span>'}
+        <div style="display:flex;gap:8px">
+          <button type="button" data-close-modal>Cancelar</button>
+          <button type="submit" class="p">Salvar Registro</button>
+        </div>
+      </div>
+    </form>
+  `;
+  modal.classList.add('open');
+}
+
+function openNewTabModal() {
+  closeDr();
+  const modal = document.getElementById('modalForm');
+  document.getElementById('modalFormContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">Criar Nova Aba / Squad</h2>
+        <div class="sub" style="margin:2px 0 0">Adicione uma nova frente de produto ou marca no menu lateral</div>
+      </div>
+      <button type="button" data-close-modal>✕</button>
+    </div>
+    <form id="newTabForm" class="fgrid">
+      <div class="fgroup full">
+        <label>Nome da nova aba / Squad *</label>
+        <input type="text" id="newTabNameInput" required placeholder="Ex: Técnicos, Cursos Livres, EJA...">
+      </div>
+      <div class="full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--bd)">
+        <button type="button" data-close-modal>Cancelar</button>
+        <button type="submit" class="p">Criar Aba</button>
+      </div>
+    </form>
+  `;
+  modal.classList.add('open');
+  setTimeout(() => document.getElementById('newTabNameInput')?.focus(), 50);
+}
+
+function openEditFunnelModal(squadName) {
+  closeDr();
+  const currentStages = getSquadFunnelStages(squadName) || [
+    { key: 'Leads', desc: 'Topo · Captação' },
+    { key: 'PDP', desc: 'Pendente de Prova' },
+    { key: 'PDM', desc: 'Pendente de Matrícula' },
+    { key: 'PDA', desc: 'Pendente de Aceite' },
+    { key: 'Matriculado', desc: 'Conversão Final' }
+  ];
+
+  const modal = document.getElementById('modalForm');
+  document.getElementById('modalFormContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">Editar Etapas do Funil · ${e(squadName)}</h2>
+        <div class="sub" style="margin:2px 0 0">Personalize os nomes e descrições das etapas deste funil</div>
+      </div>
+      <button type="button" data-close-modal>✕</button>
+    </div>
+    <form id="editFunnelForm" class="fgrid">
+      <input type="hidden" name="squadName" value="${e(squadName)}">
+      <div id="funnelStagesEditor" class="full" style="display:flex;flex-direction:column;gap:8px">
+        ${currentStages.map((st, idx) => `
+          <div class="funnel-edit-row" style="display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:center">
+            <input type="text" class="fe-key" value="${e(st.key)}" placeholder="Nome da etapa (ex: Leads)" required>
+            <input type="text" class="fe-desc" value="${e(st.desc || '')}" placeholder="Descrição curta (ex: Topo · Captação)">
+            <button type="button" class="danger btn-rm-stage" title="Remover etapa" style="padding:6px 10px">✕</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="full">
+        <button type="button" id="btnAddFunnelStage" style="font-size:12px">+ Adicionar etapa ao funil</button>
+      </div>
+      <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--bd)">
+        <button type="button" id="btnResetFunnelDefault" style="font-size:12px">Restaurar padrão</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" data-close-modal>Cancelar</button>
+          <button type="submit" class="p">Salvar Funil</button>
+        </div>
+      </div>
+    </form>
+  `;
+  modal.classList.add('open');
+}
+
+function closeFormModal() {
+  document.getElementById('modalForm').classList.remove('open');
+}
+
+function saveRecordFromForm(form) {
+  const fdObj = new FormData(form);
+  const uid = fdObj.get('uid');
+  const idVal = (fdObj.get('id') || '').trim();
+  const rawNameVal = (fdObj.get('nome') || '').trim();
+  const standardName = formatStandardName(idVal, rawNameVal);
+  const kind = fdObj.get('kind') === 'A' ? 'A' : 'J';
+  const squadVal = normalizeSquad(fdObj.get('squad') || 'Graduação');
+
+  // Se digitou uma aba/squad nova que ainda não existia, cria automaticamente no menu!
+  if (!BASE_SQUADS.includes(squadVal) && !CUSTOM_SQUADS.includes(squadVal)) {
+    CUSTOM_SQUADS.push(squadVal);
+    saveCustomSquads();
+  }
+
+  const qa = {};
+  QA_ITEMS.forEach(it => {
+    qa[it.key] = fdObj.get('qa_' + it.key) === 'on';
+  });
+
+  const payload = {
+    uid: uid || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    squad: squadVal,
+    marca: (fdObj.get('marca') || '').trim(),
+    id: idVal,
+    nome: standardName,
+    kind,
+    tipo: kind === 'A' ? 'Ação pontual' : 'Jornada',
+    st: (fdObj.get('st') || 'Ativa').trim(),
+    pub: (fdObj.get('pub') || '').trim(),
+    obj: (fdObj.get('obj') || '').trim(),
+    vol: String(fdObj.get('vol') || '').trim(),
+    link: (fdObj.get('link') || '').trim(),
+    iniS: isoToBr(fdObj.get('iniDate')),
+    fimS: isoToBr(fdObj.get('fimDate')),
+    canais: (fdObj.get('canais') || '').trim(),
+    etapa: (fdObj.get('etapa') || '').trim(),
+    obs: (fdObj.get('obs') || '').trim(),
+    resp: (fdObj.get('resp') || '').trim(),
+    prio: (fdObj.get('prio') || '').trim(),
+    tax: (fdObj.get('tax') || '').trim(),
+    hora: (fdObj.get('hora') || '').trim(),
+    hasUpdate: fdObj.get('hasUpdate') === 'on',
+    updNote: (fdObj.get('updNote') || '').trim(),
+    updatedAt: new Date().toISOString(),
+    qa
+  };
+
+  if (uid) {
+    const idx = RAW.findIndex(x => x.uid === uid);
+    if (idx >= 0) RAW[idx] = { ...RAW[idx], ...payload };
+    showToast('Registro atualizado com sucesso!');
+  } else {
+    RAW.unshift(payload);
+    showToast('Novo registro salvo com sucesso!');
+  }
+
+  rebuild();
+  saveStorage();
+  closeFormModal();
+  render();
+}
+
+function deleteRecord(uid) {
+  RAW = RAW.filter(x => x.uid !== uid);
+  rebuild();
+  saveStorage();
+  closeFormModal();
+  closeDr();
+  render();
+  showToast('Registro excluído.');
+}
+
+/* =========================================================================
+   7. RENDERIZAÇÃO PRINCIPAL E EVENTOS
+   ========================================================================= */
+function go(v) {
+  SEL.clear();
+  const V = getViewsMap();
+  view = V[v] ? v : 'ov';
+  S = { q: '', p: 0, k: 0, d: 1 };
+  render();
+}
+
+function renderActiveFilterTags() {
+  const entries = Object.entries(f).filter(([, v]) => v);
+  if (!entries.length) return '';
+  return `
+    <div class="fb" style="margin-top:0">
+      <span class="sub" style="margin:0;font-size:12px">Filtros ativos:</span>
+      ${entries.map(([k, v]) => {
+        const displayVal = k === 'kind' ? (v === 'J' ? 'Jornada' : 'Ação pontual')
+          : k === 'flag' ? 'Sim'
+          : (k === 'from' || k === 'to') ? isoToBr(v)
+          : v;
+        return `<span class="ftag" data-rm-filter="${k}">${FILTER_LABELS[k] || k}: ${e(displayVal)} ✕</span>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function render() { __render0(); applyLabels(); }
+function __render0() {
+  const V = getViewsMap();
+  if (!V[view]) view = 'ov';
+  const allSquads = getAllSquads();
+
+  document.getElementById('nav').innerHTML = `
+    <div style="overflow-y:auto">
+      <h1>CRM · Jornadas & Ações</h1>
+      ${Object.entries(V).map(([k, n]) => `<a class="${k == view ? 'on' : ''}" data-v2="${k}">${e(n)}</a>`).join('')}
+      <a data-new-tab style="margin-top:6px;border:1px dashed #ffffff38;color:#93c5fd;font-size:12px">+ Nova aba / Squad</a>
+    </div>
+    <div class="nav-actions">
+      <div class="auth-box">${IS_EDITOR ? '✔ Editor: <b>' + e(EDITOR_EMAIL) + '</b>' : 'Modo visualização'}<br><span id="syncState">${e(SYNC_TXT)}</span></div>
+      <button data-auth>${IS_EDITOR ? 'Sair' : '🔒 Entrar como editor'}</button>
+      <button data-edtxt>${EDIT_TEXT ? '✔ Concluir edição de textos' : '✎ Editar textos'}</button>
+      <button class="btn-new" data-new>+ Novo registro</button>
+      <button data-tpl-csv>⬇ Modelo Planilha (.csv)</button>
+      <button data-imp>⬆ Importar Planilha (CSV/TSV)</button>
+      <button data-json-exp>⬇ Backup (.json)</button>
+      <button data-json-imp>⬆ Mesclar backup (.json)</button>
+      <input type="file" id="fi" accept=".csv,.tsv,.txt" hidden>
+      <input type="file" id="fiJson" accept=".json" hidden>
+    </div>
+  `;
+
+  const mobNav = document.getElementById('mobNav');
+  mobNav.innerHTML = Object.entries(V).map(([k, n]) => `<option value="${k}" ${k == view ? 'selected' : ''}>${e(n)}</option>`).join('');
+
+  const sel = (k, labelAll, opts) => `
+    <select data-sel="${k}" aria-label="${labelAll}">
+      <option value="">${labelAll}</option>
+      ${opts.map(x => {
+        const val = Array.isArray(x) ? x[0] : x;
+        const txt = Array.isArray(x) ? x[1] : x;
+        return `<option ${f[k] == val ? 'selected' : ''} value="${e(val)}">${e(txt)}</option>`;
+      }).join('')}
+    </select>
+  `;
+
+  const activeSq = getActiveSquadForView(view);
+
+  const fx = `
+    <div class="fb">
+      ${!activeSq ? sel('squad', 'Todas as Squads / Abas', allSquads) : ''}
+      ${sel('marca', 'Todas as Marcas', uniq(r => r.marca))}
+      ${sel('kind', 'Todos os Tipos', [['J', 'Jornadas'], ['A', 'Ações pontuais / AD HOC']])}
+      ${sel('sc', 'Todos os Status', Object.keys(COL))}
+      ${sel('ch', 'Todos os Canais', ['E-mail', 'WhatsApp', 'SMS', 'Web Push', 'Multicanal', NI])}
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mu)">
+        De: <input type="date" data-sel="from" value="${f.from || ''}">
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mu)">
+        Até: <input type="date" data-sel="to" value="${f.to || ''}">
+      </label>
+      <button data-clr>Limpar filtros</button>
+    </div>
+    ${renderActiveFilterTags()}
+  `;
+
+  const p = view === 'ov' ? pOv() : view === 'pl' ? pPl() : pSq();
+
+  document.getElementById('app').innerHTML = `
+    <div class="top-bar">
+      <h2>${e(V[view])}</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button data-new-tab>+ Nova aba</button>
+        <button class="p" data-new>+ Novo registro</button>
+      </div>
+    </div>
+    <div class="sub">Visão unificada de CRM
+    ${fx}
+    ${p}
+  `;
+
+  if (document.getElementById('tbl')) renderTbl();
+}
+
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  const q = s => t.closest(s);
+  let x;
+
+  if (t.matches('[data-ext-link]')) return;
+  if (t.closest('.ie-on')) {
+    if (q('[data-ie-ok]')) { finishInline(t.closest('td')); }
+    else if (q('[data-ie-cancel]')) { renderTbl(); }
+    return;
+  }
+  if (x = q('[data-sel]')) { if (x.checked) SEL.add(x.dataset.sel); else SEL.delete(x.dataset.sel); const tr = x.closest('tr'); if (tr) tr.classList.toggle('sel', x.checked); return updateBulkBar(); }
+  if (x = q('[data-selall]')) { const rs = scope().filter(matchQ); rs.forEach(r => x.checked ? SEL.add(r.uid) : SEL.delete(r.uid)); return renderTbl(); }
+  if (q('[data-bk-apply]')) return bulkApply();
+  if (q('[data-bk-clear]')) { SEL.clear(); return renderTbl(); }
+  if (q('[data-bk-del]')) return bulkDelete();
+  if (!q('.colwrap')) { const cp = document.getElementById('colPanel'); if (cp) cp.hidden = true; }
+  if (q('[data-colbtn]')) { const cp = document.getElementById('colPanel'); if (cp) cp.hidden = !cp.hidden; return; }
+  if (x = q('[data-tv]')) { TV = x.dataset.tv; lsSet('crm_tv_v1', TV); return render(); }
+  if (q('[data-dens]')) { DENSITY = DENSITY === 'compact' ? 'comfy' : 'compact'; lsSet('crm_density_v1', DENSITY); return render(); }
+  if (x = q('[data-kmore]')) { KLIM[x.dataset.kmore] = (KLIM[x.dataset.kmore] || 30) + 40; return renderTbl(); }
+  if (x = q('[data-ie-nome]')) { const td = x.closest('td'); td.dataset.c = 'nome'; td.dataset.fld = 'nome'; td.dataset.uid = x.dataset.ieNome; return startInline(td); }
+
+  if (q('[data-x]')) return closeDr();
+  if (q('[data-close-modal]') || t.id === 'modalForm') return closeFormModal();
+
+  if (q('[data-new]')) return openForm(null, false);
+  if (q('[data-new-tab]')) return openNewTabModal();
+  if (x = q('[data-edit-funnel]')) return openEditFunnelModal(x.dataset.editFunnel);
+  if (t.id === 'btnAddFunnelStage') {
+    const container = document.getElementById('funnelStagesEditor');
+    const row = document.createElement('div');
+    row.className = 'funnel-edit-row';
+    row.style.cssText = 'display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:center';
+    row.innerHTML = `
+      <input type="text" class="fe-key" placeholder="Nome da etapa" required>
+      <input type="text" class="fe-desc" placeholder="Descrição curta">
+      <button type="button" class="danger btn-rm-stage" title="Remover etapa" style="padding:6px 10px">✕</button>
+    `;
+    container.appendChild(row);
+    return;
+  }
+  if (q('.btn-rm-stage')) {
+    const rows = document.querySelectorAll('#funnelStagesEditor .funnel-edit-row');
+    if (rows.length > 1) q('.btn-rm-stage').closest('.funnel-edit-row').remove();
+    else showToast('O funil precisa ter pelo menos 1 etapa.');
+    return;
+  }
+  if (t.id === 'btnResetFunnelDefault') {
+    const sq = document.querySelector('#editFunnelForm input[name="squadName"]').value;
+    delete CUSTOM_FUNNELS[sq];
+    saveCustomFunnels();
+    rebuild();
+    closeFormModal();
+    render();
+    showToast(`Funil de ${sq} restaurado para o padrão.`);
+    return;
+  }
+  if (x = q('[data-del-tab]')) {
+    const tabName = x.dataset.delTab;
+    CUSTOM_SQUADS = CUSTOM_SQUADS.filter(s => s !== tabName);
+    saveCustomSquads();
+    view = 'ov';
+    render();
+    showToast(`Aba "${tabName}" removida do menu.`);
+    return;
+  }
+  if (x = q('[data-edit]')) return openForm(x.dataset.edit, false);
+  if (x = q('[data-dup]')) return openForm(x.dataset.dup, true);
+  if (x = q('[data-del]')) return deleteRecord(x.dataset.del);
+
+  if (t.id === 'btnTestLink') {
+    const url = (document.getElementById('fLinkInput').value || '').trim();
+    if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener');
+    else showToast('Informe uma URL válida começando com http:// ou https://');
+    return;
+  }
+
+  if (t.id === 'btnCheckAllQa') {
+    document.querySelectorAll('#recForm input[type="checkbox"][name^="qa_"]').forEach(cb => cb.checked = true);
+    return;
+  }
+
+  if (x = q('[data-v2]')) return go(x.dataset.v2);
+  if (x = q('[data-rm-filter]')) {
+    delete f[x.dataset.rmFilter];
+    return render();
+  }
+  if (q('[data-clr]')) {
+    f = {};
+    return render();
+  }
+
+  if (q('[data-tpl-csv]')) return downloadTemplateCSV();
+  if (q('[data-imp]')) return document.getElementById('fi').click();
+  if (q('[data-json-imp]')) return document.getElementById('fiJson').click();
+  if (q('[data-json-exp]')) {
+    const backupPayload = {
+      customSquads: CUSTOM_SQUADS,
+      customFunnels: CUSTOM_FUNNELS,
+      records: RAW
+    };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' }));
+    a.download = `crm_squads_backup_${currentYM}.json`;
+    a.click();
+    showToast('Backup JSON baixado!');
+    return;
+  }
+
+  if (x = q('[data-card-filter]')) {
+    const fk = x.dataset.cardFilter;
+    const fv = x.dataset.cardVal;
+    f = {};
+    if (x.dataset.exKind) f.kind = x.dataset.exKind;
+    if (x.dataset.exSc) f.sc = x.dataset.exSc;
+    if (x.dataset.exFrom) f.from = x.dataset.exFrom;
+    if (x.dataset.exTo) f.to = x.dataset.exTo;
+    f[fk] = fv;
+    if (!getActiveSquadForView(view)) view = 'ov';
+    S = { q: '', p: 0, k: 0, d: 1 };
+    return render();
+  }
+
+  if (q('#cardDispMesNum')) {
+    const [y, m] = (refMonth || currentYM).split('-').map(Number);
+    const lastDay = new Date(y, m, 0).getDate();
+    f = {
+      kind: 'A',
+      from: `${refMonth}-01`,
+      to: `${refMonth}-${String(lastDay).padStart(2, '0')}`
+    };
+    if (!getActiveSquadForView(view)) view = 'ov';
+    S = { q: '', p: 0, k: 0, d: 1 };
+    return render();
+  }
+
+  if (x = q('[data-s]')) {
+    const i = +x.dataset.s;
+    S.d = S.k == i ? -S.d : 1;
+    S.k = i;
+    return renderTbl();
+  }
+  if (x = q('[data-pg]')) {
+    S.p += +x.dataset.pg;
+    if (S.p < 0) S.p = 0;
+    return renderTbl();
+  }
+
+  if (q('[data-exp]')) {
+    const rs = scope();
+    const headers = ['Squad', 'Marca', 'ID', 'Nome Padronizado', 'Etapa Funil', 'Tipo', 'Status', 'Ativacao', 'Encerramento', 'Canais', 'Publico', 'Objetivo', 'Volumetria', 'Link', 'Checklist QA', 'Responsavel', 'Prioridade', 'Taxonomia', 'Horario', 'Observacoes', 'Ultima alteracao'];
+    const rows = rs.map(r => {
+      const qa = qaSummary(r.qa);
+      return [
+        r.squad, r.marca, r.id, r.nome, r.etapaNorm, r.tipo, r.sc,
+        r.ini ? fd(r.ini) : r.iniS,
+        r.fim ? fd(r.fim) : r.fimS,
+        r.canais, r.pub, r.obj, r.volNum || 0, r.link,
+        `${qa.done}/${qa.total}`,
+        r.resp || '', r.prio || '', r.tax || '', r.hora || '', r.obs || '',
+        r.updatedAt ? fdt(r.updatedAt) + ' · ' + shortUser(r.updatedBy) : ''
+      ];
+    });
+    const csv = [headers].concat(rows).map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `crm_squads_${view}_${currentYM}.csv`;
+    a.click();
+    showToast('CSV exportado com sucesso!');
+    return;
+  }
+
+  if (x = q('[data-pm]')) { pm = x.dataset.pm; return render(); }
+  if (x = q('[data-cm]')) { cal = new Date(cal.getFullYear(), cal.getMonth() + +x.dataset.cm, 1); return render(); }
+
+  if (x = q('[data-day]')) {
+    const d = +x.dataset.day;
+    return dr(
+      '<button data-x>✕ Fechar</button><h2>' + fd(new Date(d)) + '</h2>' +
+      scope().filter(r => r.ini && +r.ini == d).map(r =>
+        `<div data-k="${r.k}" style="cursor:pointer;margin:8px 0;padding:6px;border-bottom:1px solid var(--bd)">${pill(r.sc)} ${brandBadge(r.marca)} · ${e(r.nome)}</div>`
+      ).join('')
+    );
+  }
+
+  if (IS_EDITOR && !q('a,button')) { const edTd = q('td.ed'); if (edTd) return startInline(edTd); }
+  if (x = q('[data-k]')) return openRec(x.dataset.k);
+
+  if (x = q('[data-f]')) {
+    const V = getViewsMap();
+    const k = x.dataset.f;
+    const v = x.dataset.v;
+    if (x.dataset.go) {
+      f = {};
+      view = V[x.dataset.go] ? x.dataset.go : 'ov';
+      S = { q: '', p: 0, k: 0, d: 1 };
+    }
+    if (x.dataset.exSc) f.sc = x.dataset.exSc;
+    f[k] = (f[k] == v && !x.dataset.go) ? '' : v;
+    if (!f[k]) delete f[k];
+    if (x.dataset.go && !k) f = {};
+    return render();
+  }
+});
+
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'mobNav') return go(t.value);
+  if (t.id === 'refMonthSel') {
+    refMonth = t.value;
+    return render();
+  }
+  if (t.id === 'fSquadInput') {
+    const etapaList = document.getElementById('etapaList');
+    if (etapaList) etapaList.innerHTML = getFunnelSuggestionsHtml(normalizeSquad(t.value));
+    return;
+  }
+  if (t.dataset.drQa) {
+    const uid = t.dataset.drQa;
+    const key = t.dataset.qaKey;
+    const item = RAW.find(r => r.uid === uid);
+    if (item) {
+      item.qa = item.qa || {};
+      item.qa[key] = t.checked;
+      rebuild();
+      saveStorage();
+      renderTbl();
+      const rec = D.find(r => r.uid === uid);
+      if (rec) openRec(rec.k);
+    }
+    return;
+  }
+  if (t.dataset.sel) {
+    t.value ? f[t.dataset.sel] = t.value : delete f[t.dataset.sel];
+    S.p = 0;
+    render();
+  } else if (t.id == 'fut') {
+    fut = t.checked ? 1 : 0;
+    render();
+  } else if (t.id == 'fi' && t.files[0]) {
+    const r = new FileReader();
+    r.onload = () => importSpreadsheet(r.result);
+    r.readAsText(t.files[0]);
+    t.value = '';
+  } else if (t.id == 'fiJson' && t.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const parsed = JSON.parse(r.result);
+        if (parsed && Array.isArray(parsed.customSquads)) {
+          parsed.customSquads.forEach(sq => {
+            if (sq && !BASE_SQUADS.includes(sq) && !CUSTOM_SQUADS.includes(sq)) CUSTOM_SQUADS.push(sq);
+          });
+          saveCustomSquads();
+        }
+        if (parsed && parsed.customFunnels && typeof parsed.customFunnels === 'object') {
+          CUSTOM_FUNNELS = { ...CUSTOM_FUNNELS, ...parsed.customFunnels };
+          saveCustomFunnels();
+        }
+        const incoming = Array.isArray(parsed) ? parsed : (parsed.records || []);
+        if (!Array.isArray(incoming)) throw new Error();
+        let added = 0, updated = 0;
+        incoming.forEach(item => {
+          if (!item || !item.nome) return;
+          const idx = RAW.findIndex(x => (item.uid && x.uid === item.uid) || (item.id && x.id === item.id && x.squad === item.squad));
+          if (idx >= 0) { RAW[idx] = { ...RAW[idx], ...item }; updated++; }
+          else { RAW.unshift({ ...item, uid: item.uid || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)) }); added++; }
+        });
+        rebuild();
+        saveStorage();
+        render();
+        showToast(`Sincronização concluída: ${added} novos, ${updated} atualizados.`);
+      } catch (err) {
+        showToast('Arquivo JSON inválido.');
+      }
+    };
+    r.readAsText(t.files[0]);
+    t.value = '';
+  }
+});
+
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id == 'q') {
+    S.q = t.value;
+    S.p = 0;
+    renderTbl();
+  }
+  if (t.id === 'fIdInput' || t.id === 'fNomeInput') {
+    const idVal = document.getElementById('fIdInput').value;
+    const nomeVal = document.getElementById('fNomeInput').value;
+    const prev = document.getElementById('nameStandardPreview');
+    if (prev) prev.innerHTML = `Nome padronizado: <b>${e(formatStandardName(idVal, nomeVal))}</b>`;
+  }
+});
+
+document.addEventListener('submit', ev => {
+  if (ev.target.id === 'recForm') {
+    ev.preventDefault();
+    saveRecordFromForm(ev.target);
+  }
+  if (ev.target.id === 'editFunnelForm') {
+    ev.preventDefault();
+    const sq = ev.target.querySelector('input[name="squadName"]').value;
+    const rows = [...ev.target.querySelectorAll('.funnel-edit-row')];
+    const stages = rows.map(row => ({
+      key: (row.querySelector('.fe-key').value || '').trim(),
+      desc: (row.querySelector('.fe-desc').value || '').trim()
+    })).filter(s => s.key);
+    if (stages.length) {
+      CUSTOM_FUNNELS[sq] = stages;
+      saveCustomFunnels();
+      rebuild();
+      closeFormModal();
+      render();
+      showToast(`Etapas do funil de ${sq} salvas!`);
+    }
+  }
+  if (ev.target.id === 'newTabForm') {
+    ev.preventDefault();
+    const rawName = (document.getElementById('newTabNameInput').value || '').trim();
+    if (!rawName) return;
+    const normName = normalizeSquad(rawName);
+    if (!BASE_SQUADS.includes(normName) && !CUSTOM_SQUADS.includes(normName)) {
+      CUSTOM_SQUADS.push(normName);
+      saveCustomSquads();
+    }
+    closeFormModal();
+    go(getViewKeyForSquad(normName));
+    showToast(`Aba "${normName}" criada!`);
+  }
+});
+
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') {
+    closeFormModal();
+    closeDr();
+  }
+});
+
+render();
+</script>
+
+<script type="module">
+/* =========================================================================
+   FIREBASE · login de editores + dados compartilhados em tempo real
+   - Qualquer pessoa LÊ (sem login).
+   - Só editores cadastrados no Firebase Authentication (e liberados nas
+     regras do Firestore) conseguem GRAVAR.
+   ========================================================================= */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, doc, onSnapshot, updateDoc, setDoc, deleteField, FieldPath
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqAPSAuvZKq2BFr8_pWRMKF_hHsHgUYHo",
+  authDomain: "crm-mapeamento.firebaseapp.com",
+  projectId: "crm-mapeamento",
+  storageBucket: "crm-mapeamento.firebasestorage.app",
+  messagingSenderId: "499107579796",
+  appId: "1:499107579796:web:8eb3728ee7900faa077181",
+  measurementId: "G-P9WK67SGDF"
+};
+
+const A = window.__app;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* Os registros ficam repartidos em 8 documentos ("shards"): cada visita lê
+   apenas 8 documentos (economiza a cota gratuita) e duas pessoas editando
+   registros diferentes ao mesmo tempo não se sobrescrevem. */
+const N_SHARDS = 8;
+const shardRef = i => doc(db, 'shards', 'rec_' + i);
+const cfgRef = doc(db, 'meta', 'config');
+const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+const shardOf = uid => hash(String(uid)) % N_SHARDS;
+
+const stable = v => JSON.stringify(v, (k, x) =>
+  (x && typeof x === 'object' && !Array.isArray(x))
+    ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {})
+    : x);
+const clean = o => JSON.parse(JSON.stringify(o));
+
+const shardData = Array(N_SHARDS).fill(null);
+let cfgData = null;
+let synced = {};      // uid -> versão (stable) que está na nuvem
+let loaded = false;
+
+function setSync(t) { A.setSync(t); }
+
+function applyRemote() {
+  if (shardData.some(x => x === null) || cfgData === null) return;
+  const all = [];
+  shardData.forEach(m => Object.values(m).forEach(r => { if (r && r.uid) all.push(r); }));
+  all.sort((a, b) => (b._seq || 0) - (a._seq || 0));
+  synced = {};
+  all.forEach(r => { synced[r.uid] = stable(r); });
+
+  const squads = Array.isArray(cfgData.squads) ? cfgData.squads : [];
+  let funnels = {};
+  try { funnels = JSON.parse(cfgData.funnelsJson || '{}') || {}; } catch (e) { funnels = {}; }
+  let labels = {};
+  try { labels = JSON.parse(cfgData.labelsJson || '{}') || {}; } catch (e) { labels = {}; }
+
+  const first = !loaded;
+  loaded = true;
+  A.banner('');
+  setSync(auth.currentUser ? 'Sincronizado ✔' : 'Dados ao vivo ✔');
+
+  // Se nada mudou em relação ao que já está na tela (eco da própria gravação), não redesenha.
+  const cur = stable({ r: A.getRaw(), s: A.getSquads(), f: A.getFunnels(), l: A.getLabels() });
+  if (!first && cur === stable({ r: all, s: squads, f: funnels, l: labels })) return;
+
+  A.setCloudData(all, squads, funnels, labels);
+  A.scheduleRender();
+}
+
+function onListenError(what) {
+  return err => {
+    console.error('Firestore', what, err);
+    if (err.code === 'permission-denied') {
+      A.banner('Leitura negada pelo Firestore. Publique as regras de segurança (aba Regras).', true);
+      setSync('Sem permissão de leitura');
+    } else {
+      A.banner('Sem conexão com o banco de dados (' + (err.code || 'erro') + ').', true);
+      setSync('Offline');
+    }
+  };
+}
+
+A.banner('Carregando dados…');
+for (let i = 0; i < N_SHARDS; i++) {
+  onSnapshot(shardRef(i), snap => {
+    shardData[i] = snap.exists() ? (snap.data().records || {}) : {};
+    applyRemote();
+  }, onListenError('shard ' + i));
+}
+onSnapshot(cfgRef, snap => {
+  cfgData = snap.exists() ? snap.data() : {};
+  applyRemote();
+}, onListenError('config'));
+
+/* ---------------------------- Gravação ---------------------------- */
+function explainWriteError(err) {
+  console.error('Gravação', err);
+  if (err.code === 'permission-denied') {
+    A.toast('Sem permissão: este e-mail não está liberado como editor nas regras do Firestore.');
+  } else {
+    A.toast('Erro ao salvar (' + (err.code || err.message) + '). Tente novamente.');
+  }
+  setSync('Erro ao salvar');
+  resync();
+}
+
+function resync() {
+  // Volta a tela para o que está de fato na nuvem.
+  if (!loaded) return;
+  const all = [];
+  shardData.forEach(m => Object.values(m).forEach(r => { if (r && r.uid) all.push(r); }));
+  all.sort((a, b) => (b._seq || 0) - (a._seq || 0));
+  let funnels = {};
+  try { funnels = JSON.parse((cfgData && cfgData.funnelsJson) || '{}') || {}; } catch (e) { funnels = {}; }
+  let lb = {};
+  try { lb = JSON.parse((cfgData && cfgData.labelsJson) || '{}') || {}; } catch (e) { lb = {}; }
+  A.setCloudData(all, (cfgData && cfgData.squads) || [], funnels, lb);
+  A.scheduleRender();
+}
+
+async function pushRecords(raw) {
+  if (!auth.currentUser) { A.toast('Entre como editor para salvar.'); return; }
+  if (!loaded) { A.toast('Aguarde os dados carregarem antes de salvar.'); return; }
+
+  // Registros novos recebem um número de ordem (os mais novos aparecem primeiro).
+  const fresh = raw.filter(r => !r._seq);
+  const base = Date.now() * 1000;
+  fresh.forEach((r, i) => { r._seq = base + (fresh.length - i); });
+
+  const ops = {};
+  const seen = new Set();
+  raw.forEach(r => {
+    if (!r || !r.uid) return;
+    seen.add(r.uid);
+    const c = clean(r);
+    if (synced[r.uid] !== stable(c)) (ops[shardOf(r.uid)] ||= []).push([r.uid, c]);
+  });
+  Object.keys(synced).forEach(uid => {
+    if (!seen.has(uid)) (ops[shardOf(uid)] ||= []).push([uid, null]);
+  });
+
+  const shards = Object.keys(ops);
+  if (!shards.length) return;
+  setSync('Salvando…');
+  try {
+    for (const i of shards) {
+      const list = ops[i];
+      const args = [];
+      list.forEach(([uid, rec]) => args.push(new FieldPath('records', uid), rec === null ? deleteField() : rec));
+      try {
+        await updateDoc(shardRef(i), ...args);
+      } catch (err) {
+        if (err.code !== 'not-found') throw err;
+        const recs = {};
+        list.forEach(([uid, rec]) => { if (rec) recs[uid] = rec; });
+        await setDoc(shardRef(i), { records: recs }, { merge: true });
+      }
+    }
+    setSync('Sincronizado ✔');
+  } catch (err) {
+    explainWriteError(err);
+  }
+}
+
+async function pushConfig(squads, funnels, labels) {
+  if (!auth.currentUser) { A.toast('Entre como editor para salvar.'); return; }
+  try {
+    await setDoc(cfgRef, { squads: clean(squads), funnelsJson: JSON.stringify(funnels || {}), labelsJson: JSON.stringify(labels || {}) }, { merge: true });
+  } catch (err) {
+    explainWriteError(err);
+  }
+}
+
+window.__cloud = { pushRecords, pushConfig, resync };
+
+/* ----------------------------- Login ------------------------------ */
+function openLogin() {
+  const modal = document.getElementById('modalForm');
+  document.getElementById('modalFormContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">Entrar como editor</h2>
+        <div class="sub" style="margin:2px 0 0">Só quem foi cadastrado pelo administrador consegue editar. Para apenas visualizar, não é preciso entrar.</div>
+      </div>
+      <button type="button" data-close-modal>✕</button>
+    </div>
+    <form id="loginForm" class="fgrid">
+      <div class="fgroup full">
+        <label>E-mail</label>
+        <input type="email" id="loginEmail" required autocomplete="username" placeholder="voce@empresa.com">
+      </div>
+      <div class="fgroup full">
+        <label>Senha</label>
+        <input type="password" id="loginPass" required autocomplete="current-password">
+      </div>
+      <div class="full" id="loginMsg" style="color:var(--rd);font-size:12.5px;min-height:16px"></div>
+      <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;padding-top:12px;border-top:1px solid var(--bd)">
+        <button type="button" id="loginReset" style="font-size:12px">Esqueci a senha</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" data-close-modal>Cancelar</button>
+          <button type="submit" class="p" id="loginGo">Entrar</button>
+        </div>
+      </div>
+    </form>`;
+  modal.classList.add('open');
+  setTimeout(() => document.getElementById('loginEmail')?.focus(), 50);
+}
+
+const authMsg = code => ({
+  'auth/invalid-credential': 'E-mail ou senha incorretos.',
+  'auth/wrong-password': 'E-mail ou senha incorretos.',
+  'auth/user-not-found': 'E-mail ou senha incorretos.',
+  'auth/invalid-email': 'E-mail inválido.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+  'auth/network-request-failed': 'Sem internet ou conexão bloqueada.',
+  'auth/user-disabled': 'Este usuário foi desativado.'
+}[code] || ('Não foi possível entrar (' + code + ').'));
+
+document.addEventListener('click', async ev => {
+  const t = ev.target;
+  if (t.closest && t.closest('[data-auth]')) {
+    if (auth.currentUser) {
+      await signOut(auth);
+      A.toast('Você saiu. Agora está no modo visualização.');
+    } else {
+      openLogin();
+    }
+    return;
+  }
+  if (t.id === 'loginReset') {
+    const email = (document.getElementById('loginEmail').value || '').trim();
+    const msg = document.getElementById('loginMsg');
+    if (!email) { msg.textContent = 'Digite seu e-mail acima e clique novamente.'; return; }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      msg.style.color = 'var(--gr)';
+      msg.textContent = 'Se o e-mail estiver cadastrado, você receberá o link para criar uma nova senha.';
+    } catch (err) {
+      msg.style.color = 'var(--rd)';
+      msg.textContent = authMsg(err.code);
+    }
+  }
+});
+
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'loginForm') return;
+  ev.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginGo');
+  msg.style.color = 'var(--rd)';
+  msg.textContent = '';
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    A.closeModal();
+    A.toast('Login feito! Você já pode editar.');
+  } catch (err) {
+    msg.textContent = authMsg(err.code);
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+});
+
+onAuthStateChanged(auth, user => {
+  A.setEditor(!!user, user ? user.email : '');
+  if (loaded) setSync(user ? 'Sincronizado ✔' : 'Dados ao vivo ✔');
+  A.render();
+});
+
+</script>
+</body>
+</html>
