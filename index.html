@@ -1071,11 +1071,17 @@ function importSpreadsheet(text) {
 
   const get = (r, idx) => idx >= 0 ? (r[idx] || '').trim() : '';
   let added = 0, updated = 0;
+  const skipped = [];
+  const dupInFile = [];
+  const seenKeys = {};
+  const before = new Set(RAW.map(x => x.uid));
+  const used = new Set();
+  const low = v => String(v || '').trim().toLowerCase();
 
   rows.slice(1).forEach((r, idx) => {
     const rawNome = get(r, col.nome);
     const rawId = get(r, col.id);
-    if (!rawNome && !rawId) return;
+    if (!rawNome && !rawId) { skipped.push(idx + 2); return; }
 
     const rawSquad = get(r, col.squad);
     const rawMarca = get(r, col.marca);
@@ -1111,12 +1117,22 @@ function importSpreadsheet(text) {
       qa: {}
     };
 
-    const existingIdx = rawId
-      ? RAW.findIndex(x => x.id && x.id.toLowerCase() === rawId.toLowerCase() && normalizeSquad(x.squad) === squad)
-      : -1;
+    if (rawId) {
+      const k = [squad, low(rawMarca), low(rawId)].join('|');
+      if (seenKeys[k]) dupInFile.push(idx + 2);
+      seenKeys[k] = 1;
+    }
+
+    // só atualiza registros que já existiam ANTES da importação (cada um uma única vez);
+    // linhas com o mesmo ID dentro da própria planilha viram registros separados.
+    const existingIdx = RAW.findIndex(x => before.has(x.uid) && !used.has(x.uid)
+      && normalizeSquad(x.squad) === squad
+      && (!rawMarca || !x.marca || low(x.marca) === low(rawMarca))
+      && (rawId ? low(x.id) === low(rawId) : (!x.id && low(x.nome) === low(payload.nome))));
 
     if (existingIdx >= 0) {
       const old = RAW[existingIdx];
+      used.add(old.uid);
       ['resp', 'prio', 'tax', 'hora'].forEach(k => { if (!payload[k]) payload[k] = old[k] || ''; });
       RAW[existingIdx] = { ...old, ...payload, uid: old.uid, qa: old.qa || {} };
       updated++;
@@ -1129,7 +1145,22 @@ function importSpreadsheet(text) {
   rebuild();
   saveStorage();
   render();
-  showToast(`Planilha importada: ${added} novos registros, ${updated} atualizados!`);
+  const total = rows.length - 1;
+  const li = [
+    `<li><b>${total}</b> linhas lidas na planilha</li>`,
+    `<li><b>${added}</b> registros novos criados</li>`,
+    `<li><b>${updated}</b> registros que já existiam foram atualizados (mesmo ID + squad + marca)</li>`,
+    skipped.length ? `<li style="color:var(--rd)"><b>${skipped.length}</b> linhas ignoradas por estarem sem ID e sem nome (linhas ${skipped.slice(0, 12).join(', ')}${skipped.length > 12 ? '…' : ''})</li>` : '',
+    dupInFile.length ? `<li><b>${dupInFile.length}</b> linhas repetem um ID que já aparece na própria planilha. Foram tratadas como registros separados (linhas ${dupInFile.slice(0, 12).join(', ')}${dupInFile.length > 12 ? '…' : ''})</li>` : ''
+  ].join('');
+  document.getElementById('modalFormContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0">Resultado da importação</h2>
+      <button type="button" data-close-modal>✕</button>
+    </div>
+    <ul style="line-height:1.7;padding-left:18px;margin:6px 0 14px">${li}</ul>
+    <div style="display:flex;justify-content:flex-end"><button type="button" class="p" data-close-modal>Entendi</button></div>`;
+  document.getElementById('modalForm').classList.add('open');
 }
 
 function downloadTemplateCSV() {
