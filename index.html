@@ -604,6 +604,77 @@
       .tw td.sticky-o::before, .tw td.sticky-n::before { content: ''; flex: 0; }
       .kcol { min-width: 82vw; }
     }
+    /* Sprints */
+    .sp-num { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+    .sp-src > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--mu); padding: 4px 2px; }
+    .sp-warn { font-size: 12px; color: var(--am); margin: 0 0 10px; }
+    .sp-sqgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+    .sp-sqc.off { border-style: dashed; }
+    .sp-two { display: flex; gap: 22px; margin-bottom: 8px; }
+    .sp-n2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .sp-two small { color: var(--mu); font-size: 11px; }
+    .sp-sec { margin-bottom: 4px; }
+    .sp-mini { background: var(--card); border: 1px solid var(--bd); border-radius: 11px; padding: 7px 12px; }
+    .sp-mini-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 12px; }
+    .sp-mini-t { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+    .sp-mini-t span { color: var(--mu); }
+    .sp-mini-t em { font-style: normal; font-weight: 600; font-size: 11.5px; }
+    .sp-prog-s { flex: 1; min-width: 90px; height: 5px; }
+    .sp-mini-n { display: flex; gap: 14px; color: var(--mu); }
+    .sp-mini-n b { font-size: 14px; margin-right: 2px; }
+    .sp-mini .sp-src > summary { font-size: 11.5px; font-weight: 500; padding: 4px 0 0; }
+    .sp-line { margin: 0 0 2px; padding: 2px 2px 0; font-size: 12px; }
+    .sp-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    .sp-l2 { display: flex; flex-wrap: wrap; gap: 5px 6px; }
+    .sp-line .sp-l2 { margin-top: 4px; }
+    .sp-dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
+    .sp-mu { color: var(--mu); }
+    .sp-prog-s { flex: 0 0 70px; min-width: 70px; height: 4px; }
+    .sp-tot { display: inline-flex; gap: 12px; color: var(--mu); }
+    .sp-tot b { font-size: 13px; margin-right: 2px; }
+    .sp-go { color: var(--bl); cursor: pointer; font-size: 11.5px; margin-left: auto; }
+    .sp-go:hover { text-decoration: underline; }
+    .sp-chip { font-size: 11px; color: var(--mu); background: var(--lav); border-radius: 99px; padding: 2px 9px; }
+    .sp-chip.off { background: transparent; border: 1px dashed var(--bd); }
+    .sp-chip b { color: var(--tx); }
+    .sp-rec { border-top: 1px solid var(--bd); padding: 6px 0; }
+    .sp-rec:first-of-type { border-top: 0; }
+    .sp-rec > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12.5px; }
+    .sp-rec > summary em { font-style: normal; font-size: 11.5px; font-weight: 600; }
+    .sp-box { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 12px 16px; margin: 0 0 4px; background: linear-gradient(120deg, var(--card) 60%, var(--lav) 140%); border: 1px solid var(--bd); border-left: 4px solid var(--pu); border-radius: 14px; }
+    .sp-box-l { min-width: 230px; }
+    .sp-box-r { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 6px; flex: 1; min-width: 240px; }
+    .sp-box-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mu); display: flex; align-items: center; gap: 8px; }
+    .sp-box-tag em { font-style: normal; text-transform: none; letter-spacing: 0; font-size: 11px; padding: 1px 8px; border-radius: 99px; }
+    .sp-box-name { font-size: 20px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+    .sp-box-per { font-size: 12px; color: var(--mu); }
+    .sp-ticks { display: flex; gap: 3px; margin-top: 7px; max-width: 230px; }
+    .sp-ticks i { flex: 1; height: 5px; border-radius: 99px; background: var(--lav); }
+    .sp-ticks i.on { background: linear-gradient(90deg, var(--pu), var(--bl)); }
+    .sp-ticks i.now { box-shadow: 0 0 0 2px color-mix(in srgb, var(--bl) 25%, transparent); }
+    .sp-tiles { display: flex; gap: 8px; }
+    .sp-tile { background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 5px 14px; text-align: center; min-width: 84px; }
+    .sp-tile b { display: block; font-size: 22px; font-weight: 800; line-height: 1.15; }
+    .sp-tile span { font-size: 10.5px; color: var(--mu); }
+    .sp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .sp-seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 9px; overflow: hidden; }
+    .sp-seg button { border: 0; border-radius: 0; background: var(--card); }
+    .sp-seg button.on { background: var(--bl); color: #fff; font-weight: 700; }
+    .sp-hero { background: linear-gradient(155deg, var(--card) 55%, var(--lav) 100%); border-top: 3px solid var(--bl); }
+    .sp-prog { height: 7px; border-radius: 99px; background: var(--lav); overflow: hidden; }
+    .sp-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--pu), var(--bl)); }
+    .sp-sq { margin-bottom: 9px; }
+    .sp-sqh { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 3px; }
+    .sp-sqh span { color: var(--mu); }
+    .sp-bar { display: flex; height: 9px; border-radius: 99px; overflow: hidden; background: var(--lav); }
+    .sp-bar i { display: block; height: 100%; }
+    .sp-leg { display: flex; gap: 12px; font-size: 11px; color: var(--mu); margin-top: 6px; }
+    .sp-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; }
+    .sp-grp { margin-bottom: 10px; }
+    .sp-grph { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--bl); margin-bottom: 4px; }
+    .sp-grph span { color: var(--mu); margin-left: 4px; }
+    .sp-it { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--bd); font-size: 12.5px; }
+    .sp-b { color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; min-width: 78px; text-align: center; }
   </style>
 </head>
 <body>
@@ -1253,6 +1324,7 @@ function getViewsMap() {
       map['sq_' + sq] = sq;
     }
   });
+  map.sp = 'Sprints';
   map.pl = 'Planejamento';
   return map;
 }
@@ -2276,6 +2348,7 @@ function pOv() {
   const rs = scope();
   return `
     <div class="g">
+      ${spStrip(null)}
       ${kpis(rs)}
       <div class="g c2">
         ${squadCmp(rs)}
@@ -2302,6 +2375,7 @@ function pSq() {
           <button type="button" class="danger" data-del-tab="${e(squadName)}" style="font-size:11.5px">🗑 Excluir esta aba personalizada</button>
         </div>
       ` : ''}
+      ${spStrip(squadName)}
       ${kpis(rs)}
       <div class="g c2">
         ${funnelDiagram(rs, squadName)}
@@ -2895,7 +2969,7 @@ function __render0() {
     ${renderActiveFilterTags()}
   `;
 
-  const p = view === 'ov' ? pOv() : view === 'pl' ? pPl() : pSq();
+  const p = view === 'ov' ? pOv() : view === 'pl' ? pPl() : view === 'sp' ? pSp() : pSq();
 
   document.getElementById('app').innerHTML = `
     <div class="top-bar">
@@ -2905,8 +2979,8 @@ function __render0() {
         <button class="p" data-new>+ Novo registro</button>
       </div>
     </div>
-    <div class="sub">Visão unificada de CRM</div>
-    ${fx}
+    <div class="sub">${view === 'sp' ? 'Registro e histórico das sprints (quinzenal · segunda a sexta)' : 'Visão unificada de CRM'}</div>
+    ${view === 'sp' ? '' : fx}
     ${p}
   `;
 
@@ -3256,6 +3330,311 @@ document.addEventListener('keydown', ev => {
   }
 });
 
+/* =========================================================================
+8. SPRINTS · visão quinzenal (fonte: planilha OU cadastro nativo no dash)
+   ========================================================================= */
+const SP_REF = { n: 2, start: new Date(2026, 10, 2) }; // Sprint 02 começa na segunda 02/11/2026
+const SP_DAYS = 12;                                    // segunda → sexta da 2ª semana (rewind)
+const SP_FMT = { J: ['Jornadas', 'var(--bl)'], A: ['Ad hoc', 'var(--am)'], T: ['Transacional', 'var(--gr)'], O: ['Outros', 'var(--mu)'] };
+const SP_NO_SQ = 'Sem squad';
+let SP_NATIVE = [];
+let SP_SHEET = lsGet('crm_sp_cache', []).map(spInfer);
+let SP_CLOUD_URL = '';
+const SP = { mode: lsGet('crm_sp_mode', 'sheet'), sprint: 0, squad: '', url: lsGet('crm_sp_url', ''), loading: false, err: '', at: null, tried: false };
+
+const spAdd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const spP2 = n => String(n).padStart(2, '0');
+const spStart = n => spAdd(SP_REF.start, (n - SP_REF.n) * 14);
+const spEnd = n => spAdd(spStart(n), SP_DAYS - 1);
+const spDM = d => spP2(d.getDate()) + '/' + spP2(d.getMonth() + 1);
+function spRangeTxt(n) {
+  const a = spStart(n), b = spEnd(n);
+  return (a.getMonth() === b.getMonth() ? spP2(a.getDate()) : spDM(a)) + ' a ' + spDM(b) + '/' + b.getFullYear();
+}
+const spCurrent = () => Math.max(1, SP_REF.n + Math.floor(Math.round((T0 - SP_REF.start) / 864e5) / 14));
+function spProgress(n) {
+  const s = spStart(n), en = spEnd(n);
+  let tot = 0, done = 0;
+  for (let i = 0; i < SP_DAYS; i++) {
+    const d = spAdd(s, i), wd = d.getDay();
+    if (wd === 0 || wd === 6) continue;
+    tot++; if (d <= T0) done++;
+  }
+  return { tot, done, state: T0 < s ? 'future' : (T0 > en ? 'done' : 'now') };
+}
+const spNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+function spFmtOf(s) {
+  const u = spNorm(s);
+  if (/JORNADA/.test(u)) return 'J';
+  if (/AD\s*-?\s*HOC/.test(u)) return 'A';
+  if (/TRANSAC/.test(u)) return 'T';
+  return 'O';
+}
+function spMake(o) {
+  const m = /(\d+)/.exec(String(o.sprint || ''));
+  const sq = String(o.squad || '').trim();
+  return {
+    uid: o.uid || ('sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    sprintN: m ? +m[1] : 0,
+    sprint: String(o.sprint || '').trim(),
+    periodo: String(o.periodo || '').trim(),
+    formato: spFmtOf(o.formato),
+    qtd: Number(String(o.qtd == null ? '' : o.qtd).replace(',', '.')) || 0,
+    nome: String(o.nome || '').trim(),
+    squad: sq ? normalizeSquad(sq) : ''
+  };
+}
+function spInfer(it) {
+  if (!it.squad) it.squad = /medicina/i.test(it.nome || '') ? 'Medicina' : 'Graduação';
+  return it;
+}
+function spCycle() {
+  for (const it of SP_ITEMS()) { const m = /_([\d.]+)/.exec(it.sprint || ''); if (m) return m[1]; }
+  return '27.1';
+}
+const spLabel = n => `Sprint ${spP2(n)}`;
+const SP_ITEMS = () => (SP.mode === 'native' ? SP_NATIVE : SP_SHEET);
+
+/* CSV (aceita , ; ou tab, aspas e quebras de linha) */
+function spParseCSV(txt) {
+  txt = String(txt || '').replace(/^\ufeff/, '');
+  const first = txt.split(/\r?\n/).slice(0, 5).join('\n');
+  const cnt = c => (first.match(new RegExp(c === '\t' ? '\\t' : '\\' + c, 'g')) || []).length;
+  const d = [',', ';', '\t'].sort((a, b) => cnt(b) - cnt(a))[0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (q) {
+      if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === d) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  const hi = rows.findIndex(r => r.some(c => spNorm(c) === 'SPRINT') && r.some(c => spNorm(c) === 'FORMATO'));
+  if (hi < 0) throw new Error('Não achei as colunas SPRINT e FORMATO. Use a aba "Jornadas e Adhocs".');
+  const H = rows[hi].map(spNorm);
+  const col = (...names) => H.findIndex(h => names.some(n => h === n || h.startsWith(n)));
+  const c = { periodo: col('PERIODO'), sprint: col('SPRINT'), formato: col('FORMATO'), qtd: col('QUANTIDADE', 'QTD'), nome: col('NOME'), squad: col('SQUAD') };
+  return rows.slice(hi + 1).map(r => spMake({
+    periodo: r[c.periodo], sprint: r[c.sprint], formato: r[c.formato], qtd: r[c.qtd], nome: r[c.nome], squad: c.squad >= 0 ? r[c.squad] : ''
+  })).map(spInfer).filter(it => it.sprintN && (it.nome || it.qtd));
+}
+function spSetSheet(items, srcTxt) {
+  SP_SHEET = items; SP.err = ''; SP.at = new Date();
+  lsSet('crm_sp_cache', items);
+  showToast(`Planilha lida: ${items.length} itens (${srcTxt}).`);
+  render();
+}
+async function spLoadUrl() {
+  const url = (SP.url || SP_CLOUD_URL || '').trim();
+  if (!url) return;
+  SP.loading = true; SP.err = ''; render();
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    SP.loading = false;
+    spSetSheet(spParseCSV(await r.text()), 'link');
+  } catch (err) {
+    SP.loading = false;
+    SP.err = 'Não consegui ler o link (' + (err.message || err) + '). Confira se a aba está publicada como CSV.';
+    render();
+  }
+}
+function spLoadFile(file) {
+  const name = file.name.toLowerCase();
+  if (/\.(csv|tsv|txt)$/.test(name)) {
+    const r = new FileReader();
+    r.onload = () => { try { spSetSheet(spParseCSV(r.result), file.name); } catch (er) { SP.err = er.message; render(); } };
+    r.readAsText(file); return;
+  }
+  const go2 = () => {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const wb = XLSX.read(r.result, { type: 'array' });
+        const nm = wb.SheetNames.find(s => /adhoc|jornada/i.test(s) && !/formato/i.test(s)) || wb.SheetNames[wb.SheetNames.length - 1];
+        spSetSheet(spParseCSV(XLSX.utils.sheet_to_csv(wb.Sheets[nm])), file.name + ' · ' + nm);
+      } catch (er) { SP.err = er.message || 'Erro ao ler o arquivo'; render(); }
+    };
+    r.readAsArrayBuffer(file);
+  };
+  if (window.XLSX) return go2();
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload = go2; s.onerror = () => { SP.err = 'Não consegui carregar o leitor de .xlsx. Exporte a aba como CSV.'; render(); };
+  document.head.appendChild(s);
+}
+
+/* Render */
+function spSquads(items) {
+  const s = new Set(getAllSquads());
+  items.forEach(i => { if (i.squad) s.add(i.squad); });
+  return [...s];
+}
+function spSum(items) {
+  const o = { J: 0, A: 0, T: 0, O: 0, n: items.length };
+  items.forEach(i => { o[i.formato] += i.qtd; });
+  o.tot = o.J + o.A + o.T + o.O;
+  return o;
+}
+function spBar(s, max) {
+  if (!max) return '';
+  return `<div class="sp-bar">${['J', 'A', 'T', 'O'].map(k => s[k] ? `<i style="width:${(s[k] / max * 100).toFixed(1)}%;background:${SP_FMT[k][1]}" title="${SP_FMT[k][0]}: ${s[k]}"></i>` : '').join('')}</div>`;
+}
+function spAuto() {
+  const url = SP.url || SP_CLOUD_URL;
+  if (SP.mode === 'sheet' && url && !SP.tried && !SP.loading) { SP.tried = true; setTimeout(spLoadUrl, 0); }
+}
+const spIn = (i, name) => name === SP_NO_SQ ? !i.squad : i.squad === name;
+
+/* Faixa sutil (Visão geral e abas de squad) · sempre a sprint atual */
+function spStrip(sqName) {
+  spAuto();
+  const all = SP_ITEMS(), n = spCurrent(), pr = spProgress(n);
+  const sel = all.filter(i => i.sprintN === n);
+  const S = spSum(sqName ? sel.filter(i => spIn(i, sqName)) : sel);
+  const stCol = pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
+  const stTxt = pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
+  const ticks = Array.from({ length: pr.tot }, (_, i) => `<i class="${i < pr.done ? 'on' : ''}${i === pr.done - 1 && pr.state === 'now' ? ' now' : ''}"></i>`).join('');
+  const chips = !sqName ? [...spSquads(all), SP_NO_SQ].map(sq => [sq, spSum(sel.filter(i => spIn(i, sq)))]).filter(([, x]) => x.n)
+    .map(([sq, x]) => `<span class="sp-chip ${sq === SP_NO_SQ ? 'off' : ''}">${e(sq)} <b>${x.J}</b>J · <b>${x.A}</b>A · <b>${x.T}</b>T</span>`).join('') : '';
+  const tile = (v, lbl, col) => `<div class="sp-tile"><b style="color:${col}">${v}</b><span>${lbl}</span></div>`;
+  return `
+  <div class="sp-box">
+    <div class="sp-box-l">
+      <div class="sp-box-tag">Sprint atual${sqName ? ' · ' + e(sqName) : ''} <em style="color:${stCol};background:color-mix(in srgb, ${stCol} 12%, transparent)">${stTxt}</em></div>
+      <div class="sp-box-name">${e(spLabel(n))}</div>
+      <div class="sp-box-per">${e(spRangeTxt(n))}</div>
+      <div class="sp-ticks" title="dia útil ${pr.done} de ${pr.tot}">${ticks}</div>
+      <div class="sp-box-per" style="margin-top:3px">${pr.state === 'now' ? `dia útil ${pr.done} de ${pr.tot} · rewind sexta ${spDM(spEnd(n))}` : `rewind sexta ${spDM(spEnd(n))}`}</div>
+    </div>
+    <div class="sp-box-r">
+      ${all.length ? `<div class="sp-tiles">${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}</div>` : `<div class="sp-box-per">Sem dados ainda · carregue a planilha na aba Sprints</div>`}
+      ${chips ? `<div class="sp-l2" style="justify-content:flex-end">${chips}</div>` : ''}
+      <a class="sp-go" data-sp-open style="margin-left:0">ver registros →</a>
+    </div>
+  </div>`;
+}
+
+/* Aba Sprints · registro e histórico */
+function pSp() {
+  spAuto();
+  const all = SP_ITEMS(), cur = spCurrent();
+  const sheetMode = SP.mode === 'sheet';
+  const url = SP.url || SP_CLOUD_URL;
+  const squads = spSquads(all);
+  const nums = [...new Set([cur, ...all.map(i => i.sprintN).filter(Boolean)])].sort((a, b) => b - a);
+  const inF = i => !SP.squad || spIn(i, SP.squad);
+
+  const source = sheetMode ? `
+      <div class="sp-row">
+        <input id="spUrl" type="url" placeholder="Link CSV publicado do Google Sheets (aba Jornadas e Adhocs)" value="${e(url)}" style="flex:1;min-width:240px">
+        <button class="p" data-sp-load>${SP.loading ? 'Lendo…' : 'Carregar link'}</button>
+        <button data-sp-up>⬆ Subir .xlsx / .csv</button>
+        <input type="file" id="spFile" accept=".xlsx,.xls,.csv,.tsv" hidden>
+      </div>
+      <div class="sub" style="margin:6px 0 0">${SP.err ? `<span style="color:var(--rd)">${e(SP.err)}</span>` : (SP.at ? `Atualizado às ${spP2(SP.at.getHours())}:${spP2(SP.at.getMinutes())} · ${SP_SHEET.length} itens` : (SP_SHEET.length ? `${SP_SHEET.length} itens em cache neste navegador` : 'Nenhuma planilha carregada ainda.'))}</div>
+      <div style="margin-top:6px;font-size:12px;color:var(--mu)">Google Sheets: Arquivo → Compartilhar → Publicar na Web → aba <b>Jornadas e Adhocs</b> → CSV. A planilha continua sendo onde vocês preenchem; aqui só reflete.</div>` : (IS_EDITOR ? `
+      <div class="sp-row">
+        <input id="spNSprint" type="number" min="1" value="${cur}" style="width:76px" title="Nº da sprint">
+        <select id="spNFmt"><option value="JORNADA">Jornada</option><option value="ADHOC">Ad hoc</option><option value="TRANSACIONAL">Transacional</option></select>
+        <input id="spNQtd" type="number" min="0" value="1" style="width:76px" title="Quantidade">
+        <input id="spNNome" type="text" placeholder="Nome da régua / ação" style="flex:1;min-width:200px">
+        <select id="spNSq"><option value="">Sem squad</option>${squads.map(s => `<option>${e(s)}</option>`).join('')}</select>
+        <button class="p" data-sp-add>+ Registrar</button>
+      </div>
+      <div class="sp-row" style="margin-top:6px"><button data-sp-seed>⇄ Copiar itens da planilha para o dash</button></div>` : '<div class="sub" style="margin:0">Entre como editor para registrar itens aqui.</div>');
+
+  const bad = sheetMode ? all.filter(i => {
+    const m = /(\d{1,2})\/(\d{2})\/(\d{4})\s*$/.exec(i.periodo || '');
+    if (!m || !i.sprintN) return false;
+    const en = spEnd(i.sprintN);
+    return !(+m[1] === en.getDate() && +m[2] === en.getMonth() + 1);
+  }) : [];
+  const noSq = all.filter(i => !i.squad).length;
+
+  const rows = nums.map(k => {
+    const its = all.filter(i => i.sprintN === k && inF(i));
+    const S = spSum(its), pr = spProgress(k);
+    const st = pr.state === 'now' ? 'em andamento' : pr.state === 'future' ? 'futura' : 'encerrada';
+    const stCol = pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
+    const chips = [...squads, SP_NO_SQ].map(sq => [sq, spSum(its.filter(i => spIn(i, sq)))]).filter(([, x]) => x.n)
+      .map(([sq, x]) => `<span class="sp-chip ${sq === SP_NO_SQ ? 'off' : ''}">${e(sq)} <b>${x.J}</b>J · <b>${x.A}</b>A · <b>${x.T}</b>T</span>`).join('');
+    const groups = [...squads, SP_NO_SQ].map(sq => [sq, its.filter(i => spIn(i, sq))]).filter(([, l]) => l.length);
+    return `<details class="sp-rec" ${k === cur ? 'open' : ''}>
+      <summary><b>${e(spLabel(k))}</b><span class="sp-mu">${e(spRangeTxt(k))}</span><em style="color:${stCol}">${st}</em>
+        <span class="sp-tot" style="margin-left:auto"><span><b style="color:var(--bl)">${S.J}</b> jornadas</span><span><b style="color:var(--am)">${S.A}</b> ad hoc</span><span><b style="color:var(--gr)">${S.T}</b> transac.</span></span></summary>
+      <div class="sp-l2" style="margin:6px 0">${chips || '<span class="sp-mu">Sem itens.</span>'}</div>
+      ${groups.map(([sq, l]) => `<div class="sp-grp"><div class="sp-grph">${e(sq)} <span>${spSum(l).tot}</span></div>
+        ${l.map(i => `<div class="sp-it"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span><b>${i.qtd}</b><span style="flex:1">${e(i.nome)}</span>${(!sheetMode && IS_EDITOR) ? `<button class="danger" data-sp-del="${e(i.uid)}">×</button>` : ''}</div>`).join('')}</div>`).join('')}
+    </details>`;
+  }).join('');
+
+  return `
+  <div class="g">
+    <div class="sp-row">
+      <div class="sp-seg">
+        <button data-sp-mode="sheet" class="${sheetMode ? 'on' : ''}">📄 Planilha</button>
+        <button data-sp-mode="native" class="${!sheetMode ? 'on' : ''}">🧩 No dash</button>
+      </div>
+      <select id="spSquad"><option value="">Todas as squads</option>${squads.map(s => `<option ${SP.squad === s ? 'selected' : ''}>${e(s)}</option>`).join('')}<option ${SP.squad === SP_NO_SQ ? 'selected' : ''}>${SP_NO_SQ}</option></select>
+      ${(noSq || bad.length) ? `<span class="sp-warn" style="margin:0">⚠ ${noSq ? noSq + ' item(ns) sem squad' : ''}${(noSq && bad.length) ? ' · ' : ''}${bad.length ? bad.length + ' linha(s) com período fora do calendário' : ''}</span>` : ''}
+    </div>
+    <div class="card"><h3>${sheetMode ? 'Fonte · planilha' : 'Registrar · cadastro no dash'}</h3>${source}</div>
+    <div class="card"><h3>Registro das sprints${SP.squad ? ' · ' + e(SP.squad) : ''}</h3>${rows || '<div class="sub">Nenhum dado ainda.</div>'}</div>
+  </div>`;
+}
+
+document.addEventListener('click', ev => {
+  const t = ev.target; let x;
+  if (t.closest('[data-sp-open]')) return go('sp');
+  if (x = t.closest('[data-sp-mode]')) { SP.mode = x.dataset.spMode; lsSet('crm_sp_mode', SP.mode); return render(); }
+  if (t.closest('[data-sp-up]')) return document.getElementById('spFile').click();
+  if (t.closest('[data-sp-load]')) {
+    const u = (document.getElementById('spUrl').value || '').trim();
+    SP.url = u; lsSet('crm_sp_url', u);
+    if (IS_EDITOR && window.__cloud && window.__cloud.pushSprintCfg) window.__cloud.pushSprintCfg({ url: u });
+    return spLoadUrl();
+  }
+  if (t.closest('[data-sp-add]')) {
+    const nome = document.getElementById('spNNome').value.trim();
+    if (!nome) return showToast('Informe o nome.');
+    SP_NATIVE.push(spMake({
+      sprint: spLabel(+document.getElementById('spNSprint').value || SP.sprint),
+      formato: document.getElementById('spNFmt').value, qtd: document.getElementById('spNQtd').value,
+      nome, squad: document.getElementById('spNSq').value
+    }));
+    spSaveNative(); return render();
+  }
+  if (x = t.closest('[data-sp-del]')) {
+    if (!confirm('Excluir este item?')) return;
+    SP_NATIVE = SP_NATIVE.filter(i => i.uid !== x.dataset.spDel);
+    spSaveNative(); return render();
+  }
+  if (t.closest('[data-sp-seed]')) {
+    if (!SP_SHEET.length) return showToast('Carregue a planilha primeiro (modo Planilha).');
+    if (SP_NATIVE.length && !confirm('Isto substitui os itens já cadastrados no dash. Continuar?')) return;
+    SP_NATIVE = SP_SHEET.map(i => ({ ...i, uid: 'sp_' + Math.random().toString(36).slice(2, 10) }));
+    spSaveNative(); return render();
+  }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'spSquad') { SP.squad = t.value; render(); }
+  else if (t.id === 'spFile' && t.files[0]) { spLoadFile(t.files[0]); t.value = ''; }
+});
+function spSaveNative() {
+  if (!IS_EDITOR) return showToast('Entre como editor para salvar.');
+  if (window.__cloud && window.__cloud.pushSprintCfg) window.__cloud.pushSprintCfg({ items: SP_NATIVE });
+}
+window.__app.setSprints = (items, url) => {
+  const a = JSON.stringify(SP_NATIVE), b = JSON.stringify(items || []);
+  SP_CLOUD_URL = url || '';
+  if (a !== b) { SP_NATIVE = items || []; if (view === 'sp') scheduleRender(); }
+};
+
 render();
 </script>
 
@@ -3318,6 +3697,10 @@ function applyRemote() {
   try { funnels = JSON.parse(cfgData.funnelsJson || '{}') || {}; } catch (e) { funnels = {}; }
   let labels = {};
   try { labels = JSON.parse(cfgData.labelsJson || '{}') || {}; } catch (e) { labels = {}; }
+
+  let spItems = [];
+  try { spItems = JSON.parse(cfgData.sprintsJson || '[]') || []; } catch (e) { spItems = []; }
+  A.setSprints(spItems, cfgData.sprintSheetUrl || '');
 
   const first = !loaded;
   loaded = true;
@@ -3432,7 +3815,18 @@ async function pushConfig(squads, funnels, labels) {
   }
 }
 
-window.__cloud = { pushRecords, pushConfig, resync };
+async function pushSprintCfg(p) {
+  if (!auth.currentUser) { A.toast('Entre como editor para salvar.'); return false; }
+  try {
+    const d = {};
+    if (p.items) d.sprintsJson = JSON.stringify(clean(p.items));
+    if (typeof p.url === 'string') d.sprintSheetUrl = p.url;
+    await setDoc(cfgRef, d, { merge: true });
+    return true;
+  } catch (err) { explainWriteError(err); return false; }
+}
+
+window.__cloud = { pushRecords, pushConfig, resync, pushSprintCfg };
 
 function openLogin() {
   const modal = document.getElementById('modalForm');
