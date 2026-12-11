@@ -3635,7 +3635,7 @@ function spForm() {
 function spNums() {
   const cur = spCurrent();
   const max = Math.max(cur + 1, ...SP_DATA.map(i => i.sprintN));
-  const min = Math.min(cur, ...SP_DATA.map(i => i.sprintN));
+  const min = Math.min(SP_REF.n, cur, ...SP_DATA.map(i => i.sprintN));
   const out = []; for (let k = max; k >= Math.max(1, min); k--) out.push(k);
   return out;
 }
@@ -3718,7 +3718,7 @@ function pSp() {
   return `
   <div class="g">
     <div class="sp-row">
-      <select id="spSprint"><option value="all" ${isAll ? 'selected' : ''}>Todas as sprints</option>${nums.map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${e(spLabel(k))}${k === cur ? ' · atual' : ''}</option>`).join('')}</select>
+      <select id="spSprint"><option value="all" ${isAll ? 'selected' : ''}>Todas as sprints</option>${nums.map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${e(spLabel(k))} · ${e(spRangeTxt(k))}${k === cur ? ' · atual' : ''}</option>`).join('')}</select>
       <select id="spSquad"><option value="">Todas as squads</option>${squads.map(s => `<option ${SP.squad === s ? 'selected' : ''}>${e(s)}</option>`).join('')}<option ${SP.squad === SP_NO_SQ ? 'selected' : ''}>${SP_NO_SQ}</option></select>
       <select id="spMarca"><option value="">Todas as marcas</option>${marcas.map(m => `<option ${SP.marca === m ? 'selected' : ''}>${e(m)}</option>`).join('')}</select>
       <input id="spQ" type="search" placeholder="Buscar régua ou marca…" value="${e(SP.q)}" style="min-width:180px">
