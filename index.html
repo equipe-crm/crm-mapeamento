@@ -656,6 +656,19 @@
     .sp-tile { background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 5px 14px; text-align: center; min-width: 84px; }
     .sp-tile b { display: block; font-size: 22px; font-weight: 800; line-height: 1.15; }
     .sp-tile span { font-size: 10.5px; color: var(--mu); }
+    .sp-ovx { overflow-x: auto; }
+    .sp-tb { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .sp-tb th { background: var(--lav); color: var(--mu); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 7px 10px; text-align: center; white-space: nowrap; }
+    .sp-tb td { padding: 7px 10px; text-align: center; border-top: 1px solid var(--bd); }
+    .sp-tb .l { text-align: left; }
+    .sp-tb tr.cur td { background: color-mix(in srgb, var(--bl) 7%, transparent); }
+    .sp-tb tfoot td { font-weight: 800; border-top: 2px solid var(--bd); background: var(--lav); }
+    .sp-tr { font-size: 10.5px; font-weight: 600; color: var(--am); background: color-mix(in srgb, var(--am) 12%, transparent); padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+    .sp-form { border-color: var(--bl); margin-bottom: 4px; }
+    .sp-fg { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 10px; }
+    .sp-fg label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600; color: var(--mu); }
+    .sp-fg label.w { grid-column: span 2; }
+    .sp-fg input, .sp-fg select { font-weight: 400; }
     .sp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .sp-seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 9px; overflow: hidden; }
     .sp-seg button { border: 0; border-radius: 0; background: var(--card); }
@@ -3331,22 +3344,25 @@ document.addEventListener('keydown', ev => {
 });
 
 /* =========================================================================
-8. SPRINTS · visão quinzenal (fonte: planilha OU cadastro nativo no dash)
+8. SPRINTS · registro nativo no dash
+   Firestore: meta/config → sprintItems.<uid> (um campo por item, sem sobrescrever os outros)
    ========================================================================= */
 const SP_REF = { n: 2, start: new Date(2026, 10, 2) }; // Sprint 02 começa na segunda 02/11/2026
-const SP_DAYS = 12;                                    // segunda → sexta da 2ª semana (rewind)
-const SP_FMT = { J: ['Jornadas', 'var(--bl)'], A: ['Ad hoc', 'var(--am)'], T: ['Transacional', 'var(--gr)'], O: ['Outros', 'var(--mu)'] };
+const SP_DAYS = 12;                                    // segunda → sexta da 2ª semana (review)
+const SP_FORMATS = [['J', 'JORNADA', 'Jornada'], ['A', 'ADHOC', 'Ad hoc'], ['T', 'TRANSACIONAL', 'Transacional'], ['D', 'DOCUMENTAÇÃO', 'Documentação'], ['X', 'AJUSTE', 'Ajuste']];
+const SP_FMT = { J: ['Jornadas', 'var(--bl)'], A: ['Ad hoc', 'var(--am)'], T: ['Transacional', 'var(--gr)'], D: ['Documentação', '#0891b2'], X: ['Ajuste', '#db2777'], O: ['Outros', 'var(--mu)'] };
+const SP_STATUS = ['No prazo', 'Transbordo', 'Bloqueado', 'Cancelado'];
+const SP_MARCAS = ['Anhanguera', 'Unopar', 'Multimarcas', 'Pitágoras', 'Unime', 'Uniderp'];
 const SP_NO_SQ = 'Sem squad';
-let SP_NATIVE = [];
-let SP_SHEET = lsGet('crm_sp_cache', []).map(spInfer);
-let SP_CLOUD_URL = '';
-const SP = { mode: lsGet('crm_sp_mode', 'sheet'), sprint: 0, squad: '', url: lsGet('crm_sp_url', ''), loading: false, err: '', at: null, tried: false };
+let SP_DATA = [];
+const SP = { sprint: 0, squad: '', marca: '', q: '', form: null };
 
 const spAdd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const spP2 = n => String(n).padStart(2, '0');
 const spStart = n => spAdd(SP_REF.start, (n - SP_REF.n) * 14);
 const spEnd = n => spAdd(spStart(n), SP_DAYS - 1);
 const spDM = d => spP2(d.getDate()) + '/' + spP2(d.getMonth() + 1);
+const spLabel = n => `Sprint ${spP2(n)}`;
 function spRangeTxt(n) {
   const a = spStart(n), b = spEnd(n);
   return (a.getMonth() === b.getMonth() ? spP2(a.getDate()) : spDM(a)) + ' a ' + spDM(b) + '/' + b.getFullYear();
@@ -3365,37 +3381,112 @@ function spProgress(n) {
 const spNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
 function spFmtOf(s) {
   const u = spNorm(s);
+  if (/^(J|A|T|D|X|O)$/.test(u) && String(s).length === 1) return u;
   if (/JORNADA/.test(u)) return 'J';
   if (/AD\s*-?\s*HOC/.test(u)) return 'A';
   if (/TRANSAC/.test(u)) return 'T';
+  if (/DOCUMENT/.test(u)) return 'D';
+  if (/AJUSTE/.test(u)) return 'X';
   return 'O';
 }
+function spSquadName(sq) {
+  const u = spNorm(sq).replace(/[\s_]+/g, '-');
+  if (!u) return '';
+  if (u === 'GRADUACAO') return 'Graduação';
+  if (u === 'POS-GRADUACAO' || u === 'POS') return 'Pós-Graduação';
+  if (u === 'MEDICINA') return 'Medicina';
+  if (u === 'CURSOS-LIVRES') return 'Cursos Livres';
+  return normalizeSquad(sq);
+}
+function spMarca(m) {
+  const u = spNorm(m);
+  if (!u) return '';
+  const hit = SP_MARCAS.find(x => spNorm(x) === u || u.startsWith(spNorm(x)));
+  if (hit) return hit;
+  if (u.startsWith('MULTI')) return 'Multimarcas';
+  return String(m).trim();
+}
+function spStatusOf(s) {
+  const u = spNorm(s);
+  if (u.includes('TRANSBORD')) return 'Transbordo';
+  if (u.includes('BLOQ')) return 'Bloqueado';
+  if (u.includes('CANCEL')) return 'Cancelado';
+  return 'No prazo';
+}
+function spPeriodSprint(txt) {
+  const m = /^\s*(\d{1,2})(?:\/(\d{1,2}))?\s*a\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(txt || ''));
+  if (!m) return 0;
+  const st = new Date(+m[5], (m[2] ? +m[2] : +m[4]) - 1, +m[1]);
+  const n = SP_REF.n + Math.floor(Math.round((st - SP_REF.start) / 864e5) / 14);
+  return n >= 1 ? n : 0;
+}
 function spMake(o) {
-  const m = /(\d+)/.exec(String(o.sprint || ''));
-  const sq = String(o.squad || '').trim();
+  const lblN = o.sprintN ? +o.sprintN : (+((/(\d+)/.exec(String(o.sprint || '')) || [])[1]) || 0);
+  const perN = spPeriodSprint(o.periodo);
+  const moved = !!(perN && lblN && perN !== lblN);
   return {
-    uid: o.uid || ('sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-    sprintN: m ? +m[1] : 0,
-    sprint: String(o.sprint || '').trim(),
-    periodo: String(o.periodo || '').trim(),
+    uid: o.uid || ('sp_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3)),
+    sprintN: moved ? perN : lblN,
+    movedFrom: moved ? lblN : (o.movedFrom || 0),
     formato: spFmtOf(o.formato),
     qtd: Number(String(o.qtd == null ? '' : o.qtd).replace(',', '.')) || 0,
     nome: String(o.nome || '').trim(),
-    squad: sq ? normalizeSquad(sq) : ''
+    squad: spSquadName(o.squad || ''),
+    marca: spMarca(o.marca),
+    status: spStatusOf(o.status),
+    medicao: String(o.medicao || '').trim(),
+    cr: String(o.cr || '').trim(),
+    ctas: String(o.ctas || '').trim()
   };
 }
-function spInfer(it) {
-  if (!it.squad) it.squad = /medicina/i.test(it.nome || '') ? 'Medicina' : 'Graduação';
-  return it;
+const spIn = (i, name) => name === SP_NO_SQ ? !i.squad : i.squad === name;
+const spItemsAll = () => SP_DATA;
+const SP_ITEMS = spItemsAll;
+function spSquadList() {
+  const s = new Set(getAllSquads());
+  s.add('Cursos Livres');
+  SP_DATA.forEach(i => { if (i.squad) s.add(i.squad); });
+  return [...s];
 }
-function spCycle() {
-  for (const it of SP_ITEMS()) { const m = /_([\d.]+)/.exec(it.sprint || ''); if (m) return m[1]; }
-  return '27.1';
+function spSum(items) {
+  const o = { J: 0, A: 0, T: 0, D: 0, X: 0, O: 0, tr: 0, n: items.length };
+  items.forEach(i => { o[i.formato] += i.qtd; if (i.status === 'Transbordo') o.tr += i.qtd; });
+  o.tot = o.J + o.A + o.T + o.D + o.X + o.O;
+  return o;
 }
-const spLabel = n => `Sprint ${spP2(n)}`;
-const SP_ITEMS = () => (SP.mode === 'native' ? SP_NATIVE : SP_SHEET);
+function spBar(s, max) {
+  if (!max) return '';
+  return `<div class="sp-bar">${['J', 'A', 'T', 'D', 'X', 'O'].map(k => s[k] ? `<i style="width:${(s[k] / max * 100).toFixed(1)}%;background:${SP_FMT[k][1]}" title="${SP_FMT[k][0]}: ${s[k]}"></i>` : '').join('')}</div>`;
+}
+const spSquads = () => spSquadList();
 
-/* CSV (aceita , ; ou tab, aspas e quebras de linha) */
+/* ---------- persistência ---------- */
+function spBackup() { if (SP_DATA.length) lsSet('crm_sp_backup', SP_DATA); }
+function spSave(items) {
+  if (!IS_EDITOR) return showToast('Entre como editor para salvar.');
+  const ts = Date.now();
+  items.forEach(i => { i.upd = ts; });
+  const map = new Map(SP_DATA.map(i => [i.uid, i]));
+  items.forEach(i => map.set(i.uid, i));
+  SP_DATA = [...map.values()];
+  spBackup(); render();
+  if (window.__cloud && window.__cloud.sprintSave) window.__cloud.sprintSave(items);
+}
+function spRemove(uids) {
+  if (!IS_EDITOR) return showToast('Entre como editor para excluir.');
+  SP_DATA = SP_DATA.filter(i => !uids.includes(i.uid));
+  spBackup(); render();
+  if (window.__cloud && window.__cloud.sprintDelete) window.__cloud.sprintDelete(uids);
+}
+window.__app.setSprints = items => {
+  const key = a => JSON.stringify([...a].sort((x, y) => x.uid < y.uid ? -1 : 1));
+  if (key(items) === key(SP_DATA)) return;
+  SP_DATA = items;
+  spBackup();
+  if (view === 'sp' || view === 'ov' || getActiveSquadForView(view)) scheduleRender();
+};
+
+/* ---------- importar / exportar ---------- */
 function spParseCSV(txt) {
   txt = String(txt || '').replace(/^\ufeff/, '');
   const first = txt.split(/\r?\n/).slice(0, 5).join('\n');
@@ -3416,38 +3507,41 @@ function spParseCSV(txt) {
   if (hi < 0) throw new Error('Não achei as colunas SPRINT e FORMATO. Use a aba "Jornadas e Adhocs".');
   const H = rows[hi].map(spNorm);
   const col = (...names) => H.findIndex(h => names.some(n => h === n || h.startsWith(n)));
-  const c = { periodo: col('PERIODO'), sprint: col('SPRINT'), formato: col('FORMATO'), qtd: col('QUANTIDADE', 'QTD'), nome: col('NOME'), squad: col('SQUAD') };
+  const c = { periodo: col('PERIODO'), sprint: col('SPRINT'), squad: col('SQUAD'), formato: col('FORMATO'), qtd: col('QUANTIDADE', 'QTD'), marca: col('MARCA'), nome: col('NOME'), status: col('STATUS'), medicao: col('DATA MENSURACAO'), cr: col('MENSURACAO CR'), ctas: col('CTAS') };
+  const g = (r, k) => c[k] >= 0 ? r[c[k]] : '';
   return rows.slice(hi + 1).map(r => spMake({
-    periodo: r[c.periodo], sprint: r[c.sprint], formato: r[c.formato], qtd: r[c.qtd], nome: r[c.nome], squad: c.squad >= 0 ? r[c.squad] : ''
-  })).map(spInfer).filter(it => it.sprintN && (it.nome || it.qtd));
+    periodo: g(r, 'periodo'), sprint: g(r, 'sprint'), squad: g(r, 'squad'), formato: g(r, 'formato'), qtd: g(r, 'qtd'),
+    marca: g(r, 'marca'), nome: g(r, 'nome'), status: g(r, 'status'), medicao: g(r, 'medicao'), cr: g(r, 'cr'), ctas: g(r, 'ctas')
+  })).filter(it => it.sprintN && (it.nome || it.qtd));
 }
-function spSetSheet(items, srcTxt) {
-  SP_SHEET = items; SP.err = ''; SP.at = new Date();
-  lsSet('crm_sp_cache', items);
-  showToast(`Planilha lida: ${items.length} itens (${srcTxt}).`);
-  render();
+function spImportItems(list, srcName) {
+  const key = i => [i.sprintN, i.squad, i.formato, i.qtd, i.marca, spNorm(i.nome)].join('|');
+  const have = new Map();
+  SP_DATA.forEach(i => have.set(key(i), (have.get(key(i)) || 0) + 1));
+  const fresh = [];
+  list.forEach(i => {
+    const k = key(i);
+    if (have.get(k)) have.set(k, have.get(k) - 1); else fresh.push(i);
+  });
+  if (!fresh.length) return showToast(`Nada novo em ${srcName}: os ${list.length} itens já estão no dash.`);
+  const moved = fresh.filter(i => i.movedFrom).length;
+  if (!confirm(`Importar ${fresh.length} item(ns) novo(s) de ${srcName}?\n${list.length - fresh.length} já existem e serão ignorados.${moved ? '\n' + moved + ' linha(s) serão movidas para a sprint do período.' : ''}`)) return;
+  spSave(fresh);
+  showToast(`${fresh.length} itens importados.`);
 }
-async function spLoadUrl() {
-  const url = (SP.url || SP_CLOUD_URL || '').trim();
-  if (!url) return;
-  SP.loading = true; SP.err = ''; render();
-  try {
-    const r = await fetch(url, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    SP.loading = false;
-    spSetSheet(spParseCSV(await r.text()), 'link');
-  } catch (err) {
-    SP.loading = false;
-    SP.err = 'Não consegui ler o link (' + (err.message || err) + '). Confira se a aba está publicada como CSV.';
-    render();
-  }
-}
-function spLoadFile(file) {
+function spImportFile(file) {
+  if (!IS_EDITOR) return showToast('Entre como editor para importar.');
   const name = file.name.toLowerCase();
+  const fail = er => showToast('Não consegui ler: ' + (er.message || er));
+  if (/\.json$/.test(name)) {
+    const r = new FileReader();
+    r.onload = () => { try { const j = JSON.parse(r.result); const arr = (j.items || j).map(x => ({ ...spMake(x), uid: x.uid || undefined })); spImportItems(arr, file.name); } catch (er) { fail(er); } };
+    return r.readAsText(file);
+  }
   if (/\.(csv|tsv|txt)$/.test(name)) {
     const r = new FileReader();
-    r.onload = () => { try { spSetSheet(spParseCSV(r.result), file.name); } catch (er) { SP.err = er.message; render(); } };
-    r.readAsText(file); return;
+    r.onload = () => { try { spImportItems(spParseCSV(r.result), file.name); } catch (er) { fail(er); } };
+    return r.readAsText(file);
   }
   const go2 = () => {
     const r = new FileReader();
@@ -3455,50 +3549,42 @@ function spLoadFile(file) {
       try {
         const wb = XLSX.read(r.result, { type: 'array' });
         const nm = wb.SheetNames.find(s => /adhoc|jornada/i.test(s) && !/formato/i.test(s)) || wb.SheetNames[wb.SheetNames.length - 1];
-        spSetSheet(spParseCSV(XLSX.utils.sheet_to_csv(wb.Sheets[nm])), file.name + ' · ' + nm);
-      } catch (er) { SP.err = er.message || 'Erro ao ler o arquivo'; render(); }
+        spImportItems(spParseCSV(XLSX.utils.sheet_to_csv(wb.Sheets[nm])), file.name + ' · ' + nm);
+      } catch (er) { fail(er); }
     };
     r.readAsArrayBuffer(file);
   };
   if (window.XLSX) return go2();
   const s = document.createElement('script');
   s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-  s.onload = go2; s.onerror = () => { SP.err = 'Não consegui carregar o leitor de .xlsx. Exporte a aba como CSV.'; render(); };
+  s.onload = go2; s.onerror = () => showToast('Não consegui carregar o leitor de .xlsx. Exporte a aba como CSV.');
   document.head.appendChild(s);
 }
+function spDownload(name, txt, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: mime }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function spExportCSV() {
+  const f = i => (SP_FORMATS.find(x => x[0] === i.formato) || ['', 'OUTROS'])[1];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['PERÍODO', 'SPRINT', 'SQUAD', 'FORMATO', 'QUANTIDADE', 'MARCA', 'NOME DA RÉGUA', 'STATUS SPRINT', 'SPRINT TRANSBORDO / OBS', 'DATA MENSURAÇÃO', 'MENSURAÇÃO CR', 'CTAs'];
+  const rows = [...SP_DATA].sort((a, b) => a.sprintN - b.sprintN).map(i => [spRangeTxt(i.sprintN), spLabel(i.sprintN), i.squad, f(i), i.qtd, i.marca, i.nome, i.status, i.status === 'Transbordo' ? spLabel(i.sprintN + 1) : '', i.medicao, i.cr, i.ctas]);
+  spDownload('sprints_' + T0.toISOString().slice(0, 10) + '.csv', '\ufeff' + [head, ...rows].map(r => r.map(q).join(';')).join('\n'), 'text/csv;charset=utf-8');
+}
+function spExportJSON() {
+  spDownload('sprints_backup_' + T0.toISOString().slice(0, 10) + '.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), items: SP_DATA }, null, 1), 'application/json');
+}
 
-/* Render */
-function spSquads(items) {
-  const s = new Set(getAllSquads());
-  items.forEach(i => { if (i.squad) s.add(i.squad); });
-  return [...s];
-}
-function spSum(items) {
-  const o = { J: 0, A: 0, T: 0, O: 0, n: items.length };
-  items.forEach(i => { o[i.formato] += i.qtd; });
-  o.tot = o.J + o.A + o.T + o.O;
-  return o;
-}
-function spBar(s, max) {
-  if (!max) return '';
-  return `<div class="sp-bar">${['J', 'A', 'T', 'O'].map(k => s[k] ? `<i style="width:${(s[k] / max * 100).toFixed(1)}%;background:${SP_FMT[k][1]}" title="${SP_FMT[k][0]}: ${s[k]}"></i>` : '').join('')}</div>`;
-}
-function spAuto() {
-  const url = SP.url || SP_CLOUD_URL;
-  if (SP.mode === 'sheet' && url && !SP.tried && !SP.loading) { SP.tried = true; setTimeout(spLoadUrl, 0); }
-}
-const spIn = (i, name) => name === SP_NO_SQ ? !i.squad : i.squad === name;
-
-/* Faixa sutil (Visão geral e abas de squad) · sempre a sprint atual */
+/* ---------- caixinha (Visão geral e abas de squad) ---------- */
 function spStrip(sqName) {
-  spAuto();
-  const all = SP_ITEMS(), n = spCurrent(), pr = spProgress(n);
+  const all = SP_DATA, n = spCurrent(), pr = spProgress(n);
   const sel = all.filter(i => i.sprintN === n);
   const S = spSum(sqName ? sel.filter(i => spIn(i, sqName)) : sel);
   const stCol = pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
   const stTxt = pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
   const ticks = Array.from({ length: pr.tot }, (_, i) => `<i class="${i < pr.done ? 'on' : ''}${i === pr.done - 1 && pr.state === 'now' ? ' now' : ''}"></i>`).join('');
-  const chips = !sqName ? [...spSquads(all), SP_NO_SQ].map(sq => [sq, spSum(sel.filter(i => spIn(i, sq)))]).filter(([, x]) => x.n)
+  const chips = !sqName ? [...spSquadList(), SP_NO_SQ].map(sq => [sq, spSum(sel.filter(i => spIn(i, sq)))]).filter(([, x]) => x.n)
     .map(([sq, x]) => `<span class="sp-chip ${sq === SP_NO_SQ ? 'off' : ''}">${e(sq)} <b>${x.J}</b>J · <b>${x.A}</b>A · <b>${x.T}</b>T</span>`).join('') : '';
   const tile = (v, lbl, col) => `<div class="sp-tile"><b style="color:${col}">${v}</b><span>${lbl}</span></div>`;
   return `
@@ -3508,132 +3594,189 @@ function spStrip(sqName) {
       <div class="sp-box-name">${e(spLabel(n))}</div>
       <div class="sp-box-per">${e(spRangeTxt(n))}</div>
       <div class="sp-ticks" title="dia útil ${pr.done} de ${pr.tot}">${ticks}</div>
-      <div class="sp-box-per" style="margin-top:3px">${pr.state === 'now' ? `dia útil ${pr.done} de ${pr.tot} · rewind sexta ${spDM(spEnd(n))}` : `rewind sexta ${spDM(spEnd(n))}`}</div>
+      <div class="sp-box-per" style="margin-top:3px">${pr.state === 'now' ? `dia útil ${pr.done} de ${pr.tot} · review sexta ${spDM(spEnd(n))}` : `review sexta ${spDM(spEnd(n))}`}</div>
     </div>
     <div class="sp-box-r">
-      ${all.length ? `<div class="sp-tiles">${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}</div>` : `<div class="sp-box-per">Sem dados ainda · carregue a planilha na aba Sprints</div>`}
+      ${all.length ? `<div class="sp-tiles">${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}${tile(S.tr, 'Transbordo', 'var(--mu)')}</div>` : `<div class="sp-box-per">Nenhum item registrado · abra a aba Sprints</div>`}
       ${chips ? `<div class="sp-l2" style="justify-content:flex-end">${chips}</div>` : ''}
-      <a class="sp-go" data-sp-open style="margin-left:0">ver registros →</a>
+      <a class="sp-go" data-sp-open style="margin-left:0">ver sprints →</a>
     </div>
   </div>`;
 }
 
-/* Aba Sprints · registro e histórico */
+/* ---------- aba Sprints ---------- */
+function spForm() {
+  const f = SP.form; if (!f) return '';
+  const nums = spNums();
+  const sel = (id, opts, val) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${e(v)}" ${v === val ? 'selected' : ''}>${e(l)}</option>`).join('')}</select>`;
+  return `
+    <div class="card sp-form">
+      <h3>${f.uid ? 'Editar item' : 'Novo item'}</h3>
+      <div class="sp-fg">
+        <label>Sprint${sel('spfSprint', nums.map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]), String(f.sprintN))}</label>
+        <label>Squad${sel('spfSquad', [['', 'Sem squad'], ...spSquadList().map(s => [s, s])], f.squad)}</label>
+        <label>Formato${sel('spfFmt', SP_FORMATS.map(x => [x[0], x[2]]), f.formato)}</label>
+        <label>Quantidade<input id="spfQtd" type="number" min="0" value="${f.qtd}"></label>
+        <label>Marca${sel('spfMarca', [['', '—'], ...SP_MARCAS.map(m => [m, m])], f.marca)}</label>
+        <label>Status${sel('spfStatus', SP_STATUS.map(s => [s, s]), f.status)}</label>
+        <label class="w">Nome da régua / ação<input id="spfNome" type="text" value="${e(f.nome)}"></label>
+        <label>Data mensuração<input id="spfMed" type="text" placeholder="17/11 a 23/11/2026" value="${e(f.medicao)}"></label>
+        <label>Mensuração CR<input id="spfCr" type="text" value="${e(f.cr)}"></label>
+        <label class="w">CTAs<input id="spfCtas" type="text" value="${e(f.ctas)}"></label>
+      </div>
+      <div class="sp-row" style="margin-top:8px">
+        <button class="p" data-sp-save>Salvar</button>
+        <button data-sp-cancel>Cancelar</button>
+        ${f.uid ? `<button class="danger" data-sp-del="${e(f.uid)}" style="margin-left:auto">Excluir</button>` : ''}
+        ${f.status === 'Transbordo' ? `<span class="sp-mu" style="font-size:11.5px">transbordo → ${e(spLabel(+f.sprintN + 1))}</span>` : ''}
+      </div>
+    </div>`;
+}
+function spNums() {
+  const cur = spCurrent();
+  const max = Math.max(cur + 1, ...SP_DATA.map(i => i.sprintN));
+  const min = Math.min(cur, ...SP_DATA.map(i => i.sprintN));
+  const out = []; for (let k = max; k >= Math.max(1, min); k--) out.push(k);
+  return out;
+}
 function pSp() {
-  spAuto();
-  const all = SP_ITEMS(), cur = spCurrent();
-  const sheetMode = SP.mode === 'sheet';
-  const url = SP.url || SP_CLOUD_URL;
-  const squads = spSquads(all);
-  const nums = [...new Set([cur, ...all.map(i => i.sprintN).filter(Boolean)])].sort((a, b) => b - a);
-  const inF = i => !SP.squad || spIn(i, SP.squad);
+  const all = SP_DATA, cur = spCurrent();
+  const nums = spNums();
+  const isAll = SP.sprint === 'all';
+  const n = isAll ? 0 : (SP.sprint || cur);
+  const squads = spSquadList();
+  const marcas = [...new Set([...SP_MARCAS, ...all.map(i => i.marca).filter(Boolean)])];
+  const inM = i => !SP.marca || i.marca === SP.marca;
+  const inS = i => isAll || i.sprintN === n;
+  const inQ = i => !SP.squad || spIn(i, SP.squad);
+  const q = spNorm(SP.q);
+  const base = all.filter(i => inS(i) && inM(i));          // sprint + marca
+  const scope = base.filter(inQ);                          // + squad
+  const S = spSum(scope);
+  const pr = isAll ? null : spProgress(n);
+  const stCol = !pr ? 'var(--mu)' : pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
+  const stTxt = !pr ? '' : pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
+  const ticks = pr ? Array.from({ length: pr.tot }, (_, i) => `<i class="${i < pr.done ? 'on' : ''}${i === pr.done - 1 && pr.state === 'now' ? ' now' : ''}"></i>`).join('') : '';
+  const tile = (v, lbl, col) => `<div class="sp-tile"><b style="color:${col}">${v}</b><span>${lbl}</span></div>`;
 
-  const source = sheetMode ? `
-      <div class="sp-row">
-        <input id="spUrl" type="url" placeholder="Link CSV publicado do Google Sheets (aba Jornadas e Adhocs)" value="${e(url)}" style="flex:1;min-width:240px">
-        <button class="p" data-sp-load>${SP.loading ? 'Lendo…' : 'Carregar link'}</button>
-        <button data-sp-up>⬆ Subir .xlsx / .csv</button>
-        <input type="file" id="spFile" accept=".xlsx,.xls,.csv,.tsv" hidden>
+  const hero = `
+    <div class="sp-box">
+      <div class="sp-box-l">
+        <div class="sp-box-tag">${isAll ? 'Todas as sprints' : (n === cur ? 'Sprint atual' : 'Sprint')} ${stTxt ? `<em style="color:${stCol};background:color-mix(in srgb, ${stCol} 12%, transparent)">${stTxt}</em>` : ''}</div>
+        <div class="sp-box-name">${isAll ? `${all.length} itens` : e(spLabel(n))}</div>
+        <div class="sp-box-per">${isAll ? 'acumulado de todas as quinzenas' : e(spRangeTxt(n))}</div>
+        ${pr ? `<div class="sp-ticks">${ticks}</div><div class="sp-box-per" style="margin-top:3px">${pr.state === 'now' ? `dia útil ${pr.done} de ${pr.tot} · ` : ''}review sexta ${spDM(spEnd(n))}</div>` : ''}
       </div>
-      <div class="sub" style="margin:6px 0 0">${SP.err ? `<span style="color:var(--rd)">${e(SP.err)}</span>` : (SP.at ? `Atualizado às ${spP2(SP.at.getHours())}:${spP2(SP.at.getMinutes())} · ${SP_SHEET.length} itens` : (SP_SHEET.length ? `${SP_SHEET.length} itens em cache neste navegador` : 'Nenhuma planilha carregada ainda.'))}</div>
-      <div style="margin-top:6px;font-size:12px;color:var(--mu)">Google Sheets: Arquivo → Compartilhar → Publicar na Web → aba <b>Jornadas e Adhocs</b> → CSV. A planilha continua sendo onde vocês preenchem; aqui só reflete.</div>` : (IS_EDITOR ? `
-      <div class="sp-row">
-        <input id="spNSprint" type="number" min="1" value="${cur}" style="width:76px" title="Nº da sprint">
-        <select id="spNFmt"><option value="JORNADA">Jornada</option><option value="ADHOC">Ad hoc</option><option value="TRANSACIONAL">Transacional</option></select>
-        <input id="spNQtd" type="number" min="0" value="1" style="width:76px" title="Quantidade">
-        <input id="spNNome" type="text" placeholder="Nome da régua / ação" style="flex:1;min-width:200px">
-        <select id="spNSq"><option value="">Sem squad</option>${squads.map(s => `<option>${e(s)}</option>`).join('')}</select>
-        <button class="p" data-sp-add>+ Registrar</button>
+      <div class="sp-box-r">
+        <div class="sp-tiles" style="flex-wrap:wrap;justify-content:flex-end">${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}${tile(S.D, 'Documentação', '#0891b2')}${tile(S.X, 'Ajustes', '#db2777')}${tile(S.tr, 'Transbordo', 'var(--mu)')}</div>
       </div>
-      <div class="sp-row" style="margin-top:6px"><button data-sp-seed>⇄ Copiar itens da planilha para o dash</button></div>` : '<div class="sub" style="margin:0">Entre como editor para registrar itens aqui.</div>');
+    </div>`;
 
-  const bad = sheetMode ? all.filter(i => {
-    const m = /(\d{1,2})\/(\d{2})\/(\d{4})\s*$/.exec(i.periodo || '');
-    if (!m || !i.sprintN) return false;
-    const en = spEnd(i.sprintN);
-    return !(+m[1] === en.getDate() && +m[2] === en.getMonth() + 1);
-  }) : [];
+  const rows = [...squads, ...(base.some(i => !i.squad) ? [SP_NO_SQ] : [])].map(sq => [sq, spSum(base.filter(i => spIn(i, sq)))]);
+  const TT = spSum(base);
+  const tSq = `
+    <div class="card"><h3>Por squad${SP.marca ? ' · ' + e(SP.marca) : ''} · ${isAll ? 'todas as sprints' : e(spLabel(n))}</h3>
+      <div class="sp-ovx"><table class="sp-tb">
+        <thead><tr><th class="l">Squad</th><th>Jornadas</th><th>Ad hoc</th><th>Transacionais</th><th>Documentação</th><th>Ajustes</th><th>Total geral</th></tr></thead>
+        <tbody>${rows.map(([sq, x]) => `<tr class="${SP.squad === sq ? 'cur' : ''}"><td class="l">${e(sq)}</td><td>${x.J}</td><td>${x.A}</td><td>${x.T}</td><td>${x.D}</td><td>${x.X}</td><td><b>${x.tot}</b></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td class="l">Total</td><td>${TT.J}</td><td>${TT.A}</td><td>${TT.T}</td><td>${TT.D}</td><td>${TT.X}</td><td>${TT.tot}</td></tr></tfoot></table></div>
+    </div>`;
+
+  const evoNums = [...nums].sort((a, b) => a - b).filter(k => k <= Math.max(cur, ...all.map(i => i.sprintN))).slice(-8);
+  const evo = evoNums.map(k => [k, spSum(all.filter(i => i.sprintN === k && inM(i) && inQ(i)))]);
+  const maxE = Math.max(1, ...evo.map(([, x]) => x.tot));
+  const tEvo = `
+    <div class="card"><h3>Esforço por sprint${SP.squad ? ' · ' + e(SP.squad) : ''}${SP.marca ? ' · ' + e(SP.marca) : ''}</h3>
+      ${evo.map(([k, x]) => `<div class="sp-sq"><div class="sp-sqh"><b ${k === n ? 'style="color:var(--bl)"' : ''}>${e(spLabel(k))}${k === cur ? ' ●' : ''}</b><span>${x.J} jornadas · ${x.A} ad hoc${x.tot - x.J - x.A ? ' · ' + (x.tot - x.J - x.A) + ' outros' : ''}${x.tr ? ' · ' + x.tr + ' transbordo' : ''}</span></div>${spBar(x, maxE)}</div>`).join('')}
+      <div class="sp-leg">${['J', 'A', 'T', 'D', 'X'].map(k => `<span><i style="background:${SP_FMT[k][1]}"></i>${SP_FMT[k][0]}</span>`).join('')}</div>
+    </div>`;
+
+  const tr = all.filter(i => i.status === 'Transbordo' && inM(i) && inQ(i) && (isAll || i.sprintN === n || i.sprintN + 1 === n));
+  const tTr = tr.length ? `
+    <div class="card"><h3>Transbordo${isAll ? '' : ' · ' + e(spLabel(n))}</h3>
+      ${tr.map(i => `<div class="sp-it"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span><b>${i.qtd}</b><span style="flex:1">${e(i.nome)}</span><span class="sp-mu" style="font-size:11px">${e(i.squad || SP_NO_SQ)}${i.marca ? ' · ' + e(i.marca) : ''}</span><span class="sp-tr">${e(spLabel(i.sprintN))} → ${e(spLabel(i.sprintN + 1))}</span></div>`).join('')}
+    </div>` : '';
+
+  const fo = Object.fromEntries(SP_FORMATS.map((x, k) => [x[0], k]));
+  const items = scope.filter(i => !q || spNorm(i.nome).includes(q) || spNorm(i.marca).includes(q))
+    .sort((a, b) => (b.sprintN - a.sprintN) || (squads.indexOf(a.squad) - squads.indexOf(b.squad)) || ((fo[a.formato] ?? 9) - (fo[b.formato] ?? 9)) || a.nome.localeCompare(b.nome));
+  const stCl = s => s === 'Transbordo' ? 'var(--am)' : s === 'Bloqueado' ? 'var(--rd)' : s === 'Cancelado' ? 'var(--mu)' : 'var(--gr)';
+  const tItems = `
+    <div class="card"><h3>Itens · ${items.length}</h3>
+      <div class="sp-ovx"><table class="sp-tb">
+        <thead><tr>${isAll ? '<th class="l">Sprint</th>' : ''}<th class="l">Squad</th><th class="l">Formato</th><th>Qtd</th><th class="l">Marca</th><th class="l">Régua / ação</th><th class="l">Status</th>${IS_EDITOR ? '<th></th>' : ''}</tr></thead>
+        <tbody>${items.map(i => `<tr>${isAll ? `<td class="l">${e(spLabel(i.sprintN))}</td>` : ''}<td class="l">${e(i.squad || SP_NO_SQ)}</td><td class="l"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span></td><td><b>${i.qtd}</b></td><td class="l">${e(i.marca || '—')}</td>
+          <td class="l">${e(i.nome)}${(i.medicao || i.cr || i.ctas) ? `<div class="sp-mu" style="font-size:11px">${[i.medicao && 'mensuração ' + e(i.medicao), i.cr && 'CR ' + e(i.cr), i.ctas && e(i.ctas)].filter(Boolean).join(' · ')}</div>` : ''}</td>
+          <td class="l"><span style="color:${stCl(i.status)};font-weight:600;font-size:11.5px">${e(i.status)}</span>${i.status === 'Transbordo' ? ` <span class="sp-mu" style="font-size:11px">→ ${e(spLabel(i.sprintN + 1))}</span>` : ''}${i.movedFrom ? ` <span class="sp-mu" style="font-size:11px">(era ${e(spLabel(i.movedFrom))})</span>` : ''}</td>
+          ${IS_EDITOR ? `<td><button data-sp-edit="${e(i.uid)}" title="Editar">✎</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="8" class="sp-mu">Nenhum item para estes filtros.</td></tr>`}</tbody></table></div>
+    </div>`;
+
+  const bk = lsGet('crm_sp_backup', []);
+  const restore = (!all.length && bk.length && IS_EDITOR) ? `<div class="sp-warn" style="margin:0">⚠ Não há itens salvos na nuvem, mas este navegador tem um backup de ${bk.length} itens. <a class="sp-go" data-sp-restore style="margin:0 0 0 6px">Restaurar backup</a></div>` : '';
   const noSq = all.filter(i => !i.squad).length;
-
-  const rows = nums.map(k => {
-    const its = all.filter(i => i.sprintN === k && inF(i));
-    const S = spSum(its), pr = spProgress(k);
-    const st = pr.state === 'now' ? 'em andamento' : pr.state === 'future' ? 'futura' : 'encerrada';
-    const stCol = pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
-    const chips = [...squads, SP_NO_SQ].map(sq => [sq, spSum(its.filter(i => spIn(i, sq)))]).filter(([, x]) => x.n)
-      .map(([sq, x]) => `<span class="sp-chip ${sq === SP_NO_SQ ? 'off' : ''}">${e(sq)} <b>${x.J}</b>J · <b>${x.A}</b>A · <b>${x.T}</b>T</span>`).join('');
-    const groups = [...squads, SP_NO_SQ].map(sq => [sq, its.filter(i => spIn(i, sq))]).filter(([, l]) => l.length);
-    return `<details class="sp-rec" ${k === cur ? 'open' : ''}>
-      <summary><b>${e(spLabel(k))}</b><span class="sp-mu">${e(spRangeTxt(k))}</span><em style="color:${stCol}">${st}</em>
-        <span class="sp-tot" style="margin-left:auto"><span><b style="color:var(--bl)">${S.J}</b> jornadas</span><span><b style="color:var(--am)">${S.A}</b> ad hoc</span><span><b style="color:var(--gr)">${S.T}</b> transac.</span></span></summary>
-      <div class="sp-l2" style="margin:6px 0">${chips || '<span class="sp-mu">Sem itens.</span>'}</div>
-      ${groups.map(([sq, l]) => `<div class="sp-grp"><div class="sp-grph">${e(sq)} <span>${spSum(l).tot}</span></div>
-        ${l.map(i => `<div class="sp-it"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span><b>${i.qtd}</b><span style="flex:1">${e(i.nome)}</span>${(!sheetMode && IS_EDITOR) ? `<button class="danger" data-sp-del="${e(i.uid)}">×</button>` : ''}</div>`).join('')}</div>`).join('')}
-    </details>`;
-  }).join('');
 
   return `
   <div class="g">
     <div class="sp-row">
-      <div class="sp-seg">
-        <button data-sp-mode="sheet" class="${sheetMode ? 'on' : ''}">📄 Planilha</button>
-        <button data-sp-mode="native" class="${!sheetMode ? 'on' : ''}">🧩 No dash</button>
-      </div>
+      <select id="spSprint"><option value="all" ${isAll ? 'selected' : ''}>Todas as sprints</option>${nums.map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${e(spLabel(k))}${k === cur ? ' · atual' : ''}</option>`).join('')}</select>
       <select id="spSquad"><option value="">Todas as squads</option>${squads.map(s => `<option ${SP.squad === s ? 'selected' : ''}>${e(s)}</option>`).join('')}<option ${SP.squad === SP_NO_SQ ? 'selected' : ''}>${SP_NO_SQ}</option></select>
-      ${(noSq || bad.length) ? `<span class="sp-warn" style="margin:0">⚠ ${noSq ? noSq + ' item(ns) sem squad' : ''}${(noSq && bad.length) ? ' · ' : ''}${bad.length ? bad.length + ' linha(s) com período fora do calendário' : ''}</span>` : ''}
+      <select id="spMarca"><option value="">Todas as marcas</option>${marcas.map(m => `<option ${SP.marca === m ? 'selected' : ''}>${e(m)}</option>`).join('')}</select>
+      <input id="spQ" type="search" placeholder="Buscar régua ou marca…" value="${e(SP.q)}" style="min-width:180px">
+      <span style="margin-left:auto" class="sp-row">
+        ${IS_EDITOR ? `<button class="p" data-sp-new>+ Novo item</button><button data-sp-imp>⬆ Importar</button>` : ''}
+        <button data-sp-csv>⬇ CSV</button><button data-sp-json title="Backup completo">⬇ Backup</button>
+        <input type="file" id="spFile" accept=".xlsx,.xls,.csv,.tsv,.json" hidden>
+      </span>
     </div>
-    <div class="card"><h3>${sheetMode ? 'Fonte · planilha' : 'Registrar · cadastro no dash'}</h3>${source}</div>
-    <div class="card"><h3>Registro das sprints${SP.squad ? ' · ' + e(SP.squad) : ''}</h3>${rows || '<div class="sub">Nenhum dado ainda.</div>'}</div>
+    ${!IS_EDITOR ? '<div class="sub" style="margin:0">Modo visualização · entre como editor para registrar, editar ou importar itens.</div>' : ''}
+    ${restore}
+    ${noSq ? `<div class="sp-warn" style="margin:0">⚠ ${noSq} item(ns) sem squad</div>` : ''}
+    ${spForm()}
+    ${hero}
+    ${tSq}
+    ${tEvo}
+    ${tTr}
+    ${tItems}
   </div>`;
 }
 
 document.addEventListener('click', ev => {
   const t = ev.target; let x;
   if (t.closest('[data-sp-open]')) return go('sp');
-  if (x = t.closest('[data-sp-mode]')) { SP.mode = x.dataset.spMode; lsSet('crm_sp_mode', SP.mode); return render(); }
-  if (t.closest('[data-sp-up]')) return document.getElementById('spFile').click();
-  if (t.closest('[data-sp-load]')) {
-    const u = (document.getElementById('spUrl').value || '').trim();
-    SP.url = u; lsSet('crm_sp_url', u);
-    if (IS_EDITOR && window.__cloud && window.__cloud.pushSprintCfg) window.__cloud.pushSprintCfg({ url: u });
-    return spLoadUrl();
-  }
-  if (t.closest('[data-sp-add]')) {
-    const nome = document.getElementById('spNNome').value.trim();
-    if (!nome) return showToast('Informe o nome.');
-    SP_NATIVE.push(spMake({
-      sprint: spLabel(+document.getElementById('spNSprint').value || SP.sprint),
-      formato: document.getElementById('spNFmt').value, qtd: document.getElementById('spNQtd').value,
-      nome, squad: document.getElementById('spNSq').value
-    }));
-    spSaveNative(); return render();
+  if (view !== 'sp') return;
+  if (t.closest('[data-sp-new]')) { SP.form = { sprintN: SP.sprint === 'all' ? spCurrent() : (SP.sprint || spCurrent()), squad: SP.squad && SP.squad !== SP_NO_SQ ? SP.squad : '', formato: 'J', qtd: 1, marca: SP.marca || 'Anhanguera', status: 'No prazo', nome: '', medicao: '', cr: '', ctas: '' }; return render(); }
+  if (x = t.closest('[data-sp-edit]')) { const it = SP_DATA.find(i => i.uid === x.dataset.spEdit); if (it) { SP.form = { ...it }; render(); document.querySelector('.sp-form')?.scrollIntoView({ block: 'center' }); } return; }
+  if (t.closest('[data-sp-cancel]')) { SP.form = null; return render(); }
+  if (t.closest('[data-sp-save]')) {
+    const v = id => document.getElementById(id).value;
+    const nome = v('spfNome').trim();
+    if (!nome) return showToast('Informe o nome da régua / ação.');
+    const it = spMake({ uid: SP.form.uid, sprintN: +v('spfSprint'), squad: v('spfSquad'), formato: v('spfFmt'), qtd: v('spfQtd'), marca: v('spfMarca'), status: v('spfStatus'), nome, medicao: v('spfMed'), cr: v('spfCr'), ctas: v('spfCtas') });
+    SP.form = null; return spSave([it]);
   }
   if (x = t.closest('[data-sp-del]')) {
     if (!confirm('Excluir este item?')) return;
-    SP_NATIVE = SP_NATIVE.filter(i => i.uid !== x.dataset.spDel);
-    spSaveNative(); return render();
+    SP.form = null; return spRemove([x.dataset.spDel]);
   }
-  if (t.closest('[data-sp-seed]')) {
-    if (!SP_SHEET.length) return showToast('Carregue a planilha primeiro (modo Planilha).');
-    if (SP_NATIVE.length && !confirm('Isto substitui os itens já cadastrados no dash. Continuar?')) return;
-    SP_NATIVE = SP_SHEET.map(i => ({ ...i, uid: 'sp_' + Math.random().toString(36).slice(2, 10) }));
-    spSaveNative(); return render();
-  }
+  if (t.closest('[data-sp-imp]')) return document.getElementById('spFile').click();
+  if (t.closest('[data-sp-csv]')) return spExportCSV();
+  if (t.closest('[data-sp-json]')) return spExportJSON();
+  if (t.closest('[data-sp-restore]')) { const bk = lsGet('crm_sp_backup', []); if (bk.length && confirm(`Restaurar ${bk.length} itens do backup deste navegador para a nuvem?`)) spSave(bk); return; }
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.id === 'spSquad') { SP.squad = t.value; render(); }
-  else if (t.id === 'spFile' && t.files[0]) { spLoadFile(t.files[0]); t.value = ''; }
+  if (t.id === 'spSprint') { SP.sprint = t.value === 'all' ? 'all' : +t.value; render(); }
+  else if (t.id === 'spSquad') { SP.squad = t.value; render(); }
+  else if (t.id === 'spMarca') { SP.marca = t.value; render(); }
+  else if (t.id === 'spFile' && t.files[0]) { spImportFile(t.files[0]); t.value = ''; }
 });
-function spSaveNative() {
-  if (!IS_EDITOR) return showToast('Entre como editor para salvar.');
-  if (window.__cloud && window.__cloud.pushSprintCfg) window.__cloud.pushSprintCfg({ items: SP_NATIVE });
-}
-window.__app.setSprints = (items, url) => {
-  const a = JSON.stringify(SP_NATIVE), b = JSON.stringify(items || []);
-  SP_CLOUD_URL = url || '';
-  if (a !== b) { SP_NATIVE = items || []; if (view === 'sp') scheduleRender(); }
-};
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id !== 'spQ') return;
+  SP.q = t.value; render();
+  const el = document.getElementById('spQ');
+  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+});
 
 render();
 </script>
@@ -3698,9 +3841,7 @@ function applyRemote() {
   let labels = {};
   try { labels = JSON.parse(cfgData.labelsJson || '{}') || {}; } catch (e) { labels = {}; }
 
-  let spItems = [];
-  try { spItems = JSON.parse(cfgData.sprintsJson || '[]') || []; } catch (e) { spItems = []; }
-  A.setSprints(spItems, cfgData.sprintSheetUrl || '');
+  A.setSprints(Object.values(cfgData.sprintItems || {}));
 
   const first = !loaded;
   loaded = true;
@@ -3815,18 +3956,26 @@ async function pushConfig(squads, funnels, labels) {
   }
 }
 
-async function pushSprintCfg(p) {
+async function sprintSave(items) {
   if (!auth.currentUser) { A.toast('Entre como editor para salvar.'); return false; }
   try {
-    const d = {};
-    if (p.items) d.sprintsJson = JSON.stringify(clean(p.items));
-    if (typeof p.url === 'string') d.sprintSheetUrl = p.url;
-    await setDoc(cfgRef, d, { merge: true });
+    const args = [];
+    items.forEach(it => { args.push(new FieldPath('sprintItems', it.uid), clean(it)); });
+    await updateDoc(cfgRef, ...args);
+    return true;
+  } catch (err) { explainWriteError(err); return false; }
+}
+async function sprintDelete(uids) {
+  if (!auth.currentUser) { A.toast('Entre como editor para excluir.'); return false; }
+  try {
+    const args = [];
+    uids.forEach(u => { args.push(new FieldPath('sprintItems', u), deleteField()); });
+    await updateDoc(cfgRef, ...args);
     return true;
   } catch (err) { explainWriteError(err); return false; }
 }
 
-window.__cloud = { pushRecords, pushConfig, resync, pushSprintCfg };
+window.__cloud = { pushRecords, pushConfig, resync, sprintSave, sprintDelete };
 
 function openLogin() {
   const modal = document.getElementById('modalForm');
