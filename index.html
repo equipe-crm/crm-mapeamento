@@ -509,12 +509,7 @@
     body:not(.is-editor) [data-del],
     body:not(.is-editor) [data-del-tab],
     body:not(.is-editor) [data-edit-funnel],
-    body:not(.is-editor) [data-edtxt],
-    body:not(.is-editor) [data-sp-new],
-    body:not(.is-editor) [data-sp-edit],
-    body:not(.is-editor) [data-spt-new],
-    body:not(.is-editor) [data-spt-edit],
-    body:not(.is-editor) [data-sp-imp-open] { display: none !important; }
+    body:not(.is-editor) [data-edtxt] { display: none !important; }
     body.edit-text [data-tx]:hover { outline: 1px dashed var(--bl); outline-offset: 2px; cursor: text; background: color-mix(in srgb, transparent, var(--bl) 10%); }
     body.edit-text nav [data-edtxt] { background: var(--bl); color: #fff; }
     body:not(.is-editor) [data-dr-qa] { pointer-events: none; opacity: .55; }
@@ -598,24 +593,7 @@
     #bulkBar .bk-chan input { padding: 0; }
     .cal > div.cal-over { outline: 2px dashed var(--bl); outline-offset: -2px; background: color-mix(in srgb, var(--card) 90%, var(--bl)); }
     .ch[draggable="true"] { cursor: grab; }
-    /* ===== Visão de Sprints ===== */
-    .sp-bar { height: 10px; border-radius: 99px; background: var(--bd); overflow: hidden; margin: 6px 0 3px; }
-    .sp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--bl), var(--gr)); border-radius: 99px; transition: width .25s; }
-    .sp-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
-    .sp-tag.ativa { background: #16a34a18; color: var(--gr); border: 1px solid #16a34a40; }
-    .sp-tag.planejada { background: #6d28d918; color: var(--bl); border: 1px solid #6d28d940; }
-    .sp-tag.encerrada { background: #8b93a820; color: var(--mu); border: 1px solid #8b93a845; }
-    .sp-pts { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: color-mix(in srgb, var(--bl) 12%, transparent); color: var(--bl); }
-    .sp-hero-grid { display: grid; grid-template-columns: minmax(210px, 1.15fr) 2fr; gap: 12px; align-items: center; }
-    .sp-main-kpi { background: var(--card); border: 1px solid var(--bd); border-left: 4px solid var(--bl); border-radius: 12px; padding: 12px 14px; }
-    .sp-sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
-    .sp-mini-card { background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
-    .sp-mini-card b { font-size: 20px; line-height: 1.05; letter-spacing: -.02em; }
-    .sp-mini-card span { font-size: 11px; font-weight: 700; color: var(--mu); display: flex; align-items: center; gap: 5px; }
-    .sp-mini-card small { font-size: 10.5px; color: var(--mu); }
-    .sp-mini-card.zero { opacity: .52; }
     @media (max-width: 780px) {
-      .sp-hero-grid { grid-template-columns: 1fr; }
       .tw { max-height: none; overflow: visible; }
       .tw table, .tw tbody, .tw tr, .tw td { display: block; width: 100%; }
       .tw tr.thr { display: none; }
@@ -626,6 +604,90 @@
       .tw td.sticky-o::before, .tw td.sticky-n::before { content: ''; flex: 0; }
       .kcol { min-width: 82vw; }
     }
+    /* Sprints */
+    .sp-num { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+    .sp-src > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--mu); padding: 4px 2px; }
+    .sp-warn { font-size: 12px; color: var(--am); margin: 0 0 10px; }
+    .sp-sqgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+    .sp-sqc.off { border-style: dashed; }
+    .sp-two { display: flex; gap: 22px; margin-bottom: 8px; }
+    .sp-n2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .sp-two small { color: var(--mu); font-size: 11px; }
+    .sp-sec { margin-bottom: 4px; }
+    .sp-mini { background: var(--card); border: 1px solid var(--bd); border-radius: 11px; padding: 7px 12px; }
+    .sp-mini-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 12px; }
+    .sp-mini-t { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+    .sp-mini-t span { color: var(--mu); }
+    .sp-mini-t em { font-style: normal; font-weight: 600; font-size: 11.5px; }
+    .sp-prog-s { flex: 1; min-width: 90px; height: 5px; }
+    .sp-mini-n { display: flex; gap: 14px; color: var(--mu); }
+    .sp-mini-n b { font-size: 14px; margin-right: 2px; }
+    .sp-mini .sp-src > summary { font-size: 11.5px; font-weight: 500; padding: 4px 0 0; }
+    .sp-line { margin: 0 0 2px; padding: 2px 2px 0; font-size: 12px; }
+    .sp-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    .sp-l2 { display: flex; flex-wrap: wrap; gap: 5px 6px; }
+    .sp-line .sp-l2 { margin-top: 4px; }
+    .sp-dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
+    .sp-mu { color: var(--mu); }
+    .sp-prog-s { flex: 0 0 70px; min-width: 70px; height: 4px; }
+    .sp-tot { display: inline-flex; gap: 12px; color: var(--mu); }
+    .sp-tot b { font-size: 13px; margin-right: 2px; }
+    .sp-go { color: var(--bl); cursor: pointer; font-size: 11.5px; margin-left: auto; }
+    .sp-go:hover { text-decoration: underline; }
+    .sp-chip { font-size: 11px; color: var(--mu); background: var(--lav); border-radius: 99px; padding: 2px 9px; }
+    .sp-chip.off { background: transparent; border: 1px dashed var(--bd); }
+    .sp-chip b { color: var(--tx); }
+    .sp-rec { border-top: 1px solid var(--bd); padding: 6px 0; }
+    .sp-rec:first-of-type { border-top: 0; }
+    .sp-rec > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12.5px; }
+    .sp-rec > summary em { font-style: normal; font-size: 11.5px; font-weight: 600; }
+    .sp-box { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 12px 16px; margin: 0 0 4px; background: linear-gradient(120deg, var(--card) 60%, var(--lav) 140%); border: 1px solid var(--bd); border-left: 4px solid var(--pu); border-radius: 14px; }
+    .sp-box-l { min-width: 230px; }
+    .sp-box-r { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 6px; flex: 1; min-width: 240px; }
+    .sp-box-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mu); display: flex; align-items: center; gap: 8px; }
+    .sp-box-tag em { font-style: normal; text-transform: none; letter-spacing: 0; font-size: 11px; padding: 1px 8px; border-radius: 99px; }
+    .sp-box-name { font-size: 20px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+    .sp-box-per { font-size: 12px; color: var(--mu); }
+    .sp-ticks { display: flex; gap: 3px; margin-top: 7px; max-width: 230px; }
+    .sp-ticks i { flex: 1; height: 5px; border-radius: 99px; background: var(--lav); }
+    .sp-ticks i.on { background: linear-gradient(90deg, var(--pu), var(--bl)); }
+    .sp-ticks i.now { box-shadow: 0 0 0 2px color-mix(in srgb, var(--bl) 25%, transparent); }
+    .sp-tiles { display: flex; gap: 8px; }
+    .sp-tile { background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 5px 14px; text-align: center; min-width: 84px; }
+    .sp-tile b { display: block; font-size: 22px; font-weight: 800; line-height: 1.15; }
+    .sp-tile span { font-size: 10.5px; color: var(--mu); }
+    .sp-ovx { overflow-x: auto; }
+    .sp-tb { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .sp-tb th { background: var(--lav); color: var(--mu); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 7px 10px; text-align: center; white-space: nowrap; }
+    .sp-tb td { padding: 7px 10px; text-align: center; border-top: 1px solid var(--bd); }
+    .sp-tb .l { text-align: left; }
+    .sp-tb tr.cur td { background: color-mix(in srgb, var(--bl) 7%, transparent); }
+    .sp-tb tfoot td { font-weight: 800; border-top: 2px solid var(--bd); background: var(--lav); }
+    .sp-tr { font-size: 10.5px; font-weight: 600; color: var(--am); background: color-mix(in srgb, var(--am) 12%, transparent); padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+    .sp-form { border-color: var(--bl); margin-bottom: 4px; }
+    .sp-fg { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 10px; }
+    .sp-fg label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600; color: var(--mu); }
+    .sp-fg label.w { grid-column: span 2; }
+    .sp-fg input, .sp-fg select { font-weight: 400; }
+    .sp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .sp-seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 9px; overflow: hidden; }
+    .sp-seg button { border: 0; border-radius: 0; background: var(--card); }
+    .sp-seg button.on { background: var(--bl); color: #fff; font-weight: 700; }
+    .sp-hero { background: linear-gradient(155deg, var(--card) 55%, var(--lav) 100%); border-top: 3px solid var(--bl); }
+    .sp-prog { height: 7px; border-radius: 99px; background: var(--lav); overflow: hidden; }
+    .sp-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--pu), var(--bl)); }
+    .sp-sq { margin-bottom: 9px; }
+    .sp-sqh { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 3px; }
+    .sp-sqh span { color: var(--mu); }
+    .sp-bar { display: flex; height: 9px; border-radius: 99px; overflow: hidden; background: var(--lav); }
+    .sp-bar i { display: block; height: 100%; }
+    .sp-leg { display: flex; gap: 12px; font-size: 11px; color: var(--mu); margin-top: 6px; }
+    .sp-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; }
+    .sp-grp { margin-bottom: 10px; }
+    .sp-grph { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--bl); margin-bottom: 4px; }
+    .sp-grph span { color: var(--mu); margin-left: 4px; }
+    .sp-it { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--bd); font-size: 12.5px; }
+    .sp-b { color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; min-width: 78px; text-align: center; }
   </style>
 </head>
 <body>
@@ -663,10 +725,6 @@ T0.setHours(0, 0, 0, 0);
 const BASE_SQUADS = ['Graduação', 'Pós-Graduação', 'Medicina'];
 let CUSTOM_SQUADS = [];
 let CUSTOM_FUNNELS = {};
-let SPRINTS = [];
-let SPRINT_TASKS = [];
-let SEL_SPRINT = '';
-let SPRINT_TAB = 'reguas';
 
 /* Estado de edição (controlado pelo login do Firebase) */
 let IS_EDITOR = false;
@@ -688,30 +746,9 @@ function loadCustomSquads() {
   CUSTOM_FUNNELS = {};
 }
 
-const DEMO_SPRINTS = [
-  { uid: 'sp_pos_01', periodo: '19 a 30/10/2026', nome: 'Sprint 01_27.1', jornadas: 23, adhocs: 37, transacionais: 0 },
-  { uid: 'sp_pos_02', periodo: '02 a 13/11/2026', nome: 'Sprint 02_27.1', jornadas: 11, adhocs: 18, transacionais: 0 },
-  { uid: 'sp_pos_03', periodo: '16 a 27/11/2026', nome: 'Sprint 03_27.1', jornadas: 29, adhocs: 2, transacionais: 0 },
-  { uid: 'sp_pos_04', periodo: '30/11 a 11/12/2026', nome: 'Sprint 04_27.1', jornadas: 28, adhocs: 15, transacionais: 0 },
-  { uid: 'sp_pos_05', periodo: '14/12 a 23/12/2026', nome: 'Sprint 05_27.1', jornadas: 14, adhocs: 2, transacionais: 0 },
-  { uid: 'sp_pos_06', periodo: '04 a 15/01/2027', nome: 'Sprint 06_27.1', jornadas: 0, adhocs: 0, transacionais: 0 }
-];
-
-const DEMO_SPRINT_TASKS = [];
-
-function seedDemoSprintsIfEmpty() {
-  if (!SPRINTS.length && !SPRINT_TASKS.length) {
-    SPRINTS = DEMO_SPRINTS.map(x => ({ ...x }));
-    SPRINT_TASKS = [];
-    SEL_SPRINT = '__ALL__';
-  }
-}
-
 function pushConfig() {
   if (!guardEdit()) return;
-  if (window.__cloud && window.__cloud.pushConfig) {
-    window.__cloud.pushConfig(CUSTOM_SQUADS, CUSTOM_FUNNELS, LABELS, SPRINTS, SPRINT_TASKS);
-  }
+  if (window.__cloud && window.__cloud.pushConfig) window.__cloud.pushConfig(CUSTOM_SQUADS, CUSTOM_FUNNELS, LABELS);
 }
 
 function saveCustomSquads() { pushConfig(); }
@@ -1038,7 +1075,6 @@ function saveStorage() {
 
 function loadStorage() {
   RAW = [];
-  seedDemoSprintsIfEmpty();
   rebuild();
 }
 
@@ -1119,11 +1155,17 @@ function importSpreadsheet(text) {
 
   const get = (r, idx) => idx >= 0 ? (r[idx] || '').trim() : '';
   let added = 0, updated = 0;
+  const skipped = [];
+  const dupInFile = [];
+  const seenKeys = {};
+  const before = new Set(RAW.map(x => x.uid));
+  const used = new Set();
+  const low = v => String(v || '').trim().toLowerCase();
 
   rows.slice(1).forEach((r, idx) => {
     const rawNome = get(r, col.nome);
     const rawId = get(r, col.id);
-    if (!rawNome && !rawId) return;
+    if (!rawNome && !rawId) { skipped.push(idx + 2); return; }
 
     const rawSquad = get(r, col.squad);
     const rawMarca = get(r, col.marca);
@@ -1159,12 +1201,22 @@ function importSpreadsheet(text) {
       qa: {}
     };
 
-    const existingIdx = rawId
-      ? RAW.findIndex(x => x.id && x.id.toLowerCase() === rawId.toLowerCase() && normalizeSquad(x.squad) === squad)
-      : -1;
+    if (rawId) {
+      const k = [squad, low(rawMarca), low(rawId)].join('|');
+      if (seenKeys[k]) dupInFile.push(idx + 2);
+      seenKeys[k] = 1;
+    }
+
+    // só atualiza registros que já existiam ANTES da importação (cada um uma única vez);
+    // linhas com o mesmo ID dentro da própria planilha viram registros separados.
+    const existingIdx = RAW.findIndex(x => before.has(x.uid) && !used.has(x.uid)
+      && normalizeSquad(x.squad) === squad
+      && (!rawMarca || !x.marca || low(x.marca) === low(rawMarca))
+      && (rawId ? low(x.id) === low(rawId) : (!x.id && low(x.nome) === low(payload.nome))));
 
     if (existingIdx >= 0) {
       const old = RAW[existingIdx];
+      used.add(old.uid);
       ['resp', 'prio', 'tax', 'hora'].forEach(k => { if (!payload[k]) payload[k] = old[k] || ''; });
       RAW[existingIdx] = { ...old, ...payload, uid: old.uid, qa: old.qa || {} };
       updated++;
@@ -1177,7 +1229,22 @@ function importSpreadsheet(text) {
   rebuild();
   saveStorage();
   render();
-  showToast(`Planilha importada: ${added} novos registros, ${updated} atualizados!`);
+  const total = rows.length - 1;
+  const li = [
+    `<li><b>${total}</b> linhas lidas na planilha</li>`,
+    `<li><b>${added}</b> registros novos criados</li>`,
+    `<li><b>${updated}</b> registros que já existiam foram atualizados (mesmo ID + squad + marca)</li>`,
+    skipped.length ? `<li style="color:var(--rd)"><b>${skipped.length}</b> linhas ignoradas por estarem sem ID e sem nome (linhas ${skipped.slice(0, 12).join(', ')}${skipped.length > 12 ? '…' : ''})</li>` : '',
+    dupInFile.length ? `<li><b>${dupInFile.length}</b> linhas repetem um ID que já aparece na própria planilha. Foram tratadas como registros separados (linhas ${dupInFile.slice(0, 12).join(', ')}${dupInFile.length > 12 ? '…' : ''})</li>` : ''
+  ].join('');
+  document.getElementById('modalFormContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0">Resultado da importação</h2>
+      <button type="button" data-close-modal>✕</button>
+    </div>
+    <ul style="line-height:1.7;padding-left:18px;margin:6px 0 14px">${li}</ul>
+    <div style="display:flex;justify-content:flex-end"><button type="button" class="p" data-close-modal>Entendi</button></div>`;
+  document.getElementById('modalForm').classList.add('open');
 }
 
 function downloadTemplateCSV() {
@@ -1224,19 +1291,11 @@ window.__app = {
   getSquads: () => CUSTOM_SQUADS,
   getFunnels: () => CUSTOM_FUNNELS,
   getLabels: () => LABELS,
-  getSprints: () => SPRINTS,
-  getSprintTasks: () => SPRINT_TASKS,
-  setCloudData(records, squads, funnels, labels, sprints, sprintTasks) {
+  setCloudData(records, squads, funnels, labels) {
     LABELS = (labels && typeof labels === 'object') ? labels : {};
     RAW = records;
     CUSTOM_SQUADS = Array.isArray(squads) ? squads : [];
     CUSTOM_FUNNELS = (funnels && typeof funnels === 'object') ? funnels : {};
-    SPRINTS = Array.isArray(sprints) ? sprints : [];
-    SPRINT_TASKS = Array.isArray(sprintTasks) ? sprintTasks : [];
-    seedDemoSprintsIfEmpty();
-    if (!SEL_SPRINT || (SEL_SPRINT !== '__ALL__' && !SPRINTS.some(s => s.uid === SEL_SPRINT))) {
-      SEL_SPRINT = '__ALL__';
-    }
     snapPrev();
     rebuild();
   },
@@ -1278,8 +1337,8 @@ function getViewsMap() {
       map['sq_' + sq] = sq;
     }
   });
+  map.sp = 'Sprints';
   map.pl = 'Planejamento';
-  map.sp = '🏃 Sprints';
   return map;
 }
 
@@ -1310,7 +1369,7 @@ const FILTER_LABELS = {
 };
 
 const currentYM = `${T0.getFullYear()}-${String(T0.getMonth() + 1).padStart(2, '0')}`;
-let view = 'sp';
+let view = 'ov';
 let f = {};
 let S = { q: '', p: 0, k: 0, d: 1 };
 let cal = new Date(T0.getFullYear(), T0.getMonth(), 1);
@@ -2081,7 +2140,7 @@ document.addEventListener('click', ev => {
   openLabelModal(ORIG_TXT.get(node) || node.nodeValue.trim(), node.nodeValue.trim());
 }, true);
 document.addEventListener('submit', ev => {
-  if (ev.target.id !== 'lblForm') return;
+  if (ev.target.getAttribute('id') !== 'lblForm') return;
   ev.preventDefault();
   const fdo = new FormData(ev.target);
   setLabel(String(fdo.get('orig')), String(fdo.get('lbl') || '').trim());
@@ -2302,6 +2361,7 @@ function pOv() {
   const rs = scope();
   return `
     <div class="g">
+      ${spStrip(null)}
       ${kpis(rs)}
       <div class="g c2">
         ${squadCmp(rs)}
@@ -2328,6 +2388,7 @@ function pSq() {
           <button type="button" class="danger" data-del-tab="${e(squadName)}" style="font-size:11.5px">🗑 Excluir esta aba personalizada</button>
         </div>
       ` : ''}
+      ${spStrip(squadName)}
       ${kpis(rs)}
       <div class="g c2">
         ${funnelDiagram(rs, squadName)}
@@ -2346,578 +2407,6 @@ function pSq() {
 
 function pPl() {
   return calendarBox(scope(), true);
-}
-
-/* =========================================================================
-5B. VISÃO DE SPRINTS (ESTRUTURA REAL: CONTROLE SPRINTS_FORMATOS + JORNADAS E ADHOCS)
-   ========================================================================= */
-const SP_FORMATOS = ['JORNADA', 'ADHOC', 'TRANSACIONAL'];
-const SP_FMT_COL = {
-  'JORNADA': '#6d28d9',
-  'ADHOC': '#2563eb',
-  'TRANSACIONAL': '#d97706'
-};
-
-function normalizeSpFormato(raw) {
-  const s = (raw || '').toUpperCase().replace(/\s+/g, '');
-  if (s.includes('TRANSAC')) return 'TRANSACIONAL';
-  if (s.includes('ADHOC')) return 'ADHOC';
-  return 'JORNADA';
-}
-
-function spFmtBadge(fmt) {
-  const fNorm = normalizeSpFormato(fmt);
-  const c = SP_FMT_COL[fNorm] || '#6d28d9';
-  return `<span class="pill" style="background:${c}">${e(fNorm)}</span>`;
-}
-
-function getSprintTotals(sprintObj) {
-  const spItems = SPRINT_TASKS.filter(t =>
-    t.sprintUid === sprintObj.uid ||
-    (t.sprintNome || '').trim().toLowerCase() === (sprintObj.nome || '').trim().toLowerCase()
-  );
-  const sumFmt = fmt => spItems
-    .filter(t => normalizeSpFormato(t.formato) === fmt)
-    .reduce((acc, t) => acc + (Number(t.quantidade) || 0), 0);
-
-  const hasTaskJornadas = spItems.some(t => normalizeSpFormato(t.formato) === 'JORNADA');
-  const hasTaskAdhocs = spItems.some(t => normalizeSpFormato(t.formato) === 'ADHOC');
-  const hasTaskTransac = spItems.some(t => normalizeSpFormato(t.formato) === 'TRANSACIONAL');
-
-  const jornadas = hasTaskJornadas ? sumFmt('JORNADA') : (Number(sprintObj.jornadas) || 0);
-  const adhocs = hasTaskAdhocs ? sumFmt('ADHOC') : (Number(sprintObj.adhocs) || 0);
-  const transacionais = hasTaskTransac ? sumFmt('TRANSACIONAL') : (Number(sprintObj.transacionais) || 0);
-  return {
-    items: spItems,
-    jornadas,
-    adhocs,
-    transacionais,
-    total: jornadas + adhocs + transacionais
-  };
-}
-
-function pSp() {
-  if (!SPRINTS.length && !SPRINT_TASKS.length) {
-    return `
-      <div class="card" style="text-align:center;padding:28px 18px">
-        <div style="font-size:28px;margin-bottom:6px">🏃‍♂️</div>
-        <h3 style="font-size:14px;color:var(--tx);margin-bottom:6px">Nenhuma Sprint cadastrada ainda</h3>
-        <p class="sub" style="max-width:560px;margin:0 auto 14px">
-          Aba configurada com cálculo automático entre as duas abas (<b>SOMASES</b>): tudo o que você cadastrar ou importar em <b>Jornadas e Adhocs</b> reflete automaticamente nos totais de <b>Controle Sprints_formatos</b>.
-        </p>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <button class="p" data-sp-new>+ Cadastrar Sprint no Dash</button>
-          <button data-spt-new>+ Cadastrar Régua / Entrega</button>
-          <button data-sp-imp-open>⬆ Importar Abas da Planilha (CSV/TSV)</button>
-          <button data-sp-tpl>⬇ Baixar Modelos CSV</button>
-        </div>
-      </div>
-    `;
-  }
-
-  const allMode = SEL_SPRINT === '__ALL__';
-  const cur = allMode ? null : (SPRINTS.find(s => s.uid === SEL_SPRINT) || SPRINTS[0]);
-  if (!allMode && cur) SEL_SPRINT = cur.uid;
-
-  const items = allMode ? SPRINT_TASKS : getSprintTotals(cur).items;
-  const activeSprints = allMode ? SPRINTS : (cur ? [cur] : []);
-
-  const qtdJornadas = activeSprints.reduce((acc, s) => acc + getSprintTotals(s).jornadas, 0);
-  const qtdAdhocs = activeSprints.reduce((acc, s) => acc + getSprintTotals(s).adhocs, 0);
-  const qtdTransac = activeSprints.reduce((acc, s) => acc + getSprintTotals(s).transacionais, 0);
-  const totalQtd = qtdJornadas + qtdAdhocs + qtdTransac;
-  const comMensuracao = items.filter(t => (t.mensuracaoCr || '').trim() !== '').length;
-  const pctJ = totalQtd ? Math.round((qtdJornadas / totalQtd) * 100) : 0;
-  const pctA = totalQtd ? Math.round((qtdAdhocs / totalQtd) * 100) : 0;
-  const pctT = totalQtd ? Math.max(0, 100 - pctJ - pctA) : 0;
-
-  /* 1. Barra superior de filtro (fora de cards) — deixa claro que filtra toda a visão */
-  const filterBar = `
-    <div class="fb" style="justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin-top:2px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)">Filtrar Sprint:</span>
-        <select id="selSprintDrop" style="font-weight:700;font-size:12.5px;padding:5px 10px;border-color:var(--bl)">
-          <option value="__ALL__" ${allMode ? 'selected' : ''}>Todas as Sprints (${SPRINTS.length})</option>
-          ${SPRINTS.map(s => `<option value="${e(s.uid)}" ${!allMode && s.uid === cur.uid ? 'selected' : ''}>${e(s.nome)} ${s.periodo ? `(${e(s.periodo)})` : ''}</option>`).join('')}
-        </select>
-        <div class="chip-row">
-          <span class="chip-btn" data-sp-select="__ALL__" style="${allMode ? 'background:var(--bl);color:#fff;border-color:var(--bl);font-weight:700' : ''}">Todas</span>
-          ${SPRINTS.map(s => {
-            const on = !allMode && cur && s.uid === cur.uid;
-            return `<span class="chip-btn" data-sp-select="${e(s.uid)}" style="${on ? 'background:var(--bl);color:#fff;border-color:var(--bl);font-weight:700' : ''}">${e(s.nome)}</span>`;
-          }).join('')}
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        ${cur ? `<button data-sp-edit="${e(cur.uid)}">✎ Editar Sprint</button>` : ''}
-        <button data-sp-new>+ Nova Sprint</button>
-        <button class="p" data-spt-new>+ Nova Régua / Entrega</button>
-      </div>
-    </div>
-  `;
-
-  /* 2. Destaque principal: Hierarquia clara (Total em destaque + quebra visual limpa) */
-  const sprintChartData = SPRINTS.map(s => ({ uid: s.uid, nome: s.nome, periodo: s.periodo, ...getSprintTotals(s) }));
-  const maxTotalSp = Math.max(1, ...sprintChartData.map(x => x.total));
-  const topSprint = [...sprintChartData].sort((a, b) => b.total - a.total)[0];
-  const avgEffort = SPRINTS.length ? Math.round(sprintChartData.reduce((a, b) => a + b.total, 0) / SPRINTS.length) : 0;
-
-  const breakdownBlock = `
-    <div class="sp-hero-grid">
-      <div class="sp-main-kpi">
-        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)">
-          ${allMode ? 'Volume Total Consolidado' : 'Total de Entregas da Sprint'}
-        </div>
-        <div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 2px">
-          <span style="font-size:32px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--tx)">${totalQtd}</span>
-          <span style="font-size:12px;color:var(--mu);font-weight:600">${allMode ? `média ${avgEffort}/sprint` : `${items.length} linha(s)`}</span>
-        </div>
-        <div class="st" style="height:8px;margin-top:8px" title="Jornadas: ${pctJ}% · Adhoc's: ${pctA}% · Transacionais: ${pctT}%">
-          <i style="width:${pctJ}%;background:#7c3aed"></i>
-          <i style="width:${pctA}%;background:#2563eb"></i>
-          <i style="width:${pctT}%;background:#d97706"></i>
-        </div>
-      </div>
-
-      <div class="sp-sub-grid">
-        <div class="sp-mini-card ${qtdJornadas === 0 ? 'zero' : ''}">
-          <span><i style="width:8px;height:8px;border-radius:50%;background:#7c3aed;display:inline-block"></i> Jornadas</span>
-          <b style="color:#7c3aed">${qtdJornadas}</b>
-          <small>${pctJ}% do total</small>
-        </div>
-        <div class="sp-mini-card ${qtdAdhocs === 0 ? 'zero' : ''}">
-          <span><i style="width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block"></i> Adhoc's</span>
-          <b style="color:#2563eb">${qtdAdhocs}</b>
-          <small>${pctA}% do total</small>
-        </div>
-        <div class="sp-mini-card ${qtdTransac === 0 ? 'zero' : ''}">
-          <span><i style="width:8px;height:8px;border-radius:50%;background:#d97706;display:inline-block"></i> Transacionais</span>
-          <b style="color:#d97706">${qtdTransac}</b>
-          <small>${pctT}% do total</small>
-        </div>
-        <div class="sp-mini-card ${comMensuracao === 0 ? 'zero' : ''}">
-          <span><i style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block"></i> Mensuradas</span>
-          <b style="color:#16a34a">${comMensuracao}<small style="font-size:12px;font-weight:600">/${items.length}</small></b>
-          <small>com CR preenchido</small>
-        </div>
-      </div>
-    </div>
-  `;
-
-  const effortHero = allMode ? `
-    <div class="ecard c-pu" style="gap:10px">
-      <div class="ecard-head" style="flex-wrap:wrap">
-        <div>
-          <div class="elbl"><span>Visão Geral · Todas as Sprints (${SPRINTS.length})</span></div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          ${topSprint && topSprint.total > 0 ? `<span class="ebadge">🏆 Pico: ${e(topSprint.nome)} (${topSprint.total})</span>` : ''}
-          <span class="ebadge gr" title="Os totais são somados automaticamente da aba Jornadas e Adhocs">ƒx SOMASES ativo</span>
-        </div>
-      </div>
-
-      ${breakdownBlock}
-
-      <div class="split-sec" style="display:flex;flex-direction:column;gap:6px">
-        <div class="split-lbl">Comparativo por Sprint (clique para filtrar)</div>
-        ${sprintChartData.map(s => {
-          const wJ = (s.jornadas / maxTotalSp) * 100;
-          const wA = (s.adhocs / maxTotalSp) * 100;
-          const wT = (s.transacionais / maxTotalSp) * 100;
-          return `
-            <div data-sp-select="${e(s.uid)}" title="Clique para filtrar apenas ${e(s.nome)}" style="cursor:pointer;padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--bd)">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:4px">
-                <div>
-                  <b>${e(s.nome)}</b>
-                  ${s.periodo ? `<span class="sub" style="margin:0 0 0 6px;font-size:11px">📅 ${e(s.periodo)}</span>` : ''}
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;font-size:11.5px">
-                  <span style="color:#7c3aed;font-weight:600">${s.jornadas} Jorn.</span>
-                  <span style="color:#2563eb;font-weight:600">${s.adhocs} Adhoc's</span>
-                  ${s.transacionais ? `<span style="color:#d97706;font-weight:600">${s.transacionais} Transac.</span>` : ''}
-                  <span class="sp-pts">${s.total}</span>
-                </div>
-              </div>
-              <div class="st" style="height:8px;margin-top:0">
-                <i style="width:${wJ}%;background:#7c3aed" title="Jornadas: ${s.jornadas}"></i>
-                <i style="width:${wA}%;background:#2563eb" title="Adhoc's: ${s.adhocs}"></i>
-                <i style="width:${wT}%;background:#d97706" title="Transacionais: ${s.transacionais}"></i>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    </div>
-  ` : `
-    <div class="ecard c-pu" style="gap:10px">
-      <div class="ecard-head" style="flex-wrap:wrap">
-        <div>
-          <div class="elbl"><span>Sprint Selecionada</span></div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
-            <b style="font-size:18px;color:var(--tx)">${e(cur.nome)}</b>
-            ${cur.periodo ? `<span class="ebadge">📅 ${e(cur.periodo)}</span>` : ''}
-          </div>
-        </div>
-        <button type="button" data-sp-select="__ALL__" style="font-size:11.5px;padding:4px 10px">← Ver consolidado de todas as sprints</button>
-      </div>
-      ${breakdownBlock}
-    </div>
-  `;
-
-  const subTabs = `
-    <div class="fb" style="justify-content:space-between;margin-bottom:4px">
-      <div style="font-weight:700;font-size:13px;color:var(--tx)">
-        📋 ${allMode ? `Todas as Réguas e Entregas (${items.length})` : `Entregas da ${e(cur.nome)} (${items.length})`}
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button data-sp-tpl>⬇ Modelos CSV</button>
-        <button class="p" data-sp-imp-open>📋 Colar / Importar Planilha</button>
-        <button data-sp-exp>⬇ Exportar CSV</button>
-      </div>
-    </div>
-  `;
-
-  /* Tabela consolidada: exibida SOMENTE quando NÃO há filtro de sprint específico (allMode) */
-  let consolidatedTableHtml = '';
-  if (allMode) {
-    const maxTot = Math.max(1, ...SPRINTS.map(s => getSprintTotals(s).total));
-    const sumAllJ = SPRINTS.reduce((a, s) => a + getSprintTotals(s).jornadas, 0);
-    const sumAllA = SPRINTS.reduce((a, s) => a + getSprintTotals(s).adhocs, 0);
-    const sumAllT = SPRINTS.reduce((a, s) => a + getSprintTotals(s).transacionais, 0);
-    consolidatedTableHtml = `
-      <div class="card tw">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          <h3 style="margin:0">Consolidado por Sprint (Controle Sprints_formatos)</h3>
-          <span class="sub" style="margin:0"><b style="color:#7c3aed">■</b> Jornadas &nbsp; <b style="color:#2563eb">■</b> Adhoc's &nbsp; <b style="color:#d97706">■</b> Transacionais</span>
-        </div>
-        <table>
-          <tr class="thr">
-            <th>PERÍODO</th>
-            <th>SPRINT</th>
-            <th>JORNADAS</th>
-            <th>ADHOC'S</th>
-            <th>TRANSACIONAIS</th>
-            <th>TOTAL GERAL</th>
-            <th style="min-width:130px">DISTRIBUIÇÃO</th>
-            <th></th>
-          </tr>
-          ${SPRINTS.map(s => {
-            const tot = getSprintTotals(s);
-            return `
-              <tr>
-                <td>${e(s.periodo || '—')}</td>
-                <td><b>${e(s.nome)}</b></td>
-                <td><b style="color:#7c3aed">${tot.jornadas}</b></td>
-                <td><b style="color:#2563eb">${tot.adhocs}</b></td>
-                <td><b style="color:#d97706">${tot.transacionais}</b></td>
-                <td><span class="sp-pts">${tot.total}</span></td>
-                <td>
-                  <div class="st" title="Jornadas: ${tot.jornadas} | Adhocs: ${tot.adhocs} | Transacionais: ${tot.transacionais}">
-                    <i style="width:${(tot.jornadas / maxTot) * 100}%;background:#7c3aed"></i>
-                    <i style="width:${(tot.adhocs / maxTot) * 100}%;background:#2563eb"></i>
-                    <i style="width:${(tot.transacionais / maxTot) * 100}%;background:#d97706"></i>
-                  </div>
-                </td>
-                <td style="white-space:nowrap;text-align:right">
-                  <button data-sp-select="${e(s.uid)}">Filtrar (${tot.items.length})</button>
-                  <button data-sp-edit="${e(s.uid)}">✎</button>
-                </td>
-              </tr>
-            `;
-          }).join('')}
-          <tr style="background:var(--lav);font-weight:700">
-            <td colspan="2">Total</td>
-            <td style="color:#7c3aed">${sumAllJ}</td>
-            <td style="color:#2563eb">${sumAllA}</td>
-            <td style="color:#d97706">${sumAllT}</td>
-            <td><span class="sp-pts">${sumAllJ + sumAllA + sumAllT}</span></td>
-            <td colspan="2"></td>
-          </tr>
-        </table>
-      </div>
-    `;
-  }
-
-  const bodyHtml = `
-    <div class="card tw">
-      <table>
-        <tr class="thr">
-          <th>PERÍODO</th>
-          ${allMode ? '<th>SPRINT</th>' : ''}
-          <th>FORMATO</th>
-          <th>QUANTIDADE</th>
-          <th>NOME DA RÉGUA</th>
-          <th>DATA MENSURAÇÃO</th>
-          <th>MENSURAÇÃO CR</th>
-          <th>CTAs</th>
-          <th></th>
-        </tr>
-        ${items.map(t => `
-          <tr>
-            <td style="white-space:nowrap">${e(t.periodo || (cur && cur.periodo) || '—')}</td>
-            ${allMode ? `<td style="white-space:nowrap"><b>${e(t.sprintNome || '—')}</b></td>` : ''}
-            <td>${spFmtBadge(t.formato)}</td>
-            <td style="text-align:center"><b>${Number(t.quantidade) || 1}</b></td>
-            <td><b>${e(t.nomeRegua || t.titulo || '—')}</b></td>
-            <td style="white-space:nowrap">${e(t.dataMensuracao || '—')}</td>
-            <td>${t.mensuracaoCr ? `<b style="color:var(--gr)">${e(t.mensuracaoCr)}</b>` : '<span class="sub">—</span>'}</td>
-            <td style="max-width:260px;font-size:11.5px">${e(t.ctas || '—')}</td>
-            <td style="white-space:nowrap">
-              <button data-spt-edit="${e(t.uid)}" title="Editar linha">✎</button>
-            </td>
-          </tr>
-        `).join('') || `<tr><td colspan="${allMode ? 9 : 8}" style="text-align:center;padding:22px;color:var(--mu)">Nenhuma entrega detalhada cadastrada ${allMode ? 'nesta base' : 'na ' + e(cur.nome)} ainda.<br>Clique em <b>"+ Nova Régua / Entrega"</b> ou <b>"📋 Colar / Importar Planilha"</b> para adicionar.</td></tr>`}
-      </table>
-    </div>
-  `;
-
-  return `<div class="g">${filterBar}${effortHero}${consolidatedTableHtml}${subTabs}${bodyHtml}</div>`;
-}
-
-function openSprintModal(uid = null) {
-  const sp = uid ? SPRINTS.find(s => s.uid === uid) : null;
-  const tot = sp ? getSprintTotals(sp) : { jornadas: 0, adhocs: 0, transacionais: 0 };
-  document.getElementById('modalFormContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div>
-        <h2 style="margin:0">${sp ? 'Editar Sprint' : 'Nova Sprint (Controle Sprints_formatos)'}</h2>
-        <div class="sub" style="margin:2px 0 0">Os totais de Jornadas e Adhocs são calculados automaticamente pelas linhas da aba 2</div>
-      </div>
-      <button type="button" data-close-modal>✕</button>
-    </div>
-    <form id="sprintForm" class="fgrid">
-      <input type="hidden" name="uid" value="${e(sp ? sp.uid : '')}">
-      <div class="fgroup">
-        <label>DATA / PERÍODO *</label>
-        <input type="text" name="periodo" required value="${e(sp ? (sp.periodo || '') : '')}" placeholder="Ex: 30/11 a 11/12/2026">
-      </div>
-      <div class="fgroup">
-        <label>SPRINT *</label>
-        <input type="text" name="nome" required value="${e(sp ? sp.nome : `Sprint 0${SPRINTS.length + 1}_27.1`)}" placeholder="Ex: Sprint 04_27.1">
-      </div>
-      ${sp ? `
-        <div class="preview-tag full">
-          Totais atuais calculados automaticamente da aba <b>Jornadas e Adhocs</b>: <b>${tot.jornadas} Jornadas</b> · <b>${tot.adhocs} Adhocs</b> · <b>${tot.transacionais} Transacionais</b>
-        </div>
-      ` : ''}
-      <div class="full" style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--bd)">
-        ${sp ? `<button type="button" class="danger" data-sp-del="${e(sp.uid)}">Excluir Sprint</button>` : '<span></span>'}
-        <div style="display:flex;gap:8px">
-          <button type="button" data-close-modal>Cancelar</button>
-          <button type="submit" class="p">Salvar Sprint</button>
-        </div>
-      </div>
-    </form>
-  `;
-  document.getElementById('modalForm').classList.add('open');
-}
-
-function openSprintTaskModal(uid = null) {
-  const tk = uid ? SPRINT_TASKS.find(t => t.uid === uid) : null;
-  const activeSp = SPRINTS.find(s => s.uid === (tk ? tk.sprintUid : SEL_SPRINT)) || SPRINTS[0];
-  document.getElementById('modalFormContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div>
-        <h2 style="margin:0">${tk ? 'Editar Régua / Adhoc' : 'Nova Régua / Adhoc (Jornadas e Adhocs)'}</h2>
-        <div class="sub" style="margin:2px 0 0">Mesmas colunas da aba "Jornadas e Adhocs"</div>
-      </div>
-      <button type="button" data-close-modal>✕</button>
-    </div>
-    <form id="sprintTaskForm" class="fgrid">
-      <input type="hidden" name="uid" value="${e(tk ? tk.uid : '')}">
-      <div class="fgroup">
-        <label>PERÍODO *</label>
-        <input type="text" name="periodo" required value="${e(tk ? (tk.periodo || '') : (activeSp ? activeSp.periodo : ''))}" placeholder="Ex: 02 a 13/11/2026">
-      </div>
-      <div class="fgroup">
-        <label>SPRINT *</label>
-        <input type="text" name="sprintNome" list="spNamesList" required value="${e(tk ? (tk.sprintNome || '') : (activeSp ? activeSp.nome : ''))}" placeholder="Ex: Sprint 02_27.1">
-        <datalist id="spNamesList">${SPRINTS.map(s => `<option value="${e(s.nome)}">`).join('')}</datalist>
-      </div>
-      <div class="fgroup">
-        <label>FORMATO *</label>
-        <select name="formato">
-          ${SP_FORMATOS.map(fmt => `<option value="${fmt}" ${normalizeSpFormato(tk ? tk.formato : 'JORNADA') === fmt ? 'selected' : ''}>${fmt}</option>`).join('')}
-        </select>
-      </div>
-      <div class="fgroup">
-        <label>QUANTIDADE *</label>
-        <input type="number" name="quantidade" min="1" step="1" required value="${e(tk ? (tk.quantidade || 1) : 1)}">
-      </div>
-      <div class="fgroup full">
-        <label>NOME DA RÉGUA *</label>
-        <input type="text" name="nomeRegua" required value="${e(tk ? (tk.nomeRegua || tk.titulo || '') : '')}" placeholder="Ex: RWD - PILOTO 1 - Jornada PDP, PDM e PDA">
-      </div>
-      <div class="fgroup">
-        <label>DATA MENSURAÇÃO</label>
-        <input type="text" name="dataMensuracao" value="${e(tk ? (tk.dataMensuracao || '') : '')}" placeholder="Ex: 17/11 a 23/11/2026">
-      </div>
-      <div class="fgroup">
-        <label>MENSURAÇÃO CR</label>
-        <input type="text" name="mensuracaoCr" value="${e(tk ? (tk.mensuracaoCr || '') : '')}" placeholder="Ex: 4,8% CR / +120 matrículas">
-      </div>
-      <div class="fgroup full">
-        <label>CTAs</label>
-        <input type="text" name="ctas" value="${e(tk ? (tk.ctas || '') : '')}" placeholder="Ex: Ver grade curricular (39,3%) | Valores e Pagamentos (20,3%)">
-      </div>
-      <div class="full" style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--bd)">
-        ${tk ? `<button type="button" class="danger" data-spt-del="${e(tk.uid)}">Excluir Linha</button>` : '<span></span>'}
-        <div style="display:flex;gap:8px">
-          <button type="button" data-close-modal>Cancelar</button>
-          <button type="submit" class="p">Salvar Linha</button>
-        </div>
-      </div>
-    </form>
-  `;
-  document.getElementById('modalForm').classList.add('open');
-}
-
-function openSprintImportModal() {
-  if (!guardEdit()) return;
-  document.getElementById('modalFormContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div>
-        <h2 style="margin:0">Colar ou Importar Dados da Planilha</h2>
-        <div class="sub" style="margin:2px 0 0">Copie as células direto do Google Sheets / Excel (com o cabeçalho) e cole abaixo, ou importe o arquivo CSV</div>
-      </div>
-      <button type="button" data-close-modal>✕</button>
-    </div>
-    <div class="fgrid">
-      <div class="card full">
-        <h3>Opção 1 · Colar direto do Google Sheets / Excel (Ctrl+V)</h3>
-        <p class="sub" style="margin:0 0 6px">Selecione na sua planilha desde a linha de título (<b>PERÍODO | SPRINT | FORMATO | QUANTIDADE | NOME DA RÉGUA | DATA MENSURAÇÃO | MENSURAÇÃO CR | CTAs</b>) até a última linha, dê Ctrl+C e cole aqui:</p>
-        <textarea id="spPasteArea" rows="6" placeholder="Cole aqui as células copiadas da planilha..." style="width:100%;font-family:monospace;font-size:11.5px"></textarea>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
-          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
-            <input type="checkbox" id="spReplaceAll" checked> Substituir linhas anteriores (evita duplicar)
-          </label>
-          <button type="button" class="p" id="btnImportPastedTasks">Importar dados colados</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Opção 2 · Subir arquivo CSV (Aba 2)</h3>
-        <p class="sub" style="margin:0 0 8px">Jornadas e Adhocs (.csv)</p>
-        <button type="button" data-sp-imp-tasks>⬆ Arquivo CSV "Jornadas e Adhocs"</button>
-      </div>
-      <div class="card">
-        <h3>Opção 3 · Subir arquivo CSV (Aba 1)</h3>
-        <p class="sub" style="margin:0 0 8px">Controle Sprints_formatos (.csv)</p>
-        <button type="button" data-sp-imp-sprints>⬆ Arquivo CSV "Controle Sprints"</button>
-      </div>
-      <div class="full" style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--bd)">
-        <button type="button" data-sp-tpl>⬇ Baixar Modelos CSV</button>
-        <button type="button" data-close-modal>Fechar</button>
-      </div>
-    </div>
-    <input type="file" id="fiSpTasks" accept=".csv,.tsv,.txt" hidden>
-    <input type="file" id="fiSpSprints" accept=".csv,.tsv,.txt" hidden>
-  `;
-  document.getElementById('modalForm').classList.add('open');
-  setTimeout(() => document.getElementById('spPasteArea')?.focus(), 50);
-}
-
-function importSprintTasksCSV(text, replaceAll = false) {
-  if (!guardEdit()) return;
-  const rows = parseDelimited(text);
-  if (rows.length < 2) return showToast('Planilha vazia ou sem cabeçalho.');
-  const h = rows[0].map(x => x.trim().toLowerCase());
-  const col = (...p) => h.findIndex(x => p.some(k => x === k || x.startsWith(k)));
-  const cPe = col('período', 'periodo', 'data');
-  const cSp = col('sprint');
-  const cFm = col('formato', 'tipo');
-  const cQt = col('quantidade', 'qtd');
-  const cNm = col('nome da régua', 'nome da regua', 'régua', 'regua', 'nome');
-  const cDm = col('data mensuração', 'data mensuracao');
-  const cCr = col('mensuração cr', 'mensuracao cr', 'cr');
-  const cCt = col('ctas', 'cta');
-  if (cNm < 0) return showToast('Cabeçalho "NOME DA RÉGUA" não encontrado. Inclua a primeira linha ao copiar.');
-  const get = (r, i) => i >= 0 ? (r[i] || '').trim() : '';
-
-  if (replaceAll) SPRINT_TASKS = [];
-
-  let added = 0;
-  rows.slice(1).forEach((r, idx) => {
-    const nomeRegua = get(r, cNm);
-    if (!nomeRegua) return;
-    const periodo = get(r, cPe);
-    const sprintNome = get(r, cSp) || 'Sprint Importada';
-    let sp = SPRINTS.find(s => s.nome.toLowerCase() === sprintNome.toLowerCase());
-    if (!sp) {
-      sp = { uid: 'sp_' + Date.now() + '_' + idx, periodo, nome: sprintNome, jornadas: 0, adhocs: 0, transacionais: 0 };
-      SPRINTS.push(sp);
-    } else if (periodo && !sp.periodo) {
-      sp.periodo = periodo;
-    }
-
-    SPRINT_TASKS.push({
-      uid: 'spt_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
-      sprintUid: sp.uid,
-      periodo: periodo || sp.periodo || '',
-      sprintNome: sp.nome,
-      formato: normalizeSpFormato(get(r, cFm)),
-      quantidade: parseInt(get(r, cQt), 10) || 1,
-      nomeRegua,
-      dataMensuracao: get(r, cDm),
-      mensuracaoCr: get(r, cCr),
-      ctas: get(r, cCt)
-    });
-    added++;
-  });
-  if (SPRINTS[0]) SEL_SPRINT = '__ALL__';
-  pushConfig();
-  closeFormModal();
-  render();
-  showToast(`${added} linha(s) importada(s) com sucesso!`);
-}
-
-function downloadSprintTemplates() {
-  const csvTasks = [
-    ['PERÍODO', 'SPRINT', 'FORMATO', 'QUANTIDADE', 'NOME DA RÉGUA', 'DATA MENSURAÇÃO', 'MENSURAÇÃO CR', 'CTAs'],
-    ['02 a 13/11/2026', 'Sprint 02_27.1', 'JORNADA', '1', 'RWD - PILOTO 1 - Jornada PDP, PDM e PDA', '17/11 a 23/11/2026', '4,8% CR', 'Ver grade curricular | Valores e Pagamentos'],
-    ['02 a 13/11/2026', 'Sprint 02_27.1', 'ADHOC', '2', 'Disparo Black Friday Pós-Graduação', '16/11/2026', '2,1% CR', 'Garantir bolsa']
-  ].map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
-
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csvTasks], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'modelo_jornadas_e_adhocs_sprint.csv';
-  a.click();
-  showToast('Modelo CSV de Sprints baixado!');
-}
-
-function importSprintsMetaCSV(text) {
-  if (!guardEdit()) return;
-  const rows = parseDelimited(text);
-  if (rows.length < 2) return showToast('Planilha vazia.');
-  const h = rows[0].map(x => x.trim().toLowerCase());
-  const col = (...p) => h.findIndex(x => p.some(k => x === k || x.startsWith(k)));
-  const cDa = col('data', 'período', 'periodo');
-  const cSp = col('sprint');
-  const cJo = col('jornada');
-  const cAd = col('adhoc', 'ad hoc');
-  if (cSp < 0) return showToast('Coluna "SPRINT" não encontrada.');
-  const get = (r, i) => i >= 0 ? (r[i] || '').trim() : '';
-
-  let count = 0;
-  rows.slice(1).forEach((r, idx) => {
-    const nome = get(r, cSp);
-    if (!nome) return;
-    const existing = SPRINTS.find(s => s.nome.toLowerCase() === nome.toLowerCase());
-    const data = {
-      uid: existing ? existing.uid : 'sp_' + Date.now() + '_' + idx,
-      periodo: get(r, cDa),
-      nome,
-      jornadas: parseInt(get(r, cJo), 10) || 0,
-      adhocs: parseInt(get(r, cAd), 10) || 0
-    };
-    if (existing) Object.assign(existing, data);
-    else SPRINTS.push(data);
-    count++;
-  });
-  if (SPRINTS[0]) SEL_SPRINT = '__ALL__';
-  pushConfig();
-  closeFormModal();
-  render();
-  showToast(`${count} Sprint(s) importada(s) de "Controle Sprints_formatos"!`);
 }
 
 /* =========================================================================
@@ -3475,7 +2964,7 @@ function __render0() {
   const activeSq = getActiveSquadForView(view);
   const hasFilters = Object.values(f).some(Boolean);
 
-  const fx = view === 'sp' ? '' : `
+  const fx = `
     <div class="fb">
       ${!activeSq ? sel('squad', 'Squads / Abas', allSquads) : ''}
       ${sel('marca', 'Marcas', uniq(r => r.marca))}
@@ -3503,8 +2992,8 @@ function __render0() {
         <button class="p" data-new>+ Novo registro</button>
       </div>
     </div>
-    <div class="sub">Visão unificada de CRM</div>
-    ${fx}
+    <div class="sub">${view === 'sp' ? 'Registro e histórico das sprints (quinzenal · segunda a sexta)' : 'Visão unificada de CRM'}</div>
+    ${view === 'sp' ? '' : fx}
     ${p}
   `;
 
@@ -3515,60 +3004,6 @@ document.addEventListener('click', ev => {
   const t = ev.target;
   const q = s => t.closest(s);
   let x;
-
-  if (q('[data-sp-new]')) return openSprintModal(null);
-  if (x = q('[data-sp-edit]')) return openSprintModal(x.dataset.spEdit);
-  if (x = q('[data-sp-select]')) { SEL_SPRINT = x.dataset.spSelect; SPRINT_TAB = 'reguas'; return render(); }
-  if (x = q('[data-sp-del]')) {
-    if (!guardEdit()) return;
-    const u = x.dataset.spDel;
-    SPRINTS = SPRINTS.filter(s => s.uid !== u);
-    SPRINT_TASKS = SPRINT_TASKS.filter(t => t.sprintUid !== u);
-    SEL_SPRINT = '__ALL__';
-    pushConfig(); closeFormModal(); render();
-    return showToast('Sprint excluída.');
-  }
-  if (q('[data-spt-new]')) return openSprintTaskModal(null);
-  if (x = q('[data-spt-edit]')) return openSprintTaskModal(x.dataset.sptEdit);
-  if (x = q('[data-spt-del]')) {
-    if (!guardEdit()) return;
-    SPRINT_TASKS = SPRINT_TASKS.filter(t => t.uid !== x.dataset.sptDel);
-    pushConfig(); closeFormModal(); render();
-    return showToast('Linha excluída.');
-  }
-  if (x = q('[data-sp-tab]')) { SPRINT_TAB = x.dataset.spTab; return render(); }
-  if (q('[data-sp-tpl]')) return downloadSprintTemplates();
-  if (q('[data-sp-imp-open]')) return openSprintImportModal();
-  if (t.id === 'btnImportPastedTasks') {
-    const txt = (document.getElementById('spPasteArea')?.value || '').trim();
-    const rep = !!document.getElementById('spReplaceAll')?.checked;
-    if (!txt) return showToast('Cole os dados da planilha no campo acima primeiro.');
-    return importSprintTasksCSV(txt, rep);
-  }
-  if (q('[data-sp-imp-tasks]')) return document.getElementById('fiSpTasks')?.click();
-  if (q('[data-sp-imp-sprints]')) return document.getElementById('fiSpSprints')?.click();
-  if (q('[data-sp-exp]')) {
-    const allMode = SEL_SPRINT === '__ALL__';
-    const cur = allMode ? null : (SPRINTS.find(s => s.uid === SEL_SPRINT) || SPRINTS[0]);
-    const list = allMode ? SPRINT_TASKS : SPRINT_TASKS.filter(t => cur && (t.sprintUid === cur.uid || (t.sprintNome || '').toLowerCase() === (cur.nome || '').toLowerCase()));
-    const rows = list.map(t => [
-      t.periodo || (cur && cur.periodo) || '',
-      t.sprintNome || (cur && cur.nome) || '',
-      normalizeSpFormato(t.formato),
-      Number(t.quantidade) || 1,
-      t.nomeRegua || t.titulo || '',
-      t.dataMensuracao || '',
-      t.mensuracaoCr || '',
-      t.ctas || ''
-    ]);
-    const csv = [['PERÍODO', 'SPRINT', 'FORMATO', 'QUANTIDADE', 'NOME DA RÉGUA', 'DATA MENSURAÇÃO', 'MENSURAÇÃO CR', 'CTAs']]
-      .concat(rows).map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = `jornadas_e_adhocs_${allMode ? 'todas' : (cur ? cur.nome.replace(/\s+/g, '_').toLowerCase() : 'sprint')}.csv`;
-    a.click();
-    return showToast('CSV exportado no formato "Jornadas e Adhocs"!');
-  }
 
   if (t.matches('[data-ext-link]')) return;
   if (t.closest('.ie-on')) {
@@ -3691,7 +3126,7 @@ document.addEventListener('click', ev => {
     return render();
   }
 
-  if (q('#cardDispMesNum') || q('#cardDispMesRing')) {
+  if (q('#cardDispMesNum')) {
     const [y, m] = (refMonth || currentYM).split('-').map(Number);
     const lastDay = new Date(y, m, 0).getDate();
     f = {
@@ -3775,19 +3210,6 @@ document.addEventListener('click', ev => {
 
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.id === 'selSprintDrop') { SEL_SPRINT = t.value; return render(); }
-  if (t.dataset && t.dataset.sptSt) {
-    if (!guardEdit()) return render();
-    const tk = SPRINT_TASKS.find(x => x.uid === t.dataset.sptSt);
-    if (tk) { tk.status = t.value; pushConfig(); render(); showToast('Status da tarefa atualizado!'); }
-    return;
-  }
-  if (t.id === 'fiSpTasks' && t.files[0]) {
-    const r = new FileReader(); r.onload = () => importSprintTasksCSV(r.result); r.readAsText(t.files[0]); t.value = ''; return;
-  }
-  if (t.id === 'fiSpSprints' && t.files[0]) {
-    const r = new FileReader(); r.onload = () => importSprintsMetaCSV(r.result); r.readAsText(t.files[0]); t.value = ''; return;
-  }
   if (t.id === 'mobNav') return go(t.value);
   if (t.id === 'refMonthSel') {
     refMonth = t.value;
@@ -3878,73 +3300,11 @@ document.addEventListener('input', ev => {
 });
 
 document.addEventListener('submit', ev => {
-  if (ev.target.id === 'sprintForm') {
-    ev.preventDefault();
-    if (!guardEdit()) return;
-    const fdo = new FormData(ev.target);
-    const uid = fdo.get('uid');
-    const data = {
-      uid: uid || ('sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
-      periodo: (fdo.get('periodo') || '').trim(),
-      nome: (fdo.get('nome') || '').trim(),
-      jornadas: parseInt(fdo.get('jornadas'), 10) || 0,
-      adhocs: parseInt(fdo.get('adhocs'), 10) || 0
-    };
-    if (uid) {
-      const idx = SPRINTS.findIndex(s => s.uid === uid);
-      if (idx >= 0) SPRINTS[idx] = { ...SPRINTS[idx], ...data };
-    } else {
-      SPRINTS.push(data);
-    }
-    SEL_SPRINT = data.uid;
-    pushConfig();
-    closeFormModal();
-    render();
-    showToast('Sprint salva com sucesso!');
-  }
-  if (ev.target.id === 'sprintTaskForm') {
-    ev.preventDefault();
-    if (!guardEdit()) return;
-    const fdo = new FormData(ev.target);
-    const uid = fdo.get('uid');
-    const periodo = (fdo.get('periodo') || '').trim();
-    const sprintNome = (fdo.get('sprintNome') || '').trim();
-    let sp = SPRINTS.find(s => s.nome.toLowerCase() === sprintNome.toLowerCase());
-    if (!sp) {
-      sp = { uid: 'sp_' + Date.now(), periodo, nome: sprintNome, jornadas: 0, adhocs: 0, transacionais: 0 };
-      SPRINTS.push(sp);
-    } else if (periodo && !sp.periodo) {
-      sp.periodo = periodo;
-    }
-    const data = {
-      uid: uid || ('spt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
-      sprintUid: sp.uid,
-      periodo: periodo || sp.periodo || '',
-      sprintNome: sp.nome,
-      formato: normalizeSpFormato(fdo.get('formato')),
-      quantidade: parseInt(fdo.get('quantidade'), 10) || 1,
-      nomeRegua: (fdo.get('nomeRegua') || '').trim(),
-      dataMensuracao: (fdo.get('dataMensuracao') || '').trim(),
-      mensuracaoCr: (fdo.get('mensuracaoCr') || '').trim(),
-      ctas: (fdo.get('ctas') || '').trim()
-    };
-    if (uid) {
-      const idx = SPRINT_TASKS.findIndex(t => t.uid === uid);
-      if (idx >= 0) SPRINT_TASKS[idx] = data;
-    } else {
-      SPRINT_TASKS.push(data);
-    }
-    SEL_SPRINT = sp.uid;
-    pushConfig();
-    closeFormModal();
-    render();
-    showToast('Régua / entrega salva na Sprint!');
-  }
-  if (ev.target.id === 'recForm') {
+  if (ev.target.getAttribute('id') === 'recForm') {
     ev.preventDefault();
     saveRecordFromForm(ev.target);
   }
-  if (ev.target.id === 'editFunnelForm') {
+  if (ev.target.getAttribute('id') === 'editFunnelForm') {
     ev.preventDefault();
     const sq = ev.target.querySelector('input[name="squadName"]').value;
     const rows = [...ev.target.querySelectorAll('.funnel-edit-row')];
@@ -3961,7 +3321,7 @@ document.addEventListener('submit', ev => {
       showToast(`Etapas do funil de ${sq} salvas!`);
     }
   }
-  if (ev.target.id === 'newTabForm') {
+  if (ev.target.getAttribute('id') === 'newTabForm') {
     ev.preventDefault();
     const rawName = (document.getElementById('newTabNameInput').value || '').trim();
     if (!rawName) return;
@@ -3981,6 +3341,441 @@ document.addEventListener('keydown', ev => {
     closeFormModal();
     closeDr();
   }
+});
+
+/* =========================================================================
+8. SPRINTS · registro nativo no dash
+   Firestore: meta/config → sprintItems.<uid> (um campo por item, sem sobrescrever os outros)
+   ========================================================================= */
+const SP_REF = { n: 2, start: new Date(2026, 10, 2) }; // Sprint 02 começa na segunda 02/11/2026
+const SP_DAYS = 12;                                    // segunda → sexta da 2ª semana (review)
+const SP_FORMATS = [['J', 'JORNADA', 'Jornada'], ['A', 'ADHOC', 'Ad hoc'], ['T', 'TRANSACIONAL', 'Transacional'], ['D', 'DOCUMENTAÇÃO', 'Documentação'], ['X', 'AJUSTE', 'Ajuste']];
+const SP_FMT = { J: ['Jornadas', 'var(--bl)'], A: ['Ad hoc', 'var(--am)'], T: ['Transacional', 'var(--gr)'], D: ['Documentação', '#0891b2'], X: ['Ajuste', '#db2777'], O: ['Outros', 'var(--mu)'] };
+const SP_STATUS = ['No prazo', 'Transbordo', 'Bloqueado', 'Cancelado'];
+const SP_MARCAS = ['Anhanguera', 'Unopar', 'Multimarcas', 'Pitágoras', 'Unime', 'Uniderp'];
+const SP_NO_SQ = 'Sem squad';
+let SP_DATA = [];
+const SP = { sprint: 0, squad: '', marca: '', q: '', form: null };
+
+const spAdd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const spP2 = n => String(n).padStart(2, '0');
+const spStart = n => spAdd(SP_REF.start, (n - SP_REF.n) * 14);
+const spEnd = n => spAdd(spStart(n), SP_DAYS - 1);
+const spDM = d => spP2(d.getDate()) + '/' + spP2(d.getMonth() + 1);
+const spLabel = n => `Sprint ${spP2(n)}`;
+function spRangeTxt(n) {
+  const a = spStart(n), b = spEnd(n);
+  return (a.getMonth() === b.getMonth() ? spP2(a.getDate()) : spDM(a)) + ' a ' + spDM(b) + '/' + b.getFullYear();
+}
+const spCurrent = () => Math.max(1, SP_REF.n + Math.floor(Math.round((T0 - SP_REF.start) / 864e5) / 14));
+function spProgress(n) {
+  const s = spStart(n), en = spEnd(n);
+  let tot = 0, done = 0;
+  for (let i = 0; i < SP_DAYS; i++) {
+    const d = spAdd(s, i), wd = d.getDay();
+    if (wd === 0 || wd === 6) continue;
+    tot++; if (d <= T0) done++;
+  }
+  return { tot, done, state: T0 < s ? 'future' : (T0 > en ? 'done' : 'now') };
+}
+const spNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+function spFmtOf(s) {
+  const u = spNorm(s);
+  if (/^(J|A|T|D|X|O)$/.test(u) && String(s).length === 1) return u;
+  if (/JORNADA/.test(u)) return 'J';
+  if (/AD\s*-?\s*HOC/.test(u)) return 'A';
+  if (/TRANSAC/.test(u)) return 'T';
+  if (/DOCUMENT/.test(u)) return 'D';
+  if (/AJUSTE/.test(u)) return 'X';
+  return 'O';
+}
+function spSquadName(sq) {
+  const u = spNorm(sq).replace(/[\s_]+/g, '-');
+  if (!u) return '';
+  if (u === 'GRADUACAO') return 'Graduação';
+  if (u === 'POS-GRADUACAO' || u === 'POS') return 'Pós-Graduação';
+  if (u === 'MEDICINA') return 'Medicina';
+  if (u === 'CURSOS-LIVRES') return 'Cursos Livres';
+  return normalizeSquad(sq);
+}
+function spMarca(m) {
+  const u = spNorm(m);
+  if (!u) return '';
+  const hit = SP_MARCAS.find(x => spNorm(x) === u || u.startsWith(spNorm(x)));
+  if (hit) return hit;
+  if (u.startsWith('MULTI')) return 'Multimarcas';
+  return String(m).trim();
+}
+function spStatusOf(s) {
+  const u = spNorm(s);
+  if (u.includes('TRANSBORD')) return 'Transbordo';
+  if (u.includes('BLOQ')) return 'Bloqueado';
+  if (u.includes('CANCEL')) return 'Cancelado';
+  return 'No prazo';
+}
+function spPeriodSprint(txt) {
+  const m = /^\s*(\d{1,2})(?:\/(\d{1,2}))?\s*a\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(txt || ''));
+  if (!m) return 0;
+  const st = new Date(+m[5], (m[2] ? +m[2] : +m[4]) - 1, +m[1]);
+  const n = SP_REF.n + Math.floor(Math.round((st - SP_REF.start) / 864e5) / 14);
+  return n >= 1 ? n : 0;
+}
+function spMake(o) {
+  const lblN = o.sprintN ? +o.sprintN : (+((/(\d+)/.exec(String(o.sprint || '')) || [])[1]) || 0);
+  const perN = spPeriodSprint(o.periodo);
+  const moved = !!(perN && lblN && perN !== lblN);
+  return {
+    uid: o.uid || ('sp_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3)),
+    sprintN: moved ? perN : lblN,
+    movedFrom: moved ? lblN : (o.movedFrom || 0),
+    formato: spFmtOf(o.formato),
+    qtd: Number(String(o.qtd == null ? '' : o.qtd).replace(',', '.')) || 0,
+    nome: String(o.nome || '').trim(),
+    squad: spSquadName(o.squad || ''),
+    marca: spMarca(o.marca),
+    status: spStatusOf(o.status),
+    medicao: String(o.medicao || '').trim(),
+    cr: String(o.cr || '').trim(),
+    ctas: String(o.ctas || '').trim()
+  };
+}
+const spIn = (i, name) => name === SP_NO_SQ ? !i.squad : i.squad === name;
+const spItemsAll = () => SP_DATA;
+const SP_ITEMS = spItemsAll;
+function spSquadList() {
+  const s = new Set(getAllSquads());
+  s.add('Cursos Livres');
+  SP_DATA.forEach(i => { if (i.squad) s.add(i.squad); });
+  return [...s];
+}
+function spSum(items) {
+  const o = { J: 0, A: 0, T: 0, D: 0, X: 0, O: 0, tr: 0, n: items.length };
+  items.forEach(i => { o[i.formato] += i.qtd; if (i.status === 'Transbordo') o.tr += i.qtd; });
+  o.tot = o.J + o.A + o.T + o.D + o.X + o.O;
+  return o;
+}
+function spBar(s, max) {
+  if (!max) return '';
+  return `<div class="sp-bar">${['J', 'A', 'T', 'D', 'X', 'O'].map(k => s[k] ? `<i style="width:${(s[k] / max * 100).toFixed(1)}%;background:${SP_FMT[k][1]}" title="${SP_FMT[k][0]}: ${s[k]}"></i>` : '').join('')}</div>`;
+}
+const spSquads = () => spSquadList();
+
+/* ---------- persistência ---------- */
+function spBackup() { if (SP_DATA.length) lsSet('crm_sp_backup', SP_DATA); }
+function spSave(items) {
+  if (!IS_EDITOR) return showToast('Entre como editor para salvar.');
+  const ts = Date.now();
+  items.forEach(i => { i.upd = ts; });
+  const map = new Map(SP_DATA.map(i => [i.uid, i]));
+  items.forEach(i => map.set(i.uid, i));
+  SP_DATA = [...map.values()];
+  spBackup(); render();
+  if (window.__cloud && window.__cloud.sprintSave) window.__cloud.sprintSave(items);
+}
+function spRemove(uids) {
+  if (!IS_EDITOR) return showToast('Entre como editor para excluir.');
+  SP_DATA = SP_DATA.filter(i => !uids.includes(i.uid));
+  spBackup(); render();
+  if (window.__cloud && window.__cloud.sprintDelete) window.__cloud.sprintDelete(uids);
+}
+window.__app.setSprints = items => {
+  const key = a => JSON.stringify([...a].sort((x, y) => x.uid < y.uid ? -1 : 1));
+  if (key(items) === key(SP_DATA)) return;
+  SP_DATA = items;
+  spBackup();
+  if (view === 'sp' || view === 'ov' || getActiveSquadForView(view)) scheduleRender();
+};
+
+/* ---------- importar / exportar ---------- */
+function spParseCSV(txt) {
+  txt = String(txt || '').replace(/^\ufeff/, '');
+  const first = txt.split(/\r?\n/).slice(0, 5).join('\n');
+  const cnt = c => (first.match(new RegExp(c === '\t' ? '\\t' : '\\' + c, 'g')) || []).length;
+  const d = [',', ';', '\t'].sort((a, b) => cnt(b) - cnt(a))[0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (q) {
+      if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === d) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  const hi = rows.findIndex(r => r.some(c => spNorm(c) === 'SPRINT') && r.some(c => spNorm(c) === 'FORMATO'));
+  if (hi < 0) throw new Error('Não achei as colunas SPRINT e FORMATO. Use a aba "Jornadas e Adhocs".');
+  const H = rows[hi].map(spNorm);
+  const col = (...names) => H.findIndex(h => names.some(n => h === n || h.startsWith(n)));
+  const c = { periodo: col('PERIODO'), sprint: col('SPRINT'), squad: col('SQUAD'), formato: col('FORMATO'), qtd: col('QUANTIDADE', 'QTD'), marca: col('MARCA'), nome: col('NOME'), status: col('STATUS'), medicao: col('DATA MENSURACAO'), cr: col('MENSURACAO CR'), ctas: col('CTAS') };
+  const g = (r, k) => c[k] >= 0 ? r[c[k]] : '';
+  return rows.slice(hi + 1).map(r => spMake({
+    periodo: g(r, 'periodo'), sprint: g(r, 'sprint'), squad: g(r, 'squad'), formato: g(r, 'formato'), qtd: g(r, 'qtd'),
+    marca: g(r, 'marca'), nome: g(r, 'nome'), status: g(r, 'status'), medicao: g(r, 'medicao'), cr: g(r, 'cr'), ctas: g(r, 'ctas')
+  })).filter(it => it.sprintN && (it.nome || it.qtd));
+}
+function spImportItems(list, srcName) {
+  const key = i => [i.sprintN, i.squad, i.formato, i.qtd, i.marca, spNorm(i.nome)].join('|');
+  const have = new Map();
+  SP_DATA.forEach(i => have.set(key(i), (have.get(key(i)) || 0) + 1));
+  const fresh = [];
+  list.forEach(i => {
+    const k = key(i);
+    if (have.get(k)) have.set(k, have.get(k) - 1); else fresh.push(i);
+  });
+  if (!fresh.length) return showToast(`Nada novo em ${srcName}: os ${list.length} itens já estão no dash.`);
+  const moved = fresh.filter(i => i.movedFrom).length;
+  if (!confirm(`Importar ${fresh.length} item(ns) novo(s) de ${srcName}?\n${list.length - fresh.length} já existem e serão ignorados.${moved ? '\n' + moved + ' linha(s) serão movidas para a sprint do período.' : ''}`)) return;
+  spSave(fresh);
+  showToast(`${fresh.length} itens importados.`);
+}
+function spImportFile(file) {
+  if (!IS_EDITOR) return showToast('Entre como editor para importar.');
+  const name = file.name.toLowerCase();
+  const fail = er => showToast('Não consegui ler: ' + (er.message || er));
+  if (/\.json$/.test(name)) {
+    const r = new FileReader();
+    r.onload = () => { try { const j = JSON.parse(r.result); const arr = (j.items || j).map(x => ({ ...spMake(x), uid: x.uid || undefined })); spImportItems(arr, file.name); } catch (er) { fail(er); } };
+    return r.readAsText(file);
+  }
+  if (/\.(csv|tsv|txt)$/.test(name)) {
+    const r = new FileReader();
+    r.onload = () => { try { spImportItems(spParseCSV(r.result), file.name); } catch (er) { fail(er); } };
+    return r.readAsText(file);
+  }
+  const go2 = () => {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const wb = XLSX.read(r.result, { type: 'array' });
+        const nm = wb.SheetNames.find(s => /adhoc|jornada/i.test(s) && !/formato/i.test(s)) || wb.SheetNames[wb.SheetNames.length - 1];
+        spImportItems(spParseCSV(XLSX.utils.sheet_to_csv(wb.Sheets[nm])), file.name + ' · ' + nm);
+      } catch (er) { fail(er); }
+    };
+    r.readAsArrayBuffer(file);
+  };
+  if (window.XLSX) return go2();
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload = go2; s.onerror = () => showToast('Não consegui carregar o leitor de .xlsx. Exporte a aba como CSV.');
+  document.head.appendChild(s);
+}
+function spDownload(name, txt, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: mime }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function spExportCSV() {
+  const f = i => (SP_FORMATS.find(x => x[0] === i.formato) || ['', 'OUTROS'])[1];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['PERÍODO', 'SPRINT', 'SQUAD', 'FORMATO', 'QUANTIDADE', 'MARCA', 'NOME DA RÉGUA', 'STATUS SPRINT', 'SPRINT TRANSBORDO / OBS', 'DATA MENSURAÇÃO', 'MENSURAÇÃO CR', 'CTAs'];
+  const rows = [...SP_DATA].sort((a, b) => a.sprintN - b.sprintN).map(i => [spRangeTxt(i.sprintN), spLabel(i.sprintN), i.squad, f(i), i.qtd, i.marca, i.nome, i.status, i.status === 'Transbordo' ? spLabel(i.sprintN + 1) : '', i.medicao, i.cr, i.ctas]);
+  spDownload('sprints_' + T0.toISOString().slice(0, 10) + '.csv', '\ufeff' + [head, ...rows].map(r => r.map(q).join(';')).join('\n'), 'text/csv;charset=utf-8');
+}
+function spExportJSON() {
+  spDownload('sprints_backup_' + T0.toISOString().slice(0, 10) + '.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), items: SP_DATA }, null, 1), 'application/json');
+}
+
+/* ---------- caixinha (Visão geral e abas de squad) ---------- */
+function spStrip(sqName) {
+  const all = SP_DATA, n = spCurrent(), pr = spProgress(n);
+  const sel = all.filter(i => i.sprintN === n);
+  const S = spSum(sqName ? sel.filter(i => spIn(i, sqName)) : sel);
+  const stCol = pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
+  const stTxt = pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
+  const ticks = Array.from({ length: pr.tot }, (_, i) => `<i class="${i < pr.done ? 'on' : ''}${i === pr.done - 1 && pr.state === 'now' ? ' now' : ''}"></i>`).join('');
+  const chips = !sqName ? [...spSquadList(), SP_NO_SQ].map(sq => [sq, spSum(sel.filter(i => spIn(i, sq)))]).filter(([, x]) => x.n)
+    .map(([sq, x]) => `<span class="sp-chip ${sq === SP_NO_SQ ? 'off' : ''}">${e(sq)} <b>${x.J}</b>J · <b>${x.A}</b>A · <b>${x.T}</b>T</span>`).join('') : '';
+  const tile = (v, lbl, col) => `<div class="sp-tile"><b style="color:${col}">${v}</b><span>${lbl}</span></div>`;
+  return `
+  <div class="sp-box">
+    <div class="sp-box-l">
+      <div class="sp-box-tag">Sprint atual${sqName ? ' · ' + e(sqName) : ''} <em style="color:${stCol};background:color-mix(in srgb, ${stCol} 12%, transparent)">${stTxt}</em></div>
+      <div class="sp-box-name">${e(spLabel(n))}</div>
+      <div class="sp-box-per">${e(spRangeTxt(n))}</div>
+      <div class="sp-ticks" title="dia útil ${pr.done} de ${pr.tot}">${ticks}</div>
+      <div class="sp-box-per" style="margin-top:3px">${pr.state === 'now' ? `dia útil ${pr.done} de ${pr.tot} · review sexta ${spDM(spEnd(n))}` : `review sexta ${spDM(spEnd(n))}`}</div>
+    </div>
+    <div class="sp-box-r">
+      ${all.length ? `<div class="sp-tiles">${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}${tile(S.tr, 'Transbordo', 'var(--mu)')}</div>` : `<div class="sp-box-per">Nenhum item registrado · abra a aba Sprints</div>`}
+      ${chips ? `<div class="sp-l2" style="justify-content:flex-end">${chips}</div>` : ''}
+      <a class="sp-go" data-sp-open style="margin-left:0">ver sprints →</a>
+    </div>
+  </div>`;
+}
+
+/* ---------- aba Sprints ---------- */
+function spForm() {
+  const f = SP.form; if (!f) return '';
+  const nums = spNums();
+  const sel = (id, opts, val) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${e(v)}" ${v === val ? 'selected' : ''}>${e(l)}</option>`).join('')}</select>`;
+  return `
+    <div class="card sp-form">
+      <h3>${f.uid ? 'Editar item' : 'Novo item'}</h3>
+      <div class="sp-fg">
+        <label>Sprint${sel('spfSprint', nums.map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]), String(f.sprintN))}</label>
+        <label>Squad${sel('spfSquad', [['', 'Sem squad'], ...spSquadList().map(s => [s, s])], f.squad)}</label>
+        <label>Formato${sel('spfFmt', SP_FORMATS.map(x => [x[0], x[2]]), f.formato)}</label>
+        <label>Quantidade<input id="spfQtd" type="number" min="0" value="${f.qtd}"></label>
+        <label>Marca${sel('spfMarca', [['', '—'], ...SP_MARCAS.map(m => [m, m])], f.marca)}</label>
+        <label>Status${sel('spfStatus', SP_STATUS.map(s => [s, s]), f.status)}</label>
+        <label class="w">Nome da régua / ação<input id="spfNome" type="text" value="${e(f.nome)}"></label>
+        <label>Data mensuração<input id="spfMed" type="text" placeholder="17/11 a 23/11/2026" value="${e(f.medicao)}"></label>
+        <label>Mensuração CR<input id="spfCr" type="text" value="${e(f.cr)}"></label>
+        <label class="w">CTAs<input id="spfCtas" type="text" value="${e(f.ctas)}"></label>
+      </div>
+      <div class="sp-row" style="margin-top:8px">
+        <button class="p" data-sp-save>Salvar</button>
+        <button data-sp-cancel>Cancelar</button>
+        ${f.uid ? `<button class="danger" data-sp-del="${e(f.uid)}" style="margin-left:auto">Excluir</button>` : ''}
+        ${f.status === 'Transbordo' ? `<span class="sp-mu" style="font-size:11.5px">transbordo → ${e(spLabel(+f.sprintN + 1))}</span>` : ''}
+      </div>
+    </div>`;
+}
+function spNums() {
+  const cur = spCurrent();
+  const max = Math.max(cur + 1, ...SP_DATA.map(i => i.sprintN));
+  const min = Math.min(SP_REF.n, cur, ...SP_DATA.map(i => i.sprintN));
+  const out = []; for (let k = max; k >= Math.max(1, min); k--) out.push(k);
+  return out;
+}
+function pSp() {
+  const all = SP_DATA, cur = spCurrent();
+  const nums = spNums();
+  const isAll = !SP.sprint || SP.sprint === 'all';
+  const n = isAll ? 0 : SP.sprint;
+  const squads = spSquadList();
+  const marcas = [...new Set([...SP_MARCAS, ...all.map(i => i.marca).filter(Boolean)])];
+  const inM = i => !SP.marca || i.marca === SP.marca;
+  const inS = i => isAll || i.sprintN === n;
+  const inQ = i => !SP.squad || spIn(i, SP.squad);
+  const q = spNorm(SP.q);
+  const base = all.filter(i => inS(i) && inM(i));          // sprint + marca
+  const scope = base.filter(inQ);                          // + squad
+  const S = spSum(scope);
+  const pr = isAll ? null : spProgress(n);
+  const stCol = !pr ? 'var(--mu)' : pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
+  const stTxt = !pr ? '' : pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
+  const ticks = pr ? Array.from({ length: pr.tot }, (_, i) => `<i class="${i < pr.done ? 'on' : ''}${i === pr.done - 1 && pr.state === 'now' ? ' now' : ''}"></i>`).join('') : '';
+  const tile = (v, lbl, col) => `<div class="sp-tile"><b style="color:${col}">${v}</b><span>${lbl}</span></div>`;
+
+  const hero = `
+    <div class="sp-box">
+      <div class="sp-box-l">
+        <div class="sp-box-tag">${isAll ? 'Todas as sprints' : (n === cur ? 'Sprint atual' : 'Sprint')} ${stTxt ? `<em style="color:${stCol};background:color-mix(in srgb, ${stCol} 12%, transparent)">${stTxt}</em>` : ''}</div>
+        <div class="sp-box-name">${isAll ? `Total · ${S.tot}` : e(spLabel(n))}</div>
+        <div class="sp-box-per">${isAll ? `acumulado de todas as sprints · ${scope.length} registros` : e(spRangeTxt(n))}</div>
+        ${pr ? `<div class="sp-ticks">${ticks}</div><div class="sp-box-per" style="margin-top:3px">${pr.state === 'now' ? `dia útil ${pr.done} de ${pr.tot} · ` : ''}review sexta ${spDM(spEnd(n))}</div>` : ''}
+      </div>
+      <div class="sp-box-r">
+        <div class="sp-tiles" style="flex-wrap:wrap;justify-content:flex-end">${tile(S.tot, 'Total', 'var(--tx)')}${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}${tile(S.D, 'Documentação', '#0891b2')}${tile(S.X, 'Ajustes', '#db2777')}${tile(S.tr, 'Transbordo', 'var(--mu)')}</div>
+      </div>
+    </div>`;
+
+  const rows = [...squads, ...(base.some(i => !i.squad) ? [SP_NO_SQ] : [])].map(sq => [sq, spSum(base.filter(i => spIn(i, sq)))]);
+  const TT = spSum(base);
+  const tSq = `
+    <div class="card"><h3>Por squad${SP.marca ? ' · ' + e(SP.marca) : ''} · ${isAll ? 'todas as sprints' : e(spLabel(n))}</h3>
+      <div class="sp-ovx"><table class="sp-tb">
+        <thead><tr><th class="l">Squad</th><th>Jornadas</th><th>Ad hoc</th><th>Transacionais</th><th>Documentação</th><th>Ajustes</th><th>Total geral</th></tr></thead>
+        <tbody>${rows.map(([sq, x]) => `<tr class="${SP.squad === sq ? 'cur' : ''}"><td class="l">${e(sq)}</td><td>${x.J}</td><td>${x.A}</td><td>${x.T}</td><td>${x.D}</td><td>${x.X}</td><td><b>${x.tot}</b></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td class="l">Total</td><td>${TT.J}</td><td>${TT.A}</td><td>${TT.T}</td><td>${TT.D}</td><td>${TT.X}</td><td>${TT.tot}</td></tr></tfoot></table></div>
+    </div>`;
+
+  const evoNums = [...nums].sort((a, b) => a - b).filter(k => k <= Math.max(cur, ...all.map(i => i.sprintN))).slice(-8);
+  const evo = evoNums.map(k => [k, spSum(all.filter(i => i.sprintN === k && inM(i) && inQ(i)))]);
+  const maxE = Math.max(1, ...evo.map(([, x]) => x.tot));
+  const tEvo = `
+    <div class="card"><h3>Esforço por sprint${SP.squad ? ' · ' + e(SP.squad) : ''}${SP.marca ? ' · ' + e(SP.marca) : ''}</h3>
+      ${evo.map(([k, x]) => `<div class="sp-sq"><div class="sp-sqh"><b ${k === n ? 'style="color:var(--bl)"' : ''}>${e(spLabel(k))}${k === cur ? ' ●' : ''}</b><span>${x.J} jornadas · ${x.A} ad hoc${x.tot - x.J - x.A ? ' · ' + (x.tot - x.J - x.A) + ' outros' : ''}${x.tr ? ' · ' + x.tr + ' transbordo' : ''}</span></div>${spBar(x, maxE)}</div>`).join('')}
+      <div class="sp-leg">${['J', 'A', 'T', 'D', 'X'].map(k => `<span><i style="background:${SP_FMT[k][1]}"></i>${SP_FMT[k][0]}</span>`).join('')}</div>
+    </div>`;
+
+  const tr = all.filter(i => i.status === 'Transbordo' && inM(i) && inQ(i) && (isAll || i.sprintN === n || i.sprintN + 1 === n));
+  const tTr = tr.length ? `
+    <div class="card"><h3>Transbordo${isAll ? '' : ' · ' + e(spLabel(n))}</h3>
+      ${tr.map(i => `<div class="sp-it"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span><b>${i.qtd}</b><span style="flex:1">${e(i.nome)}</span><span class="sp-mu" style="font-size:11px">${e(i.squad || SP_NO_SQ)}${i.marca ? ' · ' + e(i.marca) : ''}</span><span class="sp-tr">${e(spLabel(i.sprintN))} → ${e(spLabel(i.sprintN + 1))}</span></div>`).join('')}
+    </div>` : '';
+
+  const fo = Object.fromEntries(SP_FORMATS.map((x, k) => [x[0], k]));
+  const items = scope.filter(i => !q || spNorm(i.nome).includes(q) || spNorm(i.marca).includes(q))
+    .sort((a, b) => (b.sprintN - a.sprintN) || (squads.indexOf(a.squad) - squads.indexOf(b.squad)) || ((fo[a.formato] ?? 9) - (fo[b.formato] ?? 9)) || a.nome.localeCompare(b.nome));
+  const stCl = s => s === 'Transbordo' ? 'var(--am)' : s === 'Bloqueado' ? 'var(--rd)' : s === 'Cancelado' ? 'var(--mu)' : 'var(--gr)';
+  const tItems = `
+    <div class="card"><h3>Itens · ${items.length}</h3>
+      <div class="sp-ovx"><table class="sp-tb">
+        <thead><tr>${isAll ? '<th class="l">Sprint</th>' : ''}<th class="l">Squad</th><th class="l">Formato</th><th>Qtd</th><th class="l">Marca</th><th class="l">Régua / ação</th><th class="l">Status</th>${IS_EDITOR ? '<th></th>' : ''}</tr></thead>
+        <tbody>${items.map(i => `<tr>${isAll ? `<td class="l">${e(spLabel(i.sprintN))}</td>` : ''}<td class="l">${e(i.squad || SP_NO_SQ)}</td><td class="l"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span></td><td><b>${i.qtd}</b></td><td class="l">${e(i.marca || '—')}</td>
+          <td class="l">${e(i.nome)}${(i.medicao || i.cr || i.ctas) ? `<div class="sp-mu" style="font-size:11px">${[i.medicao && 'mensuração ' + e(i.medicao), i.cr && 'CR ' + e(i.cr), i.ctas && e(i.ctas)].filter(Boolean).join(' · ')}</div>` : ''}</td>
+          <td class="l"><span style="color:${stCl(i.status)};font-weight:600;font-size:11.5px">${e(i.status)}</span>${i.status === 'Transbordo' ? ` <span class="sp-mu" style="font-size:11px">→ ${e(spLabel(i.sprintN + 1))}</span>` : ''}${i.movedFrom ? ` <span class="sp-mu" style="font-size:11px">(era ${e(spLabel(i.movedFrom))})</span>` : ''}</td>
+          ${IS_EDITOR ? `<td><button data-sp-edit="${e(i.uid)}" title="Editar">✎</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="8" class="sp-mu">Nenhum item para estes filtros.</td></tr>`}</tbody></table></div>
+    </div>`;
+
+  const bk = lsGet('crm_sp_backup', []);
+  const restore = (!all.length && bk.length && IS_EDITOR) ? `<div class="sp-warn" style="margin:0">⚠ Não há itens salvos na nuvem, mas este navegador tem um backup de ${bk.length} itens. <a class="sp-go" data-sp-restore style="margin:0 0 0 6px">Restaurar backup</a></div>` : '';
+  const noSq = all.filter(i => !i.squad).length;
+
+  return `
+  <div class="g">
+    <div class="sp-row">
+      <select id="spSprint"><option value="all" ${isAll ? 'selected' : ''}>Todas as sprints</option>${nums.map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${e(spLabel(k))} · ${e(spRangeTxt(k))}${k === cur ? ' · atual' : ''}</option>`).join('')}</select>
+      <select id="spSquad"><option value="">Todas as squads</option>${squads.map(s => `<option ${SP.squad === s ? 'selected' : ''}>${e(s)}</option>`).join('')}<option ${SP.squad === SP_NO_SQ ? 'selected' : ''}>${SP_NO_SQ}</option></select>
+      <select id="spMarca"><option value="">Todas as marcas</option>${marcas.map(m => `<option ${SP.marca === m ? 'selected' : ''}>${e(m)}</option>`).join('')}</select>
+      <input id="spQ" type="search" placeholder="Buscar régua ou marca…" value="${e(SP.q)}" style="min-width:180px">
+      <span style="margin-left:auto" class="sp-row">
+        ${IS_EDITOR ? `<button class="p" data-sp-new>+ Novo item</button><button data-sp-imp>⬆ Importar</button>` : ''}
+        <button data-sp-csv>⬇ CSV</button><button data-sp-json title="Backup completo">⬇ Backup</button>
+        <input type="file" id="spFile" accept=".xlsx,.xls,.csv,.tsv,.json" hidden>
+      </span>
+    </div>
+    ${!IS_EDITOR ? '<div class="sub" style="margin:0">Modo visualização · entre como editor para registrar, editar ou importar itens.</div>' : ''}
+    ${restore}
+    ${noSq ? `<div class="sp-warn" style="margin:0">⚠ ${noSq} item(ns) sem squad</div>` : ''}
+    ${spForm()}
+    ${hero}
+    ${tSq}
+    ${tEvo}
+    ${tTr}
+    ${tItems}
+  </div>`;
+}
+
+document.addEventListener('click', ev => {
+  const t = ev.target; let x;
+  if (t.closest('[data-sp-open]')) return go('sp');
+  if (view !== 'sp') return;
+  if (t.closest('[data-sp-new]')) { SP.form = { sprintN: SP.sprint === 'all' ? spCurrent() : (SP.sprint || spCurrent()), squad: SP.squad && SP.squad !== SP_NO_SQ ? SP.squad : '', formato: 'J', qtd: 1, marca: SP.marca || 'Anhanguera', status: 'No prazo', nome: '', medicao: '', cr: '', ctas: '' }; return render(); }
+  if (x = t.closest('[data-sp-edit]')) { const it = SP_DATA.find(i => i.uid === x.dataset.spEdit); if (it) { SP.form = { ...it }; render(); document.querySelector('.sp-form')?.scrollIntoView({ block: 'center' }); } return; }
+  if (t.closest('[data-sp-cancel]')) { SP.form = null; return render(); }
+  if (t.closest('[data-sp-save]')) {
+    const v = id => document.getElementById(id).value;
+    const nome = v('spfNome').trim();
+    if (!nome) return showToast('Informe o nome da régua / ação.');
+    const it = spMake({ uid: SP.form.uid, sprintN: +v('spfSprint'), squad: v('spfSquad'), formato: v('spfFmt'), qtd: v('spfQtd'), marca: v('spfMarca'), status: v('spfStatus'), nome, medicao: v('spfMed'), cr: v('spfCr'), ctas: v('spfCtas') });
+    SP.form = null; return spSave([it]);
+  }
+  if (x = t.closest('[data-sp-del]')) {
+    if (!confirm('Excluir este item?')) return;
+    SP.form = null; return spRemove([x.dataset.spDel]);
+  }
+  if (t.closest('[data-sp-imp]')) return document.getElementById('spFile').click();
+  if (t.closest('[data-sp-csv]')) return spExportCSV();
+  if (t.closest('[data-sp-json]')) return spExportJSON();
+  if (t.closest('[data-sp-restore]')) { const bk = lsGet('crm_sp_backup', []); if (bk.length && confirm(`Restaurar ${bk.length} itens do backup deste navegador para a nuvem?`)) spSave(bk); return; }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'spSprint') { SP.sprint = t.value === 'all' ? 'all' : +t.value; render(); }
+  else if (t.id === 'spSquad') { SP.squad = t.value; render(); }
+  else if (t.id === 'spMarca') { SP.marca = t.value; render(); }
+  else if (t.id === 'spFile' && t.files[0]) { spImportFile(t.files[0]); t.value = ''; }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id !== 'spQ') return;
+  SP.q = t.value; render();
+  const el = document.getElementById('spQ');
+  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
 });
 
 render();
@@ -4045,17 +3840,18 @@ function applyRemote() {
   try { funnels = JSON.parse(cfgData.funnelsJson || '{}') || {}; } catch (e) { funnels = {}; }
   let labels = {};
   try { labels = JSON.parse(cfgData.labelsJson || '{}') || {}; } catch (e) { labels = {}; }
-  let sprints = [];
-  try { sprints = JSON.parse(cfgData.sprintsJson || '[]') || []; } catch (e) { sprints = []; }
-  let sprintTasks = [];
-  try { sprintTasks = JSON.parse(cfgData.sprintTasksJson || '[]') || []; } catch (e) { sprintTasks = []; }
+
+  A.setSprints(Object.values(cfgData.sprintItems || {}));
 
   const first = !loaded;
   loaded = true;
   A.banner('');
   setSync(auth.currentUser ? 'Sincronizado ✔' : 'Dados ao vivo ✔');
 
-  A.setCloudData(all, squads, funnels, labels, sprints, sprintTasks);
+  const cur = stable({ r: A.getRaw(), s: A.getSquads(), f: A.getFunnels(), l: A.getLabels() });
+  if (!first && cur === stable({ r: all, s: squads, f: funnels, l: labels })) return;
+
+  A.setCloudData(all, squads, funnels, labels);
   A.scheduleRender();
 }
 
@@ -4104,11 +3900,7 @@ function resync() {
   try { funnels = JSON.parse((cfgData && cfgData.funnelsJson) || '{}') || {}; } catch (e) { funnels = {}; }
   let lb = {};
   try { lb = JSON.parse((cfgData && cfgData.labelsJson) || '{}') || {}; } catch (e) { lb = {}; }
-  let sp = [];
-  try { sp = JSON.parse((cfgData && cfgData.sprintsJson) || '[]') || []; } catch (e) { sp = []; }
-  let st = [];
-  try { st = JSON.parse((cfgData && cfgData.sprintTasksJson) || '[]') || []; } catch (e) { st = []; }
-  A.setCloudData(all, (cfgData && cfgData.squads) || [], funnels, lb, sp, st);
+  A.setCloudData(all, (cfgData && cfgData.squads) || [], funnels, lb);
   A.scheduleRender();
 }
 
@@ -4155,22 +3947,35 @@ async function pushRecords(raw) {
   }
 }
 
-async function pushConfig(squads, funnels, labels, sprints, sprintTasks) {
+async function pushConfig(squads, funnels, labels) {
   if (!auth.currentUser) { A.toast('Entre como editor para salvar.'); return; }
   try {
-    await setDoc(cfgRef, {
-      squads: clean(squads),
-      funnelsJson: JSON.stringify(funnels || {}),
-      labelsJson: JSON.stringify(labels || {}),
-      sprintsJson: JSON.stringify(sprints || []),
-      sprintTasksJson: JSON.stringify(sprintTasks || [])
-    }, { merge: true });
+    await setDoc(cfgRef, { squads: clean(squads), funnelsJson: JSON.stringify(funnels || {}), labelsJson: JSON.stringify(labels || {}) }, { merge: true });
   } catch (err) {
     explainWriteError(err);
   }
 }
 
-window.__cloud = { pushRecords, pushConfig, resync };
+async function sprintSave(items) {
+  if (!auth.currentUser) { A.toast('Entre como editor para salvar.'); return false; }
+  try {
+    const args = [];
+    items.forEach(it => { args.push(new FieldPath('sprintItems', it.uid), clean(it)); });
+    await updateDoc(cfgRef, ...args);
+    return true;
+  } catch (err) { explainWriteError(err); return false; }
+}
+async function sprintDelete(uids) {
+  if (!auth.currentUser) { A.toast('Entre como editor para excluir.'); return false; }
+  try {
+    const args = [];
+    uids.forEach(u => { args.push(new FieldPath('sprintItems', u), deleteField()); });
+    await updateDoc(cfgRef, ...args);
+    return true;
+  } catch (err) { explainWriteError(err); return false; }
+}
+
+window.__cloud = { pushRecords, pushConfig, resync, sprintSave, sprintDelete };
 
 function openLogin() {
   const modal = document.getElementById('modalForm');
@@ -4241,7 +4046,7 @@ document.addEventListener('click', async ev => {
 });
 
 document.addEventListener('submit', async ev => {
-  if (ev.target.id !== 'loginForm') return;
+  if (ev.target.getAttribute('id') !== 'loginForm') return;
   ev.preventDefault();
   const email = document.getElementById('loginEmail').value.trim();
   const pass = document.getElementById('loginPass').value;
