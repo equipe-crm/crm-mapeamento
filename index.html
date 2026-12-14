@@ -3642,8 +3642,8 @@ function spNums() {
 function pSp() {
   const all = SP_DATA, cur = spCurrent();
   const nums = spNums();
-  const isAll = SP.sprint === 'all';
-  const n = isAll ? 0 : (SP.sprint || cur);
+  const isAll = !SP.sprint || SP.sprint === 'all';
+  const n = isAll ? 0 : SP.sprint;
   const squads = spSquadList();
   const marcas = [...new Set([...SP_MARCAS, ...all.map(i => i.marca).filter(Boolean)])];
   const inM = i => !SP.marca || i.marca === SP.marca;
@@ -3663,12 +3663,12 @@ function pSp() {
     <div class="sp-box">
       <div class="sp-box-l">
         <div class="sp-box-tag">${isAll ? 'Todas as sprints' : (n === cur ? 'Sprint atual' : 'Sprint')} ${stTxt ? `<em style="color:${stCol};background:color-mix(in srgb, ${stCol} 12%, transparent)">${stTxt}</em>` : ''}</div>
-        <div class="sp-box-name">${isAll ? `${all.length} itens` : e(spLabel(n))}</div>
-        <div class="sp-box-per">${isAll ? 'acumulado de todas as quinzenas' : e(spRangeTxt(n))}</div>
+        <div class="sp-box-name">${isAll ? `Total · ${S.tot}` : e(spLabel(n))}</div>
+        <div class="sp-box-per">${isAll ? `acumulado de todas as sprints · ${scope.length} registros` : e(spRangeTxt(n))}</div>
         ${pr ? `<div class="sp-ticks">${ticks}</div><div class="sp-box-per" style="margin-top:3px">${pr.state === 'now' ? `dia útil ${pr.done} de ${pr.tot} · ` : ''}review sexta ${spDM(spEnd(n))}</div>` : ''}
       </div>
       <div class="sp-box-r">
-        <div class="sp-tiles" style="flex-wrap:wrap;justify-content:flex-end">${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}${tile(S.D, 'Documentação', '#0891b2')}${tile(S.X, 'Ajustes', '#db2777')}${tile(S.tr, 'Transbordo', 'var(--mu)')}</div>
+        <div class="sp-tiles" style="flex-wrap:wrap;justify-content:flex-end">${tile(S.tot, 'Total', 'var(--tx)')}${tile(S.J, 'Jornadas', 'var(--bl)')}${tile(S.A, 'Ad hoc', 'var(--am)')}${tile(S.T, 'Transacional', 'var(--gr)')}${tile(S.D, 'Documentação', '#0891b2')}${tile(S.X, 'Ajustes', '#db2777')}${tile(S.tr, 'Transbordo', 'var(--mu)')}</div>
       </div>
     </div>`;
 
