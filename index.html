@@ -111,7 +111,10 @@
     h2 { margin: 0; font-size: 18px; color: var(--tx); }
     .sub { color: var(--mu); margin-bottom: 8px; font-size: 12px; }
 
-    .fb { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; align-items: center; }
+    .fb { display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 13px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 2px 8px rgba(36,17,69,.035); }
+    .fb select,.fb input { min-height:34px;border-radius:9px;background:color-mix(in srgb,var(--lav) 28%,var(--card));border-color:var(--bd); }
+    .fb select:focus,.fb input:focus,.tbar input:focus,.tbar select:focus { outline:2px solid color-mix(in srgb,var(--bl) 24%,transparent);border-color:var(--bl); }
+    .fb .filter-label { color:var(--mu);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em; }
     select, input, textarea, button {
       font: inherit;
       padding: 5px 9px;
@@ -128,7 +131,7 @@
 
     .g { display: grid; gap: 10px; }
     .g:not(.k):not(.c2):not(.exec-k) { grid-template-columns: minmax(0, 1fr); }
-    .exec-k { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .exec-k { gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items:stretch; }
     .k { gap: 7px; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
     .c2 { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
     .exec-k > *, .k > *, .c2 > * { min-width: 0; }
@@ -188,12 +191,14 @@
       box-shadow: 0 3px 12px rgba(109, 40, 217, .06);
       transition: transform .15s, box-shadow .15s, border-color .15s;
     }
+    @media(max-width:760px) { .exec-k { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:520px) { .exec-k { grid-template-columns:1fr; } }
     .ecard:hover {
       box-shadow: 0 6px 18px rgba(109, 40, 217, .11);
       border-color: color-mix(in srgb, var(--bd) 40%, var(--bl));
     }
-    .ecard.c-gr { border-top-color: var(--gr); }
-    .ecard.c-pu { border-top-color: var(--bl); }
+    .ecard.c-gr { border-top-color: var(--gr);background:linear-gradient(145deg,color-mix(in srgb,var(--gr) 8%,var(--card)) 0%,var(--card) 78%); }
+    .ecard.c-pu { border-top-color: var(--bl);background:linear-gradient(145deg,color-mix(in srgb,var(--bl) 9%,var(--card)) 0%,var(--card) 78%); }
     .ecard-head {
       display: flex;
       align-items: flex-start;
@@ -211,6 +216,49 @@
       justify-content: space-between;
       gap: 6px;
     }
+    .ecard .elbl { gap:8px; }
+    .ecard .elbl .heading-icon { width:29px;height:29px;flex:none;display:grid;place-items:center;color:var(--bl);opacity:1;background:var(--lav);border-radius:9px;padding:7px;box-sizing:border-box; }
+    .ecard .elbl .heading-icon svg { display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+    .ecard.c-gr .elbl .heading-icon { color:var(--gr);background:color-mix(in srgb,var(--gr) 12%,var(--card)); }
+    .ecard.c-pu .elbl .heading-icon { color:var(--bl);background:color-mix(in srgb,var(--bl) 12%,var(--card)); }
+    .ecard { padding:14px 15px; gap:10px; }
+    .ecard .big-num { font-size:31px;letter-spacing:-.04em;line-height:1.05;font-weight:800; }
+    .ecard .sub-note { font-size:11px;color:var(--mu); }
+    .kp-label { display:inline-flex;align-items:center;gap:6px; }
+    .kp-label .heading-icon { width:14px;height:14px;display:inline-flex;color:var(--bl); }
+    .kp-label .heading-icon svg { width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+    .sprint-corner { display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid color-mix(in srgb,var(--bl) 24%,var(--bd));border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--bl) 13%,var(--card)),color-mix(in srgb,var(--pu) 8%,var(--card)));color:var(--mu);font-size:11px;cursor:pointer;box-shadow:0 2px 7px rgba(109,40,217,.06); }
+    .sprint-corner:hover { border-color:var(--bl);color:var(--bl);background:color-mix(in srgb,var(--bl) 15%,var(--card)); }
+    .sprint-corner .heading-icon { width:14px;height:14px;color:var(--bl); }
+    .sprint-corner .heading-icon svg { width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+    .sprint-corner b { color:var(--tx); }
+    .sprint-card { min-height:100%; }
+    .sprint-card .sp-card-top { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px; }
+    .sprint-card .sp-card-title { display:flex;align-items:center;gap:6px;margin:0;color:var(--mu);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em; }
+    .sprint-card .sp-card-title .heading-icon { width:15px;height:15px;color:var(--bl); }
+    .sprint-card .sp-card-title .heading-icon svg { width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+    .sp-card-main { display:flex;align-items:baseline;justify-content:space-between;gap:8px; }
+    .sp-card-main strong { font-size:21px;color:var(--tx); }
+    .sp-card-main span { color:var(--mu);font-size:11px; }
+    .sp-card-meta { display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:7px;color:var(--mu);font-size:11px; }
+    .sp-card-meta b { color:var(--tx); }
+    .sp-card-progress { display:flex;gap:3px;margin-top:9px; }
+    .sp-card-progress i { height:5px;flex:1;border-radius:99px;background:var(--lav); }
+    .sp-card-progress i.on { background:linear-gradient(90deg,var(--pu),var(--bl)); }
+    .sp-card-foot { display:flex;justify-content:flex-end;margin-top:8px; }
+    .sp-card-foot button { font-size:11px;padding:3px 8px;color:var(--bl); }
+    .pie-layout { display:flex;align-items:center;gap:15px;min-height:145px; }
+    .pie-donut { width:116px;height:116px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center; }
+    .pie-donut:after { content:"";position:absolute;inset:23px;border-radius:50%;background:var(--card); }
+    .pie-center { position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;line-height:1.1; }
+    .pie-center b { font-size:20px;color:var(--tx); }
+    .pie-center small { font-size:9px;color:var(--mu); }
+    .pie-legend { display:flex;flex-direction:column;gap:6px;min-width:0;flex:1; }
+    .pie-leg { display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:10.5px;cursor:pointer;min-width:0; }
+    .pie-leg:hover { color:var(--bl); }
+    .pie-leg-label { display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .pie-swatch { width:8px;height:8px;border-radius:3px;flex:none; }
+    @media(max-width:600px) { .pie-layout { gap:10px; } .pie-donut { width:94px;height:94px; } .pie-donut:after { inset:19px; } .sprint-corner { order:3; } }
     .ecard .big-num {
       font-size: 27px;
       font-weight: 800;
@@ -603,11 +651,12 @@
     .prio.p-alta { background: #dc262618; color: var(--rd); border-color: #dc262640; }
     .prio.p-media { background: #d9770618; color: var(--am); border-color: #d9770640; }
     .prio.p-baixa { background: #16a34a18; color: var(--gr); border-color: #16a34a40; }
-    .tbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; }
-    .tbar #q { min-width: 220px; flex: 1; max-width: 380px; }
-    .seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; }
-    .seg button { border: 0; border-radius: 0; background: var(--card); padding: 4px 9px; font-size: 12px; }
-    .seg button.on { background: var(--bl); color: #fff; font-weight: 600; }
+    .tbar { display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:9px;background:color-mix(in srgb,var(--lav) 25%,var(--card));border:1px solid var(--bd);border-radius:11px; }
+    .tbar #q { min-width:220px;flex:1;max-width:440px;min-height:35px;border-radius:9px;background:var(--card); }
+    .seg { display:inline-flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden;background:var(--card);padding:2px;gap:2px; }
+    .seg button { border:0;border-radius:7px;background:transparent;padding:6px 10px;font-size:11.5px;color:var(--mu); }
+    .seg button.on { background:var(--bl);color:#fff;font-weight:700;box-shadow:0 2px 5px rgba(109,40,217,.2); }
+    .ftag { display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--bl) 22%,var(--bd));border-radius:999px;background:var(--lav);color:var(--bl);font-size:10.5px;font-weight:650; }
     .colwrap { position: relative; }
     .colpanel { position: absolute; right: 0; top: 32px; z-index: 30; background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 8px 10px; box-shadow: 0 10px 30px #0003; min-width: 200px; max-height: 55vh; overflow: auto; }
     .colpanel[hidden] { display: none; }
@@ -773,6 +822,28 @@
     .sp-grph span { color: var(--mu); margin-left: 4px; }
     .sp-it { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--bd); font-size: 12.5px; }
     .sp-b { color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; min-width: 78px; text-align: center; }
+    .sp-capacity-card { display:flex;flex-direction:column;gap:10px; }
+    .sp-cap-head { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap; }
+    .sp-cap-head h3 { margin:0;display:flex;align-items:center;gap:8px; }
+    .sp-cap-head .heading-icon { width:28px;height:28px;flex:none;display:grid;place-items:center;padding:6px;box-sizing:border-box;border-radius:9px;background:var(--lav);color:var(--bl); }
+    .sp-cap-head .heading-icon svg { display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+    .sp-capacity-status { display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:var(--lav);color:var(--bl);font-size:10.5px;font-weight:700; }
+    .sp-cap-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px; }
+    .sp-cap-block { padding:11px;border:1px solid var(--bd);border-radius:11px;background:color-mix(in srgb,var(--lav) 45%,var(--card)); }
+    .sp-cap-label { display:block;color:var(--mu);font-size:10.5px;font-weight:700;margin-bottom:5px; }
+    .sp-cap-block div { font-size:13px; }
+    .sp-cap-block div b { color:var(--tx);font-size:19px; }
+    .sp-cap-block small { display:block;color:var(--mu);font-size:10px;margin-top:4px; }
+    .sp-cap-reasons { display:flex;flex-direction:column;gap:5px;padding-top:8px;border-top:1px solid var(--bd); }
+    .sp-cap-reasons> b { font-size:11px;margin-bottom:2px; }
+    .sp-cap-reason { display:flex;justify-content:space-between;gap:10px;color:var(--mu);font-size:11px; }
+    .sp-cap-reason b { color:var(--tx); }
+    .sp-cap-empty,.sp-cap-foot,.sp-capacity-note { color:var(--mu);font-size:10.5px; }
+    .sp-cap-foot { padding-top:7px;border-top:1px solid var(--bd); }
+    .sp-transfer-fields { grid-column:1/-1;padding:10px;border:1px dashed var(--bd);border-radius:10px;background:var(--lav);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+    .sp-transfer-fields label { font-size:10.5px; }
+    .sp-transfer-fields small { grid-column:1/-1;color:var(--mu);font-size:10px; }
+    @media(max-width:700px) { .sp-cap-grid { grid-template-columns:1fr; } .sp-transfer-fields { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -1070,6 +1141,12 @@ function qaSummary(qaObj) {
 let RAW = [];
 let D = [];
 
+function normalizeBrand(value) {
+  const raw = cap(String(value || '').trim());
+  if (/^AEDU$/i.test(raw) || /\bAEDU\b/i.test(raw)) return 'Anhanguera';
+  return raw;
+}
+
 function enrich(o, idx) {
   const squad = normalizeSquad(o.squad);
   const a = pd(o.iniS);
@@ -1089,7 +1166,7 @@ function enrich(o, idx) {
     ...o,
     k: idx,
     squad,
-    marca: cap(o.marca),
+    marca: normalizeBrand(o.marca),
     id: (o.id || '').trim(),
     nome: displayName,
     rawNome: extractRawName(o.nome),
@@ -1107,7 +1184,10 @@ function enrich(o, idx) {
 }
 
 function rebuild() {
-  D = RAW.map((o, i) => enrich(o, i));
+  // Registros Sunset, Impedida e sem status válido permanecem preservados em RAW,
+  // mas não entram nos indicadores, gráficos, filtros operacionais ou listagens do dashboard.
+  const EXCLUDED_DASH_STATUSES = new Set(['Sunset', 'Impedida', NI]);
+  D = RAW.map((o, i) => enrich(o, i)).filter(r => !EXCLUDED_DASH_STATUSES.has(r.sc));
 }
 
 /* ===== Histórico de alterações ===== */
@@ -1574,6 +1654,7 @@ function execCards(rs) {
   const dBySquad = cnt(dispMesList, r => r.squad);
   const dByMarca = cnt(dispMesList, r => r.marca);
   const dispAnoList = rs.filter(r => r.kind === 'A' && r.ini && r.ini.getFullYear() === ry);
+  const jornadasInativas = rs.filter(r => r.kind === 'J' && r.sc === 'Inativa');
 
   const monthSelect = `<select id="refMonthSel" style="padding:2px 7px;font-size:11px;border-radius:7px;font-weight:600" title="Escolher mês de referência">
     ${getMonthOptions().map(ym => `<option value="${ym}" ${ym === refMonth ? 'selected' : ''}>${formatYM(ym)}</option>`).join('')}
@@ -1586,6 +1667,7 @@ function execCards(rs) {
         <div class="ecard-head">
           <div>
             <div class="elbl">
+              ${headingIcon('activity')}
               <span>${isSquadView ? 'Jornadas ativas' : 'Jornadas ativas hoje'}</span>
             </div>
             <div style="display:flex;align-items:baseline;gap:8px">
@@ -1626,6 +1708,7 @@ function execCards(rs) {
         <div class="ecard-head">
           <div>
             <div class="elbl">
+              ${headingIcon('send')}
               <span>Disparos pontuais no mês</span>
             </div>
             <div style="display:flex;align-items:baseline;gap:8px">
@@ -1647,6 +1730,31 @@ function execCards(rs) {
           <div class="split-sec">
             <div class="split-lbl">Por Marca (${formatYM(refMonth)})</div>
             ${renderSplitChips(dByMarca, `data-card-filter="marca" data-ex-kind="A" data-ex-from="${fromDate}" data-ex-to="${toDate}"`, n => n, true)}
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Jornadas Inativas — mesmo padrão visual e dimensões -->
+      <div class="ecard c-pu">
+        <div class="ecard-head">
+          <div>
+            <div class="elbl">
+              ${headingIcon('pause-circle')}
+              <span>Jornadas inativas</span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <div class="big-num" data-go="${isSquadView ? view : 'ov'}" data-f="sc" data-v="Inativa" data-ex-kind="J" title="Clique para filtrar jornadas inativas">
+                ${jornadasInativas.length}
+              </div>
+              <span class="sub-note">fora de operação</span>
+            </div>
+          </div>
+          <span class="ebadge">● Inativas</span>
+        </div>
+        <div>
+          <div class="split-sec">
+            <div class="split-lbl">Por Marca</div>
+            ${renderSplitChips(cnt(jornadasInativas, r => r.marca), 'data-card-filter="marca" data-ex-kind="J" data-ex-sc="Inativa"', n => n, true)}
           </div>
         </div>
       </div>
@@ -1698,25 +1806,16 @@ const bars = (t, l, key) => {
   }).join('') || '<span class="sub">Sem dados</span>'}</div>`;
 };
 
-const kpi = (l, n, fk, fv, go2, color) =>
+const kpi = (l, n, fk, fv, go2, color, icon = 'activity') =>
   `<div class="card kp" style="--st-c:${color || 'var(--bl)'}" data-go="${go2 || (getActiveSquadForView(view) ? view : 'ov')}" data-f="${fk || ''}" data-v="${e(fv || '')}">
     <div class="kp-top">
-      <span>${l}</span>
+      <span class="kp-label">${headingIcon(icon)}${l}</span>
       <i class="kp-dot"></i>
     </div>
     <b>${n}</b>
   </div>`;
 
-const kpis = rs => {
-  const ji = rs.filter(r => r.kind == 'J' && r.sc == 'Inativa').length;
-  const targetView = getActiveSquadForView(view) ? view : 'ov';
-  return `
-    ${execCards(rs)}
-    <div class="g k" style="grid-template-columns:repeat(auto-fit,minmax(150px,210px))">
-      ${kpi('Jornadas inativas', ji, 'sc', 'Inativa', targetView, COL.Inativa)}
-    </div>
-  `;
-};
+const kpis = rs => execCards(rs);
 
 const sortv = (r, k) => {
   const v = k(r);
@@ -2284,6 +2383,29 @@ function months(rs) {
   `;
 }
 
+function statusPie(rs, title = 'Distribuição por status') {
+  const entries = cnt(rs, r => r.sc).filter(([, n]) => n > 0);
+  const total = entries.reduce((sum, [, n]) => sum + n, 0);
+  let cursor = 0;
+  const stops = entries.map(([name, n]) => {
+    const start = cursor;
+    cursor += total ? n / total * 100 : 0;
+    return `${COL[name] || '#b7bdcc'} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;
+  });
+  const gradient = stops.length ? `conic-gradient(${stops.join(',')})` : 'conic-gradient(var(--lav) 0 100%)';
+  return `<div class="card">
+    ${cardHeading('chart', title)}
+    <div class="pie-layout">
+      <div class="pie-donut" style="background:${gradient}" role="img" aria-label="Distribuição de ${total} registros por status">
+        <div class="pie-center"><b>${total.toLocaleString('pt-BR')}</b><small>registros</small></div>
+      </div>
+      <div class="pie-legend">
+        ${entries.map(([name, n]) => `<div class="pie-leg" data-f="sc" data-v="${e(name)}" title="Filtrar por ${e(name)}"><span class="pie-leg-label"><i class="pie-swatch" style="background:${COL[name] || '#b7bdcc'}"></i>${e(name)}</span><b>${n}</b></div>`).join('') || '<span class="sub">Sem dados</span>'}
+      </div>
+    </div>
+  </div>`;
+}
+
 function nextBox(rs) {
   const n = rs.filter(r => r.ini && r.ini >= T0 && (r.sc == 'Planejada' || r.sc == 'Ativa'))
     .sort((a, b) => a.ini - b.ini)
@@ -2307,6 +2429,7 @@ function nextBox(rs) {
 function opsIcon(name) {
   const paths = {
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     calendarClock: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h13"/><circle cx="17" cy="16" r="3"/><path d="M17 14.5v1.7l1.1.7"/>',
     calendarCheck: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/>',
     userX: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m17 8 5 5m0-5-5 5"/>',
@@ -2325,7 +2448,8 @@ function headingIcon(name) {
     radio: '<path d="M4 20h16"/><path d="M6 16a8 8 0 0 1 12 0"/><path d="M9 13a4 4 0 0 1 6 0"/><path d="M12 10h.01"/><path d="m5 4 14 4"/>',
     calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
-    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
   };
   return `<span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${paths[name] || paths.chart}</svg></span>`;
 }
@@ -2516,11 +2640,11 @@ function pOv() {
   const rs = scope();
   return `
     <div class="g">
-      ${spStrip(null)}
       ${kpis(rs)}
       <div class="g c2">
         ${squadCmp(rs)}
-        ${bars('Status', cnt(rs, r => r.sc), 'sc')}
+        ${statusPie(rs, 'Distribuição por status')}
+        ${sprintCard(null)}
         ${bars('Distribuição por marca', cnt(rs, r => r.marca), 'marca')}
         ${bars('Canais', cnt(rs, r => r.ch), 'ch')}
         ${months(rs)}
@@ -2542,13 +2666,13 @@ function pSq() {
           <button type="button" class="danger" data-del-tab="${e(squadName)}" style="font-size:11.5px">🗑 Excluir esta squad personalizada</button>
         </div>
       ` : ''}
-      ${spStrip(squadName)}
       ${kpis(rs)}
       <div class="g c2">
         ${funnelDiagram(rs, squadName)}
         ${attentionOps(rs)}
+        ${sprintCard(squadName)}
         ${bars('Marcas (' + squadName + ')', cnt(rs, r => r.marca), 'marca')}
-        ${bars('Status das ações', cnt(rs, r => r.sc), 'sc')}
+        ${statusPie(rs, 'Distribuição por status das ações')}
         ${bars('Canais utilizados', cnt(rs, r => r.ch), 'ch')}
         ${months(rs)}
         ${nextBox(rs)}
@@ -2670,7 +2794,8 @@ function openForm(uid = null, isDuplicate = false) {
   const data = existing ? { ...existing } : {
     uid: '',
     squad: defaultSquad,
-    marca: defaultSquad === 'Medicina' ? 'AEDU' : 'Anhanguera',
+    sprintN: typeof spCurrent === 'function' ? spCurrent() : 0,
+    marca: defaultSquad === 'Medicina' ? 'Anhanguera' : 'Anhanguera',
     kind: 'J',
     tipo: 'Jornada',
     id: '',
@@ -2699,6 +2824,7 @@ function openForm(uid = null, isDuplicate = false) {
     data.id = existing.id ? existing.id + '-COPIA' : '';
     data.nome = extractRawName(existing.nome) + ' (Cópia)';
     data.st = 'Aguardando';
+    data.sprintN = typeof spCurrent === 'function' ? spCurrent() : 0;
     data.iniS = fd(T0);
     data.qa = {};
   }
@@ -2707,7 +2833,7 @@ function openForm(uid = null, isDuplicate = false) {
   const iniIso = brToIso(data.iniS);
   const fimIso = brToIso(data.fimS);
   const allSquads = getAllSquads();
-  const allBrands = [...new Set(['Anhanguera', 'Unopar', 'Pitágoras', 'Ampli', 'AEDU', 'Unime', 'Uniderp', 'UNIC', ...uniq(r => r.marca).filter(m => m !== NI)])];
+  const allBrands = [...new Set(['Anhanguera', 'Unopar', 'Pitágoras', 'Ampli', 'Unime', 'Uniderp', 'UNIC', ...uniq(r => r.marca).filter(m => m !== NI)])];
 
   const modal = document.getElementById('modalForm');
   document.getElementById('modalFormContent').innerHTML = `
@@ -2739,8 +2865,17 @@ function openForm(uid = null, isDuplicate = false) {
       </div>
 
       <div class="fgroup">
+        <label>Sprint vinculada</label>
+        <select name="sprintN" id="fSprintInput">
+          <option value="0" ${!Number(data.sprintN || 0) ? 'selected' : ''}>Ainda não definida</option>
+          ${(typeof spNums === 'function' ? spNums() : []).map(n => `<option value="${n}" ${Number(data.sprintN || 0) === n ? 'selected' : ''}>${e(spLabel(n))} · ${e(spRangeTxt(n))}</option>`).join('')}
+        </select>
+        <small>Escolha a Sprint em que esta jornada ou ação será trabalhada. A contagem será atualizada automaticamente na aba Sprints.</small>
+      </div>
+
+      <div class="fgroup">
         <label>Marca *</label>
-        <input type="text" name="marca" list="marcasList" value="${e(data.marca)}" required placeholder="Ex: Anhanguera, Unopar">
+        <input type="text" name="marca" list="marcasList" value="${e(normalizeBrand(data.marca))}" required placeholder="Ex: Anhanguera, Unopar">
         <datalist id="marcasList">
           ${allBrands.map(m => `<option value="${e(m)}">`).join('')}
         </datalist>
@@ -2994,7 +3129,8 @@ function saveRecordFromForm(form) {
   const payload = {
     uid: uid || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
     squad: squadVal,
-    marca: (fdObj.get('marca') || '').trim(),
+    sprintN: Number(fdObj.get('sprintN') || 0),
+    marca: normalizeBrand(fdObj.get('marca') || ''),
     id: idVal,
     nome: standardName,
     kind,
@@ -3029,6 +3165,7 @@ function saveRecordFromForm(form) {
   }
 
   rebuild();
+  if (typeof syncCrmRecordToSprint === 'function') syncCrmRecordToSprint(payload);
   saveStorage();
   closeFormModal();
   render();
@@ -3145,7 +3282,8 @@ function __render0() {
   document.getElementById('app').innerHTML = `
     <div class="top-bar">
       <h2>${e(V[view])}</h2>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+        ${sprintCornerInfo()}
         <button data-present title="Tela limpa para reunião, com opção de PDF em paisagem">🖥 Exportar apresentação</button>
         <button data-new-tab>+ Nova squad</button>
         <button class="p" data-new>+ Novo registro</button>
@@ -3603,8 +3741,15 @@ function spMake(o) {
   const moved = !!(perN && lblN && perN !== lblN);
   return {
     uid: o.uid || ('sp_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3)),
+    crmUid: String(o.crmUid || ''),
     sprintN: moved ? perN : lblN,
     movedFrom: moved ? lblN : (o.movedFrom || 0),
+    originSprint: Number(o.originSprint || o.movedFrom || (moved ? lblN : 0)) || 0,
+    destinationSprint: Number(o.destinationSprint || (moved ? perN : 0)) || 0,
+    transbordoReason: String(o.transbordoReason || o.motivoTransbordo || '').trim(),
+    transbordoNote: String(o.transbordoNote || '').trim(),
+    transferredAt: String(o.transferredAt || '').trim(),
+    transfers: Array.isArray(o.transfers) ? o.transfers : [],
     formato: spFmtOf(o.formato),
     qtd: Number(String(o.qtd == null ? '' : o.qtd).replace(',', '.')) || 0,
     nome: String(o.nome || '').trim(),
@@ -3632,6 +3777,55 @@ function spSum(items) {
   o.tot = o.J + o.A + o.T + o.D + o.X + o.O;
   return o;
 }
+const SP_TRANSFER_REASONS = [
+  'Excesso de demandas',
+  'Mudança de prioridade',
+  'Atraso operacional',
+  'Dependência externa',
+  'Replanejamento',
+  'Outros'
+];
+function spCapacitySummary(items, sprintN) {
+  const current = items.filter(i => i.sprintN === sprintN);
+  const carried = current.filter(i => Number(i.originSprint || i.movedFrom || 0) > 0 && Number(i.originSprint || i.movedFrom) < sprintN);
+  const fresh = current.filter(i => !carried.includes(i));
+  const sumFmt = (arr, fmt) => arr.filter(i => i.formato === fmt).reduce((n, i) => n + (Number(i.qtd) || 0), 0);
+  const reasons = {};
+  current.filter(i => i.status === 'Transbordo').forEach(i => {
+    const reason = i.transbordoReason || 'Motivo não registrado';
+    reasons[reason] = (reasons[reason] || 0) + (Number(i.qtd) || 0);
+  });
+  return {
+    freshJ: sumFmt(fresh, 'J'), freshA: sumFmt(fresh, 'A'),
+    carryJ: sumFmt(carried, 'J'), carryA: sumFmt(carried, 'A'),
+    transferCount: current.filter(i => i.status === 'Transbordo').reduce((n, i) => n + (Number(i.qtd) || 0), 0),
+    reasons
+  };
+}
+function spCapacityCard(items, sprintN, isAll) {
+  if (isAll) return `<div class="card sp-capacity-card">
+    <div class="sp-cap-head">
+      <h3>${headingIcon('activity')} Capacidade &amp; Planejamento</h3>
+      <span class="sp-capacity-status">Capacidade em levantamento</span>
+    </div>
+    <div class="sp-capacity-note">Resumo consolidado de todas as Sprints. Selecione uma Sprint para consultar novas demandas, carga herdada e transbordos.</div>
+    <div class="sp-cap-foot"><b>Previsão da capacidade:</b> primeira estimativa após 3 Sprints completas registradas. A capacidade de referência será consolidada após 5 Sprints. O prazo em calendário depende do encerramento e do preenchimento dessas Sprints.</div>
+  </div>`;
+  const c = spCapacitySummary(items, sprintN);
+  const reasonRows = Object.entries(c.reasons).map(([reason, qty]) =>
+    `<div class="sp-cap-reason"><span>${e(reason)}</span><b>${qty}</b></div>`).join('');
+  return `<div class="card sp-capacity-card">
+    <div class="sp-cap-head"><h3>${headingIcon('activity')} Capacidade &amp; Planejamento</h3><span class="sp-capacity-status">Capacidade em levantamento</span></div>
+    <div class="sp-cap-grid">
+      <div class="sp-cap-block"><span class="sp-cap-label">Novas demandas</span><div><b>${c.freshJ}</b> jornadas <span>·</span> <b>${c.freshA}</b> ad hoc</div><small>Entradas registradas nesta Sprint</small></div>
+      <div class="sp-cap-block"><span class="sp-cap-label">Carga herdada</span><div><b>${c.carryJ}</b> jornadas <span>·</span> <b>${c.carryA}</b> ad hoc</div><small>Demandas transferidas de Sprints anteriores</small></div>
+      <div class="sp-cap-block"><span class="sp-cap-label">Transbordos registrados</span><div><b>${c.transferCount}</b> demandas</div><small>Não são novas jornadas; permanecem vinculadas ao registro original</small></div>
+    </div>
+    ${reasonRows ? `<div class="sp-cap-reasons"><b>Motivos registrados nesta Sprint</b>${reasonRows}</div>` : '<div class="sp-cap-empty">Ainda não há transbordos registrados nesta Sprint.</div>'}
+    <div class="sp-cap-foot"><b>Previsão da capacidade:</b> primeira estimativa após 3 Sprints completas registradas; capacidade de referência após 5 Sprints. Os limites ainda estão em levantamento e nenhum percentual de ocupação é estimado neste momento.</div>
+  </div>`;
+}
+
 function spBar(s, max) {
   if (!max) return '';
   return `<div class="sp-bar">${['J', 'A', 'T', 'D', 'X', 'O'].map(k => s[k] ? `<i style="width:${(s[k] / max * 100).toFixed(1)}%;background:${SP_FMT[k][1]}" title="${SP_FMT[k][0]}: ${s[k]}"></i>` : '').join('')}</div>`;
@@ -3650,6 +3844,31 @@ function spSave(items) {
   spBackup(); render();
   if (window.__cloud && window.__cloud.sprintSave) window.__cloud.sprintSave(items);
 }
+function syncCrmRecordToSprint(record) {
+  if (!record || !record.uid || !IS_EDITOR) return;
+  const crmUid = String(record.uid);
+  const existing = SP_DATA.find(i => i.crmUid === crmUid || i.uid === ('crm_' + crmUid));
+  const sprintN = Number(record.sprintN || 0);
+  if (!sprintN) {
+    if (existing) {
+      SP_DATA = SP_DATA.filter(i => i.uid !== existing.uid); SP_LK = {}; spBackup();
+      if (window.__cloud && window.__cloud.sprintDelete) window.__cloud.sprintDelete([existing.uid]);
+    }
+    return;
+  }
+  const item = spMake({
+    uid: existing ? existing.uid : 'crm_' + crmUid, crmUid, sprintN,
+    squad: record.squad, formato: record.kind === 'A' ? 'A' : 'J', qtd: 1,
+    marca: record.marca, status: 'No prazo', nome: record.nome || record.id || 'Registro CRM',
+    recs: [crmUid]
+  });
+  item.crmUid = crmUid;
+  const idx = SP_DATA.findIndex(i => i.uid === item.uid);
+  if (idx >= 0) SP_DATA[idx] = item; else SP_DATA.push(item);
+  SP_LK = {}; spBackup();
+  if (window.__cloud && window.__cloud.sprintSave) window.__cloud.sprintSave([item]);
+}
+
 function spRemove(uids) {
   if (!IS_EDITOR) return showToast('Entre como editor para excluir.');
   SP_DATA = SP_DATA.filter(i => !uids.includes(i.uid)); SP_LK = {};
@@ -3685,11 +3904,16 @@ function spParseCSV(txt) {
   if (hi < 0) throw new Error('Não achei as colunas SPRINT e FORMATO. Use a folha "Jornadas e Adhocs".');
   const H = rows[hi].map(spNorm);
   const col = (...names) => H.findIndex(h => names.some(n => h === n || h.startsWith(n)));
-  const c = { periodo: col('PERIODO'), sprint: col('SPRINT'), squad: col('SQUAD'), formato: col('FORMATO'), qtd: col('QUANTIDADE', 'QTD'), marca: col('MARCA'), nome: col('NOME'), status: col('STATUS'), medicao: col('DATA MENSURACAO'), cr: col('MENSURACAO CR'), ctas: col('CTAS') };
+  const c = { periodo: col('PERIODO'), sprint: col('SPRINT ATUAL', 'SPRINT'), originSprint: col('SPRINT DE ORIGEM'), destinationSprint: col('SPRINT DE DESTINO'), squad: col('SQUAD'), formato: col('FORMATO'), qtd: col('QUANTIDADE', 'QTD'), marca: col('MARCA'), nome: col('NOME'), status: col('STATUS'), transbordoReason: col('MOTIVO DO TRANSBORDO'), transbordoNote: col('OBSERVACAO DO TRANSBORDO'), transferredAt: col('DATA DO TRANSBORDO'), medicao: col('DATA MENSURACAO'), cr: col('MENSURACAO CR'), ctas: col('CTAS') };
   const g = (r, k) => c[k] >= 0 ? r[c[k]] : '';
+  const sprintNumber = value => +((/(\d+)/.exec(String(value || '')) || [])[1]) || 0;
   return rows.slice(hi + 1).map(r => spMake({
-    periodo: g(r, 'periodo'), sprint: g(r, 'sprint'), squad: g(r, 'squad'), formato: g(r, 'formato'), qtd: g(r, 'qtd'),
-    marca: g(r, 'marca'), nome: g(r, 'nome'), status: g(r, 'status'), medicao: g(r, 'medicao'), cr: g(r, 'cr'), ctas: g(r, 'ctas')
+    periodo: g(r, 'periodo'), sprint: g(r, 'sprint'), sprintN: sprintNumber(g(r, 'sprint')),
+    originSprint: sprintNumber(g(r, 'originSprint')), destinationSprint: sprintNumber(g(r, 'destinationSprint')),
+    squad: g(r, 'squad'), formato: g(r, 'formato'), qtd: g(r, 'qtd'),
+    marca: g(r, 'marca'), nome: g(r, 'nome'), status: g(r, 'status'),
+    transbordoReason: g(r, 'transbordoReason'), transbordoNote: g(r, 'transbordoNote'), transferredAt: g(r, 'transferredAt'),
+    medicao: g(r, 'medicao'), cr: g(r, 'cr'), ctas: g(r, 'ctas')
   })).filter(it => it.sprintN && (it.nome || it.qtd));
 }
 function spImportItems(list, srcName) {
@@ -3746,8 +3970,8 @@ function spDownload(name, txt, mime) {
 function spExportCSV() {
   const f = i => (SP_FORMATS.find(x => x[0] === i.formato) || ['', 'OUTROS'])[1];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const head = ['PERÍODO', 'SPRINT', 'SQUAD', 'FORMATO', 'QUANTIDADE', 'MARCA', 'NOME DA RÉGUA', 'STATUS SPRINT', 'SPRINT TRANSBORDO / OBS', 'DATA MENSURAÇÃO', 'MENSURAÇÃO CR', 'CTAs'];
-  const rows = [...SP_DATA].sort((a, b) => a.sprintN - b.sprintN).map(i => [spRangeTxt(i.sprintN), spLabel(i.sprintN), i.squad, f(i), i.qtd, i.marca, i.nome, i.status, i.status === 'Transbordo' ? spLabel(i.sprintN + 1) : '', i.medicao, i.cr, i.ctas]);
+  const head = ['PERÍODO', 'SPRINT ATUAL', 'SPRINT DE ORIGEM', 'SPRINT DE DESTINO', 'SQUAD', 'FORMATO', 'QUANTIDADE', 'MARCA', 'NOME DA RÉGUA', 'STATUS SPRINT', 'MOTIVO DO TRANSBORDO', 'OBSERVAÇÃO DO TRANSBORDO', 'DATA DO TRANSBORDO', 'DATA MENSURAÇÃO', 'MENSURAÇÃO CR', 'CTAs'];
+  const rows = [...SP_DATA].sort((a, b) => a.sprintN - b.sprintN).map(i => [spRangeTxt(i.sprintN), spLabel(i.sprintN), i.originSprint ? spLabel(i.originSprint) : '', i.destinationSprint ? spLabel(i.destinationSprint) : '', i.squad, f(i), i.qtd, i.marca, i.nome, i.status, i.transbordoReason || '', i.transbordoNote || '', i.transferredAt || '', i.medicao, i.cr, i.ctas]);
   spDownload('sprints_' + T0.toISOString().slice(0, 10) + '.csv', '\ufeff' + [head, ...rows].map(r => r.map(q).join(';')).join('\n'), 'text/csv;charset=utf-8');
 }
 function spExportJSON() {
@@ -3778,6 +4002,41 @@ function spStrip(sqName) {
   </div>`;
 }
 
+function sprintCornerInfo() {
+  if (view === 'sp') return '';
+  const n = f.spr ? +f.spr : spCurrent();
+  const pr = spProgress(n);
+  const state = pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
+  return `<button type="button" class="sprint-corner" data-sp-open title="Abrir acompanhamento de sprints">
+    ${headingIcon('calendar')}<span><b>${n === spCurrent() ? 'Sprint atual' : 'Sprint selecionada'} · ${e(spLabel(n))}</b> · ${e(spRangeTxt(n))}</span><span>· ${state}</span>
+  </button>`;
+}
+
+function sprintCard(sqName) {
+  const n = f.spr ? +f.spr : spCurrent();
+  const pr = spProgress(n);
+  const items = SP_DATA.filter(i => i.sprintN === n && (!sqName || spIn(i, sqName)));
+  const sum = spSum(items);
+  const state = pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
+  const stateColor = pr.state === 'now' ? 'var(--gr)' : pr.state === 'future' ? 'var(--am)' : 'var(--mu)';
+  const ticks = Array.from({length: pr.tot}, (_, i) => `<i class="${i < pr.done ? 'on' : ''}"></i>`).join('');
+  return `<div class="card sprint-card">
+    <div class="sp-card-top">
+      ${cardHeading('calendar', 'Acompanhamento de Sprints')}
+      <span style="font-size:10.5px;font-weight:700;color:${stateColor}">${state}</span>
+    </div>
+    <div class="sp-card-main"><strong>${e(spLabel(n))}</strong><span>${e(spRangeTxt(n))}</span></div>
+    <div class="sp-card-meta">
+      <span><b>${sum.J}</b> jornadas</span>
+      <span><b>${sum.A}</b> ad hoc</span>
+      <span><b>${sum.T}</b> transações</span>
+      <span><b>${sum.tr}</b> transbordos</span>
+    </div>
+    <div class="sp-card-progress" title="Progresso de dias úteis">${ticks}</div>
+    <div class="sp-card-foot"><button type="button" data-sp-open>Ver sprints →</button></div>
+  </div>`;
+}
+
 /* ---------- aba Sprints ---------- */
 function spForm() {
   const f = SP.form; if (!f) return '';
@@ -3787,13 +4046,19 @@ function spForm() {
     <div class="card sp-form">
       <h3>${f.uid ? 'Editar item' : 'Novo item'}</h3>
       <div class="sp-fg">
-        <label>Sprint${sel('spfSprint', nums.map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]), String(f.sprintN))}</label>
+        <label>Sprint de origem / atual${sel('spfSprint', nums.map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]), String(f.status === 'Transbordo' && f.originSprint ? f.originSprint : f.sprintN))}</label>
         <label>Squad${sel('spfSquad', [['', 'Sem squad'], ...spSquadList().map(s => [s, s])], f.squad)}</label>
         <label>Formato${sel('spfFmt', SP_FORMATS.map(x => [x[0], x[2]]), f.formato)}</label>
         <label>Quantidade<input id="spfQtd" type="number" min="0" value="${f.qtd}"></label>
         <label>Marca${sel('spfMarca', [['', '—'], ...SP_MARCAS.map(m => [m, m])], f.marca)}</label>
         <label>Status${sel('spfStatus', SP_STATUS.map(s => [s, s]), f.status)}</label>
         <label class="w">Nome da régua / ação<input id="spfNome" type="text" value="${e(f.nome)}"></label>
+        <div class="sp-transfer-fields">
+          <label>Sprint de destino${sel('spfDestSprint', nums.map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]), String(f.destinationSprint || (f.sprintN + 1)))}</label>
+          <label>Motivo do transbordo${sel('spfTransReason', [['', 'Selecione o motivo'], ...SP_TRANSFER_REASONS.map(r => [r, r])], f.transbordoReason || '')}</label>
+          <label style="grid-column:1/-1">Observação do transbordo<input id="spfTransNote" type="text" value="${e(f.transbordoNote || '')}" placeholder="Contexto adicional (opcional)"></label>
+          <small>Preencha destino e motivo quando o status for “Transbordo”. O item será movido para a Sprint de destino, mantendo o mesmo registro e identificador.</small>
+        </div>
         <label>Data mensuração<input id="spfMed" type="text" placeholder="17/11 a 23/11/2026" value="${e(f.medicao)}"></label>
         <label>Mensuração CR<input id="spfCr" type="text" value="${e(f.cr)}"></label>
         <label class="w">CTAs<input id="spfCtas" type="text" value="${e(f.ctas)}"></label>
@@ -3888,7 +4153,7 @@ function pSp() {
   const tr = all.filter(i => i.status === 'Transbordo' && inM(i) && inQ(i) && (isAll || i.sprintN === n || i.sprintN + 1 === n));
   const tTr = tr.length ? `
     <div class="card"><h3>Transbordo${isAll ? '' : ' · ' + e(spLabel(n))}</h3>
-      ${tr.map(i => `<div class="sp-it"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span><b>${i.qtd}</b><span style="flex:1">${e(i.nome)}</span><span class="sp-mu" style="font-size:11px">${e(i.squad || SP_NO_SQ)}${i.marca ? ' · ' + e(i.marca) : ''}</span><span class="sp-tr">${e(spLabel(i.sprintN))} → ${e(spLabel(i.sprintN + 1))}</span></div>`).join('')}
+      ${tr.map(i => `<div class="sp-it"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span><b>${i.qtd}</b><span style="flex:1">${e(i.nome)}<small class="sp-mu" style="display:block">${e(i.transbordoReason || 'Motivo não registrado')}${i.transbordoNote ? ' · ' + e(i.transbordoNote) : ''}</small></span><span class="sp-mu" style="font-size:11px">${e(i.squad || SP_NO_SQ)}${i.marca ? ' · ' + e(i.marca) : ''}</span><span class="sp-tr">${e(spLabel(i.originSprint || i.movedFrom || i.sprintN - 1))} → ${e(spLabel(i.destinationSprint || i.sprintN))}</span></div>`).join('')}
     </div>` : '';
 
   const fo = Object.fromEntries(SP_FORMATS.map((x, k) => [x[0], k]));
@@ -3927,6 +4192,7 @@ function pSp() {
     ${noSq ? `<div class="sp-warn" style="margin:0">⚠ ${noSq} item(ns) sem squad</div>` : ''}
     ${spForm()}
     ${hero}
+    ${spCapacityCard(scope, n, isAll)}
     ${tSq}
     ${tEvo}
     ${tTr}
@@ -3938,14 +4204,40 @@ document.addEventListener('click', ev => {
   const t = ev.target; let x;
   if (t.closest('[data-sp-open]')) return go('sp');
   if (view !== 'sp') return;
-  if (t.closest('[data-sp-new]')) { SP.form = { sprintN: SP.sprint === 'all' ? spCurrent() : (SP.sprint || spCurrent()), squad: SP.squad && SP.squad !== SP_NO_SQ ? SP.squad : '', formato: 'J', qtd: 1, marca: SP.marca || 'Anhanguera', status: 'No prazo', nome: '', medicao: '', cr: '', ctas: '', recs: [] }; return render(); }
+  if (t.closest('[data-sp-new]')) { const sn = SP.sprint === 'all' ? spCurrent() : (SP.sprint || spCurrent()); SP.form = { sprintN: sn, destinationSprint: sn + 1, originSprint: 0, transbordoReason: '', transbordoNote: '', transfers: [], squad: SP.squad && SP.squad !== SP_NO_SQ ? SP.squad : '', formato: 'J', qtd: 1, marca: SP.marca || 'Anhanguera', status: 'No prazo', nome: '', medicao: '', cr: '', ctas: '', recs: [] }; return render(); }
   if (x = t.closest('[data-sp-edit]')) { const it = SP_DATA.find(i => i.uid === x.dataset.spEdit); if (it) { SP.form = { ...it }; render(); document.querySelector('.sp-form')?.scrollIntoView({ block: 'center' }); } return; }
   if (t.closest('[data-sp-cancel]')) { SP.form = null; return render(); }
   if (t.closest('[data-sp-save]')) {
     const v = id => document.getElementById(id).value;
     const nome = v('spfNome').trim();
     if (!nome) return showToast('Informe o nome da régua / ação.');
-    const it = spMake({ uid: SP.form.uid, sprintN: +v('spfSprint'), squad: v('spfSquad'), formato: v('spfFmt'), qtd: v('spfQtd'), marca: v('spfMarca'), status: v('spfStatus'), nome, medicao: v('spfMed'), cr: v('spfCr'), ctas: v('spfCtas'), recs: SP.form.recs || [] });
+    const status = v('spfStatus');
+    const sourceSprint = +v('spfSprint');
+    const destinationSprint = +v('spfDestSprint');
+    const reason = v('spfTransReason');
+    if (status === 'Transbordo' && (!destinationSprint || destinationSprint <= sourceSprint)) return showToast('A Sprint de destino precisa ser posterior à Sprint de origem.');
+    if (status === 'Transbordo' && !reason) return showToast('Selecione o motivo do transbordo.');
+    const previous = SP.form || {};
+    const transferEvent = status === 'Transbordo' ? {
+      from: sourceSprint, to: destinationSprint, reason,
+      note: (document.getElementById('spfTransNote').value || '').trim(),
+      at: new Date().toISOString()
+    } : null;
+    const transfers = Array.isArray(previous.transfers) ? [...previous.transfers] : [];
+    if (transferEvent) transfers.push(transferEvent);
+    const it = spMake({
+      uid: previous.uid,
+      sprintN: status === 'Transbordo' ? destinationSprint : sourceSprint,
+      originSprint: previous.originSprint || (status === 'Transbordo' ? sourceSprint : 0),
+      destinationSprint: status === 'Transbordo' ? destinationSprint : (previous.destinationSprint || 0),
+      movedFrom: previous.movedFrom || (status === 'Transbordo' ? sourceSprint : 0),
+      transbordoReason: status === 'Transbordo' ? reason : (previous.transbordoReason || ''),
+      transbordoNote: status === 'Transbordo' ? (document.getElementById('spfTransNote').value || '').trim() : (previous.transbordoNote || ''),
+      transferredAt: transferEvent ? transferEvent.at : (previous.transferredAt || ''),
+      transfers,
+      squad: v('spfSquad'), formato: v('spfFmt'), qtd: v('spfQtd'), marca: v('spfMarca'),
+      status, nome, medicao: v('spfMed'), cr: v('spfCr'), ctas: v('spfCtas'), recs: previous.recs || []
+    });
     SP.form = null; return spSave([it]);
   }
   if (x = t.closest('[data-sp-del]')) {
