@@ -197,8 +197,8 @@
       box-shadow: 0 6px 18px rgba(109, 40, 217, .11);
       border-color: color-mix(in srgb, var(--bd) 40%, var(--bl));
     }
-    .ecard.c-gr { border-top-color: var(--gr);background:linear-gradient(145deg,color-mix(in srgb,var(--gr) 8%,var(--card)) 0%,var(--card) 78%); }
-    .ecard.c-pu { border-top-color: var(--bl);background:linear-gradient(145deg,color-mix(in srgb,var(--bl) 9%,var(--card)) 0%,var(--card) 78%); }
+    .ecard.c-gr { border-top-color: var(--gr);background:linear-gradient(145deg,color-mix(in srgb,var(--gr) 20%,var(--card)) 0%,color-mix(in srgb,var(--gr) 7%,var(--card)) 78%); }
+    .ecard.c-pu { border-top-color: var(--bl);background:linear-gradient(145deg,color-mix(in srgb,var(--bl) 21%,var(--card)) 0%,color-mix(in srgb,var(--bl) 7%,var(--card)) 78%); }
     .ecard-head {
       display: flex;
       align-items: flex-start;
@@ -232,6 +232,10 @@
     .sprint-corner .heading-icon { width:14px;height:14px;color:var(--bl); }
     .sprint-corner .heading-icon svg { width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
     .sprint-corner b { color:var(--tx); }
+    .aux-tool-sprint { position:relative;display:grid;place-items:center; }
+    .aux-tool-sprint::after { content:'';position:absolute;inset:-3px;border:1px solid color-mix(in srgb,var(--bl) 55%,transparent);border-radius:12px;animation:sprintPulse 1.8s ease-out infinite;pointer-events:none; }
+    @keyframes sprintPulse { 0%{transform:scale(.96);opacity:.8} 75%,100%{transform:scale(1.18);opacity:0} }
+    @media(prefers-reduced-motion:reduce){.aux-tool-sprint::after{animation:none}}
     .sprint-card { min-height:100%; }
     .sprint-card .sp-card-top { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px; }
     .sprint-card .sp-card-title { display:flex;align-items:center;gap:6px;margin:0;color:var(--mu);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em; }
@@ -260,7 +264,7 @@
     .pie-swatch { width:8px;height:8px;border-radius:3px;flex:none; }
     @media(max-width:600px) { .pie-layout { gap:10px; } .pie-donut { width:94px;height:94px; } .pie-donut:after { inset:19px; } .sprint-corner { order:3; } }
     .ecard .big-num {
-      font-size: 27px;
+      font-size: 34px;
       font-weight: 800;
       line-height: 1.05;
       letter-spacing: -.02em;
@@ -371,6 +375,11 @@
     .mo { display: flex; gap: 4px; align-items: flex-end; height: 82px; }
     .mo div { flex: 1; text-align: center; font-size: 9.5px; color: var(--mu); }
     .mo i { display: block; background: linear-gradient(180deg, #8b5cf6, #5b21b6); border-radius: 3px 3px 0 0; margin-bottom: 2px; }
+    .mo-stacked .mo-stack { display:flex; flex-direction:column-reverse; justify-content:flex-start; width:min(26px,80%); margin:0 auto 2px; overflow:hidden; border-radius:4px 4px 0 0; }
+    .mo-stacked .mo-stack i { flex:none; width:100%; min-height:2px; margin:0; border-radius:0; }
+    .mo-legend { display:flex; flex-wrap:wrap; gap:7px 12px; margin-top:10px; }
+    .mo-legend span { display:inline-flex; align-items:center; gap:5px; color:var(--mu); font-size:10px; }
+    .mo-legend i { width:9px; height:9px; border-radius:3px; margin:0; }
 
     /* Funil Visual Compacto */
     .funnel-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0; }
@@ -388,7 +397,28 @@
     }
     .funnel-stage:hover { transform: scale(1.01); }
     .funnel-stage small { font-weight: 400; opacity: .9; font-size: 10.5px; display: block; }
+    .funnel-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:100%; }
+    .funnel-summary-item { min-width:0; padding:11px 12px; border:1px solid var(--bd); border-radius:10px; background:var(--bg); box-sizing:border-box; }
+    .funnel-summary-top { display:flex; align-items:center; gap:7px; min-width:0; }
+    .funnel-summary-dot { width:9px; height:9px; border-radius:50%; flex:none; }
+    .funnel-summary-top b { min-width:0; font-size:12px; color:var(--tx); white-space:nowrap; }
+    .funnel-summary-top strong { margin-left:auto; flex:none; font-size:19px; line-height:1; color:var(--tx); }
+    .funnel-summary-desc { margin-top:7px; color:var(--mu); font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+    @media (max-width:360px) { .funnel-summary-grid { grid-template-columns:minmax(0,1fr); } }
 
+
+    /* Atalhos discretos para informações auxiliares */
+    .aux-tools { display:flex; justify-content:flex-end; align-items:center; gap:9px; margin:0 0 4px; }
+    .aux-tool { position:relative; width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--bd); border-radius:11px; background:var(--card); color:var(--mu); cursor:pointer; transition:.15s ease; }
+    .aux-tool:hover { color:var(--bl); border-color:var(--bl); background:var(--lav); transform:translateY(-1px); }
+    .aux-tool svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .aux-tool-count { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; display:grid; place-items:center; border:2px solid var(--card); border-radius:99px; background:#dc2626; color:white; font-size:9px; font-weight:800; line-height:1; }
+    .aux-modal-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .aux-modal-head h3 { margin:0; display:flex; align-items:center; gap:8px; color:var(--tx); font-size:16px; line-height:1.25; }
+    .aux-modal-head h3 .heading-icon { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+    .aux-modal-head h3 .heading-icon svg { display:block; }
+    .aux-modal-head button { width:30px; height:30px; padding:0; display:grid; place-items:center; }
+    .aux-modal-head svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 
     /* Atenção operacional */
     .ops-card { border-top: 3px solid var(--bl); }
@@ -480,19 +510,20 @@
 
     /* Drawer Lateral (Detalhe) */
     #dr {
-      position: fixed;
-      right: 0; top: 0; bottom: 0;
-      width: min(440px, 100%);
-      background: var(--card);
-      border-left: 1px solid var(--bd);
-      box-shadow: -8px 0 30px #1b103533;
-      padding: 16px 18px;
-      overflow-y: auto;
-      display: none;
-      z-index: 20;
+      position: fixed; inset: 0; z-index: 60;
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(20, 10, 42, .64);
+      backdrop-filter: blur(2px); overflow-y: auto;
+    }
+    #dr .detail-modal {
+      width: min(760px, 100%); max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--bd); border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(20, 10, 42, .38); padding: 20px 24px;
+      animation: popIn .15s ease-out;
     }
     #dr dt { color: var(--mu); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; margin-top: 8px; font-weight: 600; }
     #dr dd { margin: 2px 0 0; word-break: break-word; font-size: 13px; }
+    @media(max-width:560px) { #dr { padding: 8px; } #dr .detail-modal { padding: 15px; max-height: 94vh; } }
 
     /* Pop-up Modal Centralizado */
     .modal-backdrop {
@@ -511,10 +542,11 @@
       background: var(--card);
       border: 1px solid var(--bd);
       border-radius: 14px;
-      width: min(650px, 100%);
+      width: min(820px, 100%);
       max-height: 92vh;
       overflow-y: auto;
-      padding: 18px 20px;
+      overscroll-behavior: contain;
+      padding: 20px 22px;
       box-shadow: 0 20px 50px rgba(20, 10, 42, 0.38);
       animation: popIn .15s ease-out;
     }
@@ -1086,7 +1118,12 @@ function normalizeFunnelStage(squad, rawStage, fullText = '') {
   const rawClean = (rawStage || '').trim();
   if (CUSTOM_FUNNELS[squad] && Array.isArray(CUSTOM_FUNNELS[squad]) && CUSTOM_FUNNELS[squad].length) {
     const match = CUSTOM_FUNNELS[squad].find(s => s.key.toLowerCase() === rawClean.toLowerCase());
-    return match ? match.key : (rawClean || CUSTOM_FUNNELS[squad][0].key);
+    if (match) return match.key;
+  }
+  const canonicalStage = ['Leads','PDP','PDM','PDA','PMA'].find(stage => stage.toLowerCase() === rawClean.toLowerCase());
+  if (canonicalStage) return canonicalStage;
+  if (CUSTOM_FUNNELS[squad] && Array.isArray(CUSTOM_FUNNELS[squad]) && CUSTOM_FUNNELS[squad].length) {
+    return rawClean || CUSTOM_FUNNELS[squad][0].key;
   }
   const txt = `${rawClean} ${fullText || ''}`.toLowerCase();
   if (squad === 'Pós-Graduação') {
@@ -1171,7 +1208,7 @@ function enrich(o, idx) {
     nome: displayName,
     rawNome: extractRawName(o.nome),
     kind: o.kind === 'A' ? 'A' : 'J',
-    tipo: (o.tipo || '').trim() || (o.kind === 'A' ? 'Ação pontual' : 'Jornada'),
+    tipo: o.kind === 'A' ? 'Disparos Pontuais' : 'Jornada',
     sc,
     ini: a.d,
     fim: b.d,
@@ -1193,7 +1230,7 @@ function rebuild() {
 /* ===== Histórico de alterações ===== */
 const TRACK = { squad: 'Squad', marca: 'Marca', id: 'ID', nome: 'Nome', kind: 'Tipo', st: 'Status', pub: 'Público', obj: 'Objetivo', vol: 'Volume', link: 'Link', iniS: 'Ativação', fimS: 'Encerramento', canais: 'Canais', etapa: 'Etapa', obs: 'Observações', resp: 'Responsável', prio: 'Prioridade', tax: 'Taxonomia', hora: 'Horário', hasUpdate: 'Atualizada', updNote: 'Nota de atualização' };
 let PREV = {};
-const trackVal = (r, k) => k === 'kind' ? (r.kind === 'A' ? 'Ação pontual' : 'Jornada') : (r[k] == null ? '' : String(r[k]));
+const trackVal = (r, k) => k === 'kind' ? (r.kind === 'A' ? 'Disparos Pontuais' : 'Jornada') : (r[k] == null ? '' : String(r[k]));
 const shortTxt = v => { v = String(v || ''); return v.length > 70 ? v.slice(0, 67) + '…' : v; };
 function snapOf(r) {
   const o = { qa: { ...(r.qa || {}) } };
@@ -1348,7 +1385,7 @@ function importSpreadsheet(text) {
       id: rawId,
       nome: formatStandardName(rawId, rawNome),
       kind,
-      tipo: kind === 'A' ? 'Ação pontual' : 'Jornada',
+      tipo: kind === 'A' ? 'Disparos Pontuais' : 'Jornada',
       st: get(r, col.status),
       iniS: isoToBr(get(r, col.ini)),
       fimS: isoToBr(get(r, col.fim)),
@@ -1870,7 +1907,7 @@ function colDefs() {
       html: r => r.link ? `<a href="${e(r.link)}" target="_blank" rel="noopener" data-ext-link style="color:var(--bl);font-weight:700;text-decoration:none;white-space:nowrap">Abrir ↗</a>` : dash
     },
     { id: 'etapa', label: 'Etapa Funil', def: true, sort: r => r.etapaNorm, f: 'etapa', t: 'select', opts: r => (getSquadFunnelStages(r.squad) || []).map(s => s.key), raw: r => r.etapaNorm === NI ? '' : r.etapaNorm, html: r => e(r.etapaNorm || NI) },
-    { id: 'tipo', label: 'Tipo', def: true, sort: r => r.tipo, f: 'kind', t: 'select', opts: () => ['Jornada', 'Ação pontual'], raw: r => r.kind === 'A' ? 'Ação pontual' : 'Jornada', html: r => e(r.tipo) },
+    { id: 'tipo', label: 'Tipo', def: true, sort: r => r.tipo, f: 'kind', t: 'select', opts: () => ['Jornada', 'Disparos Pontuais'], raw: r => r.kind === 'A' ? 'Disparos Pontuais' : 'Jornada', html: r => e(r.tipo) },
     { id: 'st', label: 'Status', def: true, sort: r => r.sc, f: 'st', t: 'select', opts: () => STATUS_OPTS, raw: r => r.sc === NI ? '' : r.sc, html: r => pill(r.sc) },
     { id: 'ini', label: 'Ativação', def: true, sort: r => r.ini || r.iniS, f: 'iniS', t: 'date', html: r => r.ini ? fd(r.ini) : r.iniS ? `<span class="warn">${e(r.iniS)}</span>` : dash },
     { id: 'fim', label: 'Encerramento', def: true, sort: r => r.fim || r.fimS, f: 'fimS', t: 'date', html: r => r.fim ? fd(r.fim) : r.fimS ? `<span class="warn">${e(r.fimS)}</span>` : dash },
@@ -1948,7 +1985,7 @@ function readInline(td) {
 
 function applyField(r, f, raw) {
   const v = String(raw == null ? '' : raw).trim();
-  if (f === 'kind') { r.kind = /pontual/i.test(v) ? 'A' : 'J'; r.tipo = r.kind === 'A' ? 'Ação pontual' : 'Jornada'; return; }
+  if (f === 'kind') { r.kind = /pontual/i.test(v) ? 'A' : 'J'; r.tipo = r.kind === 'A' ? 'Disparos Pontuais' : 'Jornada'; return; }
   if (f === 'nome') { r.nome = formatStandardName(r.id, v); return; }
   if (f === 'squad') { r.squad = normalizeSquad(v || 'Graduação'); return; }
   if (f === 'vol') { r.vol = v; return; }
@@ -2053,7 +2090,7 @@ function renderTbl() {
 const KCOLS = ['Planejada', 'Ativa', 'Concluída', 'Inativa', 'Sunset', 'Impedida', NI];
 function kCard(r) {
   return `<div class="kcard" draggable="${IS_EDITOR ? 'true' : 'false'}" data-uid="${e(r.uid)}" data-k="${r.k}">
-    <div>${brandBadge(r.marca)}<span class="ktype">${r.kind === 'A' ? 'Ação' : 'Jornada'}</span></div>
+    <div>${brandBadge(r.marca)}<span class="ktype">${r.kind === 'A' ? 'Disparos Pontuais' : 'Jornada'}</span></div>
     <div class="kt">${e(r.nome)}</div>
     <div class="km">${chanChips(r)}${r.ini ? `<span>📅 ${fd(r.ini)}</span>` : ''}${r.resp ? `<span>👤 ${e(r.resp)}</span>` : ''}${r.prio ? prioPill(r.prio) : ''}</div>
   </div>`;
@@ -2357,28 +2394,44 @@ function squadCmp(rs) {
 }
 
 function months(rs) {
-  const m = {};
+  const monthly = {};
+  const brands = new Set();
   rs.forEach(r => {
-    if (!r.ini) return;
-    const k = `${r.ini.getFullYear()}-${String(r.ini.getMonth() + 1).padStart(2, '0')}`;
-    m[k] = (m[k] || 0) + 1;
+    if (r.kind !== 'A' || !r.ini) return;
+    const ym = `${r.ini.getFullYear()}-${String(r.ini.getMonth() + 1).padStart(2, '0')}`;
+    const brand = normalizeBrand(r.marca || 'Não informado');
+    monthly[ym] ||= {};
+    monthly[ym][brand] = (monthly[ym][brand] || 0) + 1;
+    brands.add(brand);
   });
-  const list = Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
+  const list = Object.entries(monthly).sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
   if (!list.length) {
-    return `<div class="card">${cardHeading("calendar", "Ativações por mês")}<span class="sub">Sem datas válidas cadastradas.</span></div>`;
+    return `<div class="card">${cardHeading("calendar", "Ativações por mês")}<span class="sub">Quantidade de disparos pontuais</span><div class="sub">Sem disparos pontuais com data de ativação válida.</div></div>`;
   }
-  const mx = Math.max(1, ...list.map(([, v]) => v));
+  const palette = ['#7c3aed','#0891b2','#16a34a','#db2777','#ca8a04','#64748b','#9333ea','#0d9488'];
+  const brandList = [...brands].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const colorFor = brand => {
+    const known = getBrandStyle(brand);
+    if (known) return known.bg;
+    let hash = 0; for (const ch of brand) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    return palette[hash % palette.length];
+  };
+  const max = Math.max(1, ...list.map(([, values]) => Object.values(values).reduce((a,b)=>a+b,0)));
   return `
     <div class="card">
       ${cardHeading("calendar", "Ativações por mês")}
-      <div class="mo">
-        ${list.map(([ym, n]) => {
+      <div class="sub" style="margin:0 0 10px">Quantidade de disparos pontuais</div>
+      <div class="mo mo-stacked">
+        ${list.map(([ym, values]) => {
           const [y, mm] = ym.split('-');
           const lbl = new Date(+y, +mm - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-          const h = Math.max(8, Math.round((n / mx) * 58));
-          return `<div title="${formatYM(ym)}: ${n} registro(s)"><b>${n}</b><i style="height:${h}px"></i><span>${lbl}/${y.slice(2)}</span></div>`;
+          const total = Object.values(values).reduce((a,b)=>a+b,0);
+          const h = Math.max(8, Math.round((total / max) * 62));
+          const segments = brandList.filter(b => values[b]).map(b => `<i title="${e(b)}: ${values[b]} disparo(s)" style="height:${(values[b]/total)*h}px;background:${colorFor(b)}"></i>`).join('');
+          return `<div title="${formatYM(ym)}: ${total} disparo(s)"><b>${total}</b><span class="mo-stack" style="height:${h}px">${segments}</span><span>${lbl}/${y.slice(2)}</span></div>`;
         }).join('')}
       </div>
+      <div class="mo-legend">${brandList.map(b=>`<span><i style="background:${colorFor(b)}"></i>${e(b)}</span>`).join('')}</div>
     </div>
   `;
 }
@@ -2429,6 +2482,7 @@ function nextBox(rs) {
 function opsIcon(name) {
   const paths = {
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     calendarClock: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h13"/><circle cx="17" cy="16" r="3"/><path d="M17 14.5v1.7l1.1.7"/>',
     calendarCheck: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/>',
@@ -2449,6 +2503,7 @@ function headingIcon(name) {
     calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
   };
   return `<span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${paths[name] || paths.chart}</svg></span>`;
@@ -2473,6 +2528,35 @@ function matchesOpsAlert(r, key) {
 
 function opsAlertLabel(key) {
   return ({ 'no-end':'Campanhas sem data de encerramento', next:'Próximas ativações (7 dias)', 'no-owner':'Jornadas sem responsável', overdue:'Datas vencidas' })[key] || 'Atenção operacional';
+}
+
+function auxiliaryTools(rs, includeOps = false) {
+  const keys = ['no-end', 'next', 'no-owner', 'overdue'];
+  const total = keys.reduce((n, key) => n + rs.filter(r => matchesOpsAlert(r, key)).length, 0);
+  return `<div class="aux-tools" aria-label="Informações auxiliares">
+    ${includeOps ? `<button type="button" class="aux-tool" data-open-ops title="Atenção operacional" aria-label="Abrir atenção operacional">${opsIcon('bell')}${total ? `<span class="aux-tool-count">${total > 99 ? '99+' : total}</span>` : ''}</button>` : ''}
+    <button type="button" class="aux-tool aux-tool-sprint" data-sp-modal title="Abrir resumo da Sprint atual · ${e(spLabel(spCurrent()))}" aria-label="Abrir resumo da Sprint atual ${e(spLabel(spCurrent()))}">${opsIcon('calendar')}</button>
+  </div>`;
+}
+
+function openSprintModal() {
+  const modal = document.getElementById('modalForm');
+  const n = spCurrent();
+  const items = SP_DATA.filter(i => Number(i.sprintN) === n);
+  document.getElementById('modalFormContent').innerHTML = `
+    <div class="aux-modal-head"><h3>${headingIcon('calendar')} ${e(spLabel(n))} · Resumo da Sprint</h3><button type="button" data-close-modal aria-label="Fechar">✕</button></div>
+    ${spCapacityCard(SP_DATA, n, false)}
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" data-close-modal>Fechar</button><button type="button" class="p" data-sp-open>Ver detalhes da Sprint</button></div>`;
+  modal.classList.add('open');
+}
+
+function openOpsModal() {
+  const modal = document.getElementById('modalForm');
+  document.getElementById('modalFormContent').innerHTML = `
+    <div class="aux-modal-head"><h3>${headingIcon('bell')} Atenção Operacional</h3><button type="button" data-close-modal aria-label="Fechar">✕</button></div>
+    ${attentionOps(scope())}
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="p" data-close-modal>Fechar</button></div>`;
+  modal.classList.add('open');
 }
 
 function attentionOps(rs) {
@@ -2504,54 +2588,41 @@ function attentionOps(rs) {
 }
 
 function funnelDiagram(rs, squadName) {
-  const stages = getSquadFunnelStages(squadName);
-  const editBtnHtml = `<button type="button" data-edit-funnel="${e(squadName)}" style="font-size:11px;padding:2px 7px">✎ Etapas</button>`;
-
-  if (!stages) {
-    const customStages = cnt(rs, r => r.etapaNorm || 'Leads');
-    const widths = ['100%', '88%', '76%', '64%', '54%'];
-    const bgs = [
-      'linear-gradient(90deg, #241145, #4c1d95)',
-      'linear-gradient(90deg, #4c1d95, #6d28d9)',
-      'linear-gradient(90deg, #5b21b6, #7c3aed)',
-      'linear-gradient(90deg, #6d28d9, #8b5cf6)',
-      'linear-gradient(90deg, #0f766e, #16a34a)'
-    ];
-    return `
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
-          <h3 class="card-title" style="margin:0">${headingIcon("funnel")}<span>Etapas do Funil (${e(squadName)})</span></h3>
-          ${editBtnHtml}
-        </div>
-        <div class="funnel-wrap">
-          ${customStages.length ? customStages.map(([stName, count], idx) => `
-            <div class="funnel-stage" style="width:${widths[idx % widths.length]};background:${bgs[idx % bgs.length]}">
-              <div>${idx + 1}. ${e(stName)}<small>Etapa cadastrada</small></div>
-              <b style="font-size:15px">${count}</b>
-            </div>
-          `).join('') : '<span class="sub">Cadastre registros ou clique em "✎ Etapas" para definir o funil.</span>'}
-        </div>
-      </div>
-    `;
-  }
-
+  const definitions = {
+    'Graduação': [
+      { key:'Leads', desc:'Captação e geração de interessados', color:'#4c1d95' },
+      { key:'PDP', desc:'Pendente de prova', color:'#5b21b6' },
+      { key:'PDM', desc:'Pendente de matrícula', color:'#6d28d9' },
+      { key:'PDA', desc:'Pendente de aceite', color:'#7c3aed' }
+    ],
+    'Pós-Graduação': [
+      { key:'Leads', desc:'Captação e geração de interessados', color:'#4c1d95' },
+      { key:'PMA', desc:'Inscrição e pagamento', color:'#0f766e' }
+    ]
+  };
+  const stages = definitions[squadName] || null;
+  const normalizeStageForCount = (record) => {
+    const raw = String(record.etapaNorm || record.etapa || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+    if (/\bPDP\b|PENDENTE\s+DE\s+PROVA/.test(raw)) return 'PDP';
+    if (/\bPDM\b|PENDENTE\s+DE\s+MATRICULA/.test(raw)) return 'PDM';
+    if (/\bPDA\b|PENDENTE\s+DE\s+ACEITE/.test(raw)) return 'PDA';
+    if (/\bPMA\b/.test(raw)) return 'PMA';
+    if (/^LEAD(S)?$/.test(raw) || /CAPTACAO|GERACAO\s+DE\s+INTERESSADOS/.test(raw)) return 'Leads';
+    return raw;
+  };
   return `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px">
-        <h3 class="card-title" style="margin:0">${headingIcon("funnel")}<span>Funil ${e(squadName)} (${stages.map(s => e(s.key)).join(' → ')})</span></h3>
-        ${editBtnHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <div><h3 class="card-title" style="margin:0">${headingIcon("funnel")}<span>Jornadas por etapa do funil</span></h3>
+        <div class="sub" style="margin-top:3px">${e(squadName)} · quantidade de jornadas por etapa</div></div>
       </div>
-      <div class="funnel-wrap">
-        ${stages.map(st => {
-          const count = rs.filter(r => r.etapaNorm === st.key).length;
-          return `
-            <div class="funnel-stage" style="width:${st.width};background:${st.bg}">
-              <div>${st.label}<small>${st.desc}</small></div>
-              <b style="font-size:15px">${count}</b>
-            </div>
-          `;
-        }).join('')}
-      </div>
+      ${!stages ? `<div class="sub" style="margin:8px 0 2px">Etapas do funil de Medicina: a confirmar.</div>` : `
+        <div class="funnel-summary-grid">
+          ${stages.map(st => {
+            const count = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === st.key).length;
+            return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div></div>`;
+          }).join('')}
+        </div>`}
     </div>
   `;
 }
@@ -2640,11 +2711,11 @@ function pOv() {
   const rs = scope();
   return `
     <div class="g">
+      ${auxiliaryTools(rs, false)}
       ${kpis(rs)}
       <div class="g c2">
         ${squadCmp(rs)}
         ${statusPie(rs, 'Distribuição por status')}
-        ${sprintCard(null)}
         ${bars('Distribuição por marca', cnt(rs, r => r.marca), 'marca')}
         ${bars('Canais', cnt(rs, r => r.ch), 'ch')}
         ${months(rs)}
@@ -2661,6 +2732,7 @@ function pSq() {
   const isCustomTab = CUSTOM_SQUADS.includes(squadName);
   return `
     <div class="g">
+      ${auxiliaryTools(rs, true)}
       ${isCustomTab ? `
         <div style="display:flex;justify-content:flex-end">
           <button type="button" class="danger" data-del-tab="${e(squadName)}" style="font-size:11.5px">🗑 Excluir esta squad personalizada</button>
@@ -2669,8 +2741,6 @@ function pSq() {
       ${kpis(rs)}
       <div class="g c2">
         ${funnelDiagram(rs, squadName)}
-        ${attentionOps(rs)}
-        ${sprintCard(squadName)}
         ${bars('Marcas (' + squadName + ')', cnt(rs, r => r.marca), 'marca')}
         ${statusPie(rs, 'Distribuição por status das ações')}
         ${bars('Canais utilizados', cnt(rs, r => r.ch), 'ch')}
@@ -2704,14 +2774,12 @@ function openRec(k) {
     ['Link da campanha', r.link],
     ['Público', r.pub],
     ['Objetivo', r.obj],
-    ['Volumetria', r.volNum ? r.volNum.toLocaleString('pt-BR') : r.vol],
-    ['Status', r.sc],
+        ['Status', r.sc],
     ['Ativação', r.iniS],
     ['Encerramento', r.fimS],
     ['Canais', r.canais],
     ['Responsável', r.resp],
-    ['Prioridade', r.prio],
-    ['Taxonomia / Nome técnico', r.tax],
+        ['Taxonomia / Nome técnico', r.tax],
     ['Horário', r.hora],
     ['Observações', r.obs],
     ['Última alteração', r.updatedAt ? `${fdt(r.updatedAt)} · ${shortUser(r.updatedBy)}` : '']
@@ -2731,21 +2799,6 @@ function openRec(k) {
     <div style="margin:5px 0 8px">${pill(r.sc)} <span class="sub">${e(r.squad)} · ${brandBadge(r.marca)} · ${e(r.etapaNorm)}</span></div>
     ${r.fl.map(x => `<div class="warn">⚠ ${e(x)}</div>`).join('')}
 
-    <div class="qa-box" style="margin-top:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:11px;text-transform:uppercase;color:var(--mu)">Checklist de Produção / QA</b>
-        <span style="font-size:11.5px;font-weight:700;color:${done === total ? 'var(--gr)' : 'var(--bl)'}">${done}/${total} concluídos</span>
-      </div>
-      <div class="qa-list">
-        ${QA_ITEMS.map(it => `
-          <label class="qa-item">
-            <input type="checkbox" data-dr-qa="${r.uid}" data-qa-key="${it.key}" ${r.qa && r.qa[it.key] ? 'checked' : ''}>
-            <span>${it.label}</span>
-          </label>
-        `).join('')}
-      </div>
-    </div>
-
     <dl>
       ${L.map(([a, b]) => `
         <dt>${a}</dt>
@@ -2764,8 +2817,8 @@ function openRec(k) {
 
 function dr(h) {
   const d = document.getElementById('dr');
-  d.innerHTML = h;
-  d.style.display = 'block';
+  d.innerHTML = `<div class="detail-modal">${h}</div>`;
+  d.style.display = 'flex';
 }
 
 function closeDr() {
@@ -2801,13 +2854,13 @@ function openForm(uid = null, isDuplicate = false) {
     id: '',
     nome: '',
     pub: '',
-    obj: 'Captação / Matrícula',
+    obj: 'Lead',
     vol: '',
     link: '',
     st: 'Ativa',
     iniS: fd(T0),
     fimS: '',
-    canais: 'E-mail, WhatsApp',
+    canais: 'E-mail',
     etapa: 'Leads',
     obs: '',
     resp: '',
@@ -2834,13 +2887,15 @@ function openForm(uid = null, isDuplicate = false) {
   const fimIso = brToIso(data.fimS);
   const allSquads = getAllSquads();
   const allBrands = [...new Set(['Anhanguera', 'Unopar', 'Pitágoras', 'Ampli', 'Unime', 'Uniderp', 'UNIC', ...uniq(r => r.marca).filter(m => m !== NI)])];
+  const selectedActionType = data.kind === 'A' ? 'A' : ((data.journeyType === 'nonconventional' || (data.journeyType == null && fimIso)) ? 'JN' : 'JC');
+  const selectedBrand = normalizeBrand(data.marca);
 
   const modal = document.getElementById('modalForm');
   document.getElementById('modalFormContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <div>
         <h2 style="margin:0">${isDuplicate ? 'Duplicar Registro' : existing ? 'Editar Registro' : 'Novo Registro de CRM'}</h2>
-        <div class="sub" style="margin:2px 0 0">Edite qualquer campo ou digite uma nova Marca livremente</div>
+        <div class="sub" style="margin:2px 0 0">Preencha os dados da jornada ou campanha</div>
       </div>
       <button type="button" data-close-modal>✕</button>
     </div>
@@ -2848,8 +2903,22 @@ function openForm(uid = null, isDuplicate = false) {
     <form id="recForm" class="fgrid">
       <input type="hidden" name="uid" value="${e(data.uid)}">
 
+      <div class="fgroup">
+        <label>Tipo de Ação *</label>
+        <select name="kind" id="fKindInput">
+          <option value="JC" ${selectedActionType === 'JC' ? 'selected' : ''}>Jornada Convencional</option>
+          <option value="JN" ${selectedActionType === 'JN' ? 'selected' : ''}>Jornada Não Convencional</option>
+          <option value="A" ${selectedActionType === 'A' ? 'selected' : ''}>Disparos Pontuais</option>
+        </select>
+      </div>
+
       <div class="fgroup full">
-        <label>Link da Jornada / Campanha (Insider / Briefing)</label>
+        <label>Taxonomia / Nome técnico</label>
+        <input type="text" name="tax" value="${e(data.tax || '')}" placeholder="Ex: anhanguerabr_4720_flx_...">
+      </div>
+
+      <div class="fgroup full">
+        <label>Link da Jornada / Campanha</label>
         <div style="display:flex;gap:6px">
           <input type="text" id="fLinkInput" name="link" value="${e(data.link)}" placeholder="https://..." style="flex:1">
           <button type="button" id="btnTestLink" title="Abrir o link em outra janela">Testar link ↗</button>
@@ -2875,15 +2944,16 @@ function openForm(uid = null, isDuplicate = false) {
 
       <div class="fgroup">
         <label>Marca *</label>
-        <input type="text" name="marca" list="marcasList" value="${e(normalizeBrand(data.marca))}" required placeholder="Ex: Anhanguera, Unopar">
-        <datalist id="marcasList">
-          ${allBrands.map(m => `<option value="${e(m)}">`).join('')}
-        </datalist>
+        <select name="marca" required>
+          <option value="">Selecione uma marca</option>
+          ${allBrands.map(m => `<option value="${e(m)}" ${selectedBrand === m ? 'selected' : ''}>${e(m)}</option>`).join('')}
+          ${selectedBrand && !allBrands.includes(selectedBrand) ? `<option value="${e(selectedBrand)}" selected>${e(selectedBrand)} (valor anterior)</option>` : ''}
+        </select>
       </div>
 
       <div class="fgroup">
         <label>ID *</label>
-        <input type="text" id="fIdInput" name="id" value="${e(data.id)}" required placeholder="Ex: 5241 ou POS-012">
+        <input type="text" id="fIdInput" name="id" value="${e(data.id)}" required placeholder="Ex: 5241 ou 83920">
       </div>
 
       <div class="fgroup">
@@ -2896,24 +2966,11 @@ function openForm(uid = null, isDuplicate = false) {
       </div>
 
       <div class="fgroup">
-        <label>Tipo de Ação *</label>
-        <select name="kind">
-          <option value="J" ${data.kind === 'J' ? 'selected' : ''}>Jornada Contínua</option>
-          <option value="A" ${data.kind === 'A' ? 'selected' : ''}>Ação Pontual / Disparo</option>
-        </select>
-      </div>
-
-      <div class="fgroup">
         <label>Status *</label>
-        <input type="text" name="st" list="statusList" value="${e(data.st || 'Ativa')}" required placeholder="Ex: Ativa, Planejada, Concluída">
-        <datalist id="statusList">
-          <option value="Ativa">
-          <option value="Planejada">
-          <option value="Concluída">
-          <option value="Inativa">
-          <option value="Sunset">
-          <option value="Impedida">
-        </datalist>
+        <select name="st" required>
+          ${['Ativa','Planejada','Concluída','Inativa','Sunset','Impedida'].map(v => `<option value="${v}" ${String(data.st || 'Ativa') === v ? 'selected' : ''}>${v}</option>`).join('')}
+          ${data.st && !['Ativa','Planejada','Concluída','Inativa','Sunset','Impedida'].includes(data.st) ? `<option value="${e(data.st)}" selected>${e(data.st)} (valor anterior)</option>` : ''}
+        </select>
       </div>
 
       <div class="fgroup full">
@@ -2923,19 +2980,10 @@ function openForm(uid = null, isDuplicate = false) {
 
       <div class="fgroup">
         <label>Objetivo *</label>
-        <input type="text" name="obj" list="objList" value="${e(data.obj)}" placeholder="Ex: Matrícula / Conversão">
-        <datalist id="objList">
-          <option value="Captação / Inscrição">
-          <option value="Matrícula / Conversão">
-          <option value="Engajamento / Nutrição">
-          <option value="Reativação">
-          <option value="Retenção / Rematrícula">
-        </datalist>
-      </div>
-
-      <div class="fgroup">
-        <label>Volumetria (nº de leads) *</label>
-        <input type="number" name="vol" min="0" step="1" value="${parseVol(data.vol) || ''}" placeholder="Ex: 45000">
+        <select name="obj" required>
+          ${['Lead','Inscrição','Prova','Aceite','Matrícula'].map(v => `<option value="${v}" ${String(data.obj || '') === v ? 'selected' : ''}>${v}</option>`).join('')}
+          ${data.obj && !['Lead','Inscrição','Prova','Aceite','Matrícula'].includes(data.obj) ? `<option value="${e(data.obj)}" selected>${e(data.obj)} (valor anterior)</option>` : ''}
+        </select>
       </div>
 
       <div class="fgroup">
@@ -2943,75 +2991,47 @@ function openForm(uid = null, isDuplicate = false) {
         <input type="date" name="iniDate" value="${iniIso}">
       </div>
 
-      <div class="fgroup">
+      <div class="fgroup" id="fimDateGroup" style="${selectedActionType === 'JC' ? 'display:none' : ''}">
         <label>Data de Encerramento (opcional)</label>
         <input type="date" name="fimDate" value="${fimIso}">
       </div>
 
       <div class="fgroup">
         <label>Canais</label>
-        <input type="text" name="canais" list="canaisList" value="${e(data.canais)}" placeholder="Ex: E-mail, WhatsApp, Web Push">
-        <datalist id="canaisList">
-          <option value="E-mail">
-          <option value="WhatsApp">
-          <option value="Push">
-          <option value="SMS">
-          <option value="Multicanal">
-          <option value="E-mail, WhatsApp">
-          <option value="E-mail, WhatsApp, Web Push">
-        </datalist>
+        <select name="canais">
+          ${['E-mail','WhatsApp','SMS','Webpush'].map(v => `<option value="${v}" ${String(data.canais || '').toLowerCase() === v.toLowerCase() ? 'selected' : ''}>${v}</option>`).join('')}
+          ${data.canais && !['E-mail','WhatsApp','SMS','Webpush'].some(v => v.toLowerCase() === String(data.canais).toLowerCase()) ? `<option value="${e(data.canais)}" selected>${e(data.canais)} (valor anterior)</option>` : ''}
+        </select>
       </div>
 
       <div class="fgroup">
         <label>Etapa do Funil *</label>
-        <input type="text" name="etapa" id="fEtapaInput" list="etapaList" value="${e(normalizeFunnelStage(data.squad, data.etapa))}" placeholder="Ex: Leads, PDP, PDM, PDA, Matriculado, PMA">
-        <datalist id="etapaList">
-          ${getFunnelSuggestionsHtml(data.squad)}
-        </datalist>
+        <select name="etapa" id="fEtapaInput" required>
+          ${['Leads','PDP','PDM','PDA','PMA'].map(v => `<option value="${v}" ${String(normalizeFunnelStage(data.squad, data.etapa) || 'Leads').toUpperCase() === v ? 'selected' : ''}>${v}</option>`).join('')}
+          ${data.etapa && !['Leads','PDP','PDM','PDA','PMA'].includes(String(data.etapa).trim()) ? `<option value="${e(data.etapa)}" selected>${e(data.etapa)} (valor anterior)</option>` : ''}
+        </select>
       </div>
 
-      <div class="qa-box full">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <label style="font-size:11.5px;font-weight:700;color:var(--tx)">Checklist de Entrega / QA</label>
-          <button type="button" id="btnCheckAllQa" style="font-size:11px;padding:2px 7px">Marcar todos</button>
+      ${existing && !isDuplicate ? `
+        <div class="qa-box full" style="border-color:#3b6cf045">
+          <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--tx);cursor:pointer">
+            <input type="checkbox" name="hasUpdate" ${data.hasUpdate ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--bl)">
+            <span>🔄 Sinalizar atualização recente nesta jornada</span>
+          </label>
+          <div class="fgroup" style="margin-top:6px">
+            <label>O que foi atualizado? (Ex: Nova régua D+5, troca de oferta, ajuste de público)</label>
+            <input type="text" name="updNote" value="${e(data.updNote || '')}" placeholder="Descreva rapidamente a atualização feita na jornada...">
+          </div>
         </div>
-        <div class="qa-list">
-          ${QA_ITEMS.map(it => `
-            <label class="qa-item">
-              <input type="checkbox" name="qa_${it.key}" ${data.qa && data.qa[it.key] ? 'checked' : ''}>
-              <span>${it.label}</span>
-            </label>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="qa-box full" style="border-color:#3b6cf045">
-        <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--tx);cursor:pointer">
-          <input type="checkbox" name="hasUpdate" ${data.hasUpdate ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--bl)">
-          <span>🔄 Sinalizar atualização recente nesta jornada</span>
-        </label>
-        <div class="fgroup" style="margin-top:6px">
-          <label>O que foi atualizado? (Ex: Nova régua D+5, troca de oferta, ajuste de público)</label>
-          <input type="text" name="updNote" value="${e(data.updNote || '')}" placeholder="Descreva rapidamente a atualização feita na jornada...">
-        </div>
-      </div>
-
+      ` : ''}
       <div class="fgroup">
         <label>Responsável</label>
         <input type="text" name="resp" list="respListForm" value="${e(data.resp || '')}" placeholder="Ex: Paula">
         <datalist id="respListForm">${uniq(r => r.resp).map(x => `<option value="${e(x)}">`).join('')}</datalist>
       </div>
       <div class="fgroup">
-        <label>Prioridade</label>
-        <select name="prio">${['', ...PRIO_OPTS].map(o => `<option value="${o}"${(data.prio || '') === o ? ' selected' : ''}>${o || '—'}</option>`).join('')}</select>
-      </div>
-      <div class="fgroup">
         <label>Horário (ações pontuais)</label>
         <input type="text" name="hora" value="${e(data.hora || '')}" placeholder="Ex: 17h00">
-      </div>
-      <div class="fgroup">
-        <label>Taxonomia / Nome técnico</label>
-        <input type="text" name="tax" value="${e(data.tax || '')}" placeholder="Ex: anhanguerabr_4720_flx_...">
       </div>
       <div class="fgroup full">
         <label>Observações</label>
@@ -3113,7 +3133,9 @@ function saveRecordFromForm(form) {
   const idVal = (fdObj.get('id') || '').trim();
   const rawNameVal = (fdObj.get('nome') || '').trim();
   const standardName = formatStandardName(idVal, rawNameVal);
-  const kind = fdObj.get('kind') === 'A' ? 'A' : 'J';
+  const selectedKind = fdObj.get('kind') || 'JC';
+  const kind = selectedKind === 'A' ? 'A' : 'J';
+  const journeyType = selectedKind === 'JN' ? 'nonconventional' : 'conventional';
   const squadVal = normalizeSquad(fdObj.get('squad') || 'Graduação');
 
   if (!BASE_SQUADS.includes(squadVal) && !CUSTOM_SQUADS.includes(squadVal)) {
@@ -3121,10 +3143,7 @@ function saveRecordFromForm(form) {
     saveCustomSquads();
   }
 
-  const qa = {};
-  QA_ITEMS.forEach(it => {
-    qa[it.key] = fdObj.get('qa_' + it.key) === 'on';
-  });
+  const qa = uid ? { ...(RAW.find(x => x.uid === uid)?.qa || {}) } : {};
 
   const payload = {
     uid: uid || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
@@ -3134,11 +3153,12 @@ function saveRecordFromForm(form) {
     id: idVal,
     nome: standardName,
     kind,
-    tipo: kind === 'A' ? 'Ação pontual' : 'Jornada',
+    journeyType: kind === 'A' ? '' : journeyType,
+    tipo: kind === 'A' ? 'Disparos Pontuais' : 'Jornada',
     st: (fdObj.get('st') || 'Ativa').trim(),
     pub: (fdObj.get('pub') || '').trim(),
     obj: (fdObj.get('obj') || '').trim(),
-    vol: String(fdObj.get('vol') || '').trim(),
+    vol: uid ? (RAW.find(x => x.uid === uid)?.vol || '') : '',
     link: (fdObj.get('link') || '').trim(),
     iniS: isoToBr(fdObj.get('iniDate')),
     fimS: isoToBr(fdObj.get('fimDate')),
@@ -3200,7 +3220,7 @@ function renderActiveFilterTags() {
     <div class="fb fbtags" style="margin-top:0">
       <span class="sub" style="margin:0;font-size:11.5px">Filtros ativos:</span>
       ${entries.map(([k, v]) => {
-        const displayVal = k === 'kind' ? (v === 'J' ? 'Jornada' : 'Ação pontual')
+        const displayVal = k === 'kind' ? (v === 'J' ? 'Jornada' : 'Disparos Pontuais')
           : k === 'flag' ? 'Sim'
           : k === 'spr' ? spLabel(+v) + ' · ' + spRangeTxt(+v)
           : (k === 'from' || k === 'to') ? isoToBr(v)
@@ -3283,7 +3303,6 @@ function __render0() {
     <div class="top-bar">
       <h2>${e(V[view])}</h2>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-        ${sprintCornerInfo()}
         <button data-present title="Tela limpa para reunião, com opção de PDF em paisagem">🖥 Exportar apresentação</button>
         <button data-new-tab>+ Nova squad</button>
         <button class="p" data-new>+ Novo registro</button>
@@ -3303,6 +3322,8 @@ document.addEventListener('click', ev => {
   let x;
 
   if (t.matches('[data-ext-link]')) return;
+  if (q('[data-open-ops]')) return openOpsModal();
+  if (q('[data-sp-modal]')) return openSprintModal();
   if (x = q('[data-ops-alert]')) {
     OPS_ALERT_FILTER = x.dataset.opsAlert || '';
     S.p = 0;
@@ -3591,6 +3612,15 @@ document.addEventListener('change', ev => {
     };
     r.readAsText(t.files[0]);
     t.value = '';
+  }
+});
+
+document.addEventListener('change', ev => {
+  if (ev.target && ev.target.id === 'fKindInput') {
+    const dateGroup = document.getElementById('fimDateGroup');
+    const needsEndDate = ev.target.value === 'A' || ev.target.value === 'JN';
+    if (dateGroup) dateGroup.style.display = needsEndDate ? '' : 'none';
+    if (!needsEndDate) { const date = document.querySelector('#recForm [name="fimDate"]'); if (date) date.value = ''; }
   }
 });
 
@@ -4002,15 +4032,6 @@ function spStrip(sqName) {
   </div>`;
 }
 
-function sprintCornerInfo() {
-  if (view === 'sp') return '';
-  const n = f.spr ? +f.spr : spCurrent();
-  const pr = spProgress(n);
-  const state = pr.state === 'now' ? 'Em andamento' : pr.state === 'future' ? 'Ainda não começou' : 'Encerrada';
-  return `<button type="button" class="sprint-corner" data-sp-open title="Abrir acompanhamento de sprints">
-    ${headingIcon('calendar')}<span><b>${n === spCurrent() ? 'Sprint atual' : 'Sprint selecionada'} · ${e(spLabel(n))}</b> · ${e(spRangeTxt(n))}</span><span>· ${state}</span>
-  </button>`;
-}
 
 function sprintCard(sqName) {
   const n = f.spr ? +f.spr : spCurrent();
@@ -4264,6 +4285,15 @@ document.addEventListener('change', ev => {
   SP.form.recs = [...set];
   const c = document.getElementById('spRecCnt'); if (c) c.textContent = SP.form.recs.length + ' vinculada(s)';
 });
+document.addEventListener('change', ev => {
+  if (ev.target && ev.target.id === 'fKindInput') {
+    const dateGroup = document.getElementById('fimDateGroup');
+    const needsEndDate = ev.target.value === 'A' || ev.target.value === 'JN';
+    if (dateGroup) dateGroup.style.display = needsEndDate ? '' : 'none';
+    if (!needsEndDate) { const date = document.querySelector('#recForm [name="fimDate"]'); if (date) date.value = ''; }
+  }
+});
+
 document.addEventListener('input', ev => {
   const t = ev.target;
   if ((t.id === 'spRecQ' || t.id === 'spfNome') && SP.form) { const l = document.getElementById('spRecList'); if (l) l.innerHTML = spRecListHTML(); return; }
