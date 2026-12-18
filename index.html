@@ -148,6 +148,29 @@
       text-transform: uppercase;
       letter-spacing: .04em;
     }
+    .card-title {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      min-width:0;
+    }
+    .card-title .heading-icon {
+      width:15px;
+      height:15px;
+      flex:none;
+      color:var(--bl);
+      opacity:.9;
+    }
+    .card-title .heading-icon svg {
+      display:block;
+      width:15px;
+      height:15px;
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
 
     /* Cards Executivos Principais — Visual Refinado Cogna */
     .ecard {
@@ -1663,7 +1686,7 @@ function volumeCard(rs) {
 
 const bars = (t, l, key) => {
   const mx = l.length ? l[0][1] : 1;
-  return `<div class="card"><h3>${t}</h3>${l.slice(0, 8).map(([k, n]) => {
+  return `<div class="card">${cardHeading(key === 'marca' ? "tags" : key === 'ch' ? "radio" : key === 'sc' ? "activity" : "chart", t)}${l.slice(0, 8).map(([k, n]) => {
     const bStyle = key === 'marca' ? getBrandStyle(k) : null;
     const barFill = bStyle ? `background:${bStyle.bg}` : '';
     const labelStyle = bStyle ? `style="color:${bStyle.text};font-weight:700"` : '';
@@ -2210,7 +2233,7 @@ function squadCmp(rs) {
   const allSq = getAllSquads();
   return `
     <div class="card">
-      <h3>Comparativo entre Squads</h3>
+      ${cardHeading("users", "Comparativo entre Squads")}
       ${allSq.map(s => {
         const x = rs.filter(r => r.squad == s);
         const j = x.filter(r => r.kind == 'J').length;
@@ -2243,12 +2266,12 @@ function months(rs) {
   });
   const list = Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
   if (!list.length) {
-    return `<div class="card"><h3>Ativações por mês</h3><span class="sub">Sem datas válidas cadastradas.</span></div>`;
+    return `<div class="card">${cardHeading("calendar", "Ativações por mês")}<span class="sub">Sem datas válidas cadastradas.</span></div>`;
   }
   const mx = Math.max(1, ...list.map(([, v]) => v));
   return `
     <div class="card">
-      <h3>Ativações por mês</h3>
+      ${cardHeading("calendar", "Ativações por mês")}
       <div class="mo">
         ${list.map(([ym, n]) => {
           const [y, mm] = ym.split('-');
@@ -2267,7 +2290,7 @@ function nextBox(rs) {
     .slice(0, 5);
   return `
     <div class="card">
-      <h3>Próximas ações (a partir de hoje)</h3>
+      ${cardHeading("list", "Próximas ações (a partir de hoje)")}
       ${n.map(r => `
         <div data-k="${r.k}" style="cursor:pointer;padding:4px 0;border-bottom:1px solid var(--bd);font-size:12px">
           <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
@@ -2290,6 +2313,25 @@ function opsIcon(name) {
     calendarX: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18m5 2 4 4m0-4-4 4" transform="translate(-1 0)"/><path d="m14 14 4 4m0-4-4 4"/>'
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.bell}</svg>`;
+}
+
+function headingIcon(name) {
+  const paths = {
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    funnel: '<path d="M4 5h16l-6.5 7.5v5l-3 1.5v-6.5L4 5z"/>',
+    chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/>',
+    tags: '<path d="M20.59 13.41 11 3.83V3H4v7h.83l9.58 9.59a2 2 0 0 0 2.83 0l3.35-3.35a2 2 0 0 0 0-2.83Z"/><circle cx="7.5" cy="6.5" r=".5"/>',
+    activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    radio: '<path d="M4 20h16"/><path d="M6 16a8 8 0 0 1 12 0"/><path d="M9 13a4 4 0 0 1 6 0"/><path d="M12 10h.01"/><path d="m5 4 14 4"/>',
+    calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
+  };
+  return `<span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${paths[name] || paths.chart}</svg></span>`;
+}
+
+function cardHeading(icon, label) {
+  return `<h3 class="card-title">${headingIcon(icon)}<span>${label}</span></h3>`;
 }
 
 function matchesOpsAlert(r, key) {
@@ -2320,7 +2362,7 @@ function attentionOps(rs) {
   return `
     <div class="card ops-card">
       <div class="ops-head">
-        <h3 class="ops-title">${opsIcon('bell')} Atenção operacional</h3>
+        <h3 class="ops-title card-title">${headingIcon('bell')} <span>Atenção operacional</span></h3>
         <span class="ops-total">${total} ocorrências</span>
       </div>
       <div class="ops-list">
@@ -2354,7 +2396,7 @@ function funnelDiagram(rs, squadName) {
     return `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
-          <h3 style="margin:0">Etapas do Funil (${e(squadName)})</h3>
+          <h3 class="card-title" style="margin:0">${headingIcon("funnel")}<span>Etapas do Funil (${e(squadName)})</span></h3>
           ${editBtnHtml}
         </div>
         <div class="funnel-wrap">
@@ -2372,7 +2414,7 @@ function funnelDiagram(rs, squadName) {
   return `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px">
-        <h3 style="margin:0">Funil ${e(squadName)} (${stages.map(s => e(s.key)).join(' → ')})</h3>
+        <h3 class="card-title" style="margin:0">${headingIcon("funnel")}<span>Funil ${e(squadName)} (${stages.map(s => e(s.key)).join(' → ')})</span></h3>
         ${editBtnHtml}
       </div>
       <div class="funnel-wrap">
@@ -2422,7 +2464,7 @@ function calendarBox(rs, allowToggle = false) {
             <b style="text-transform:capitalize;min-width:130px;text-align:center;font-size:13px">${cal.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b>
             <button data-cm="1">Próximo ›</button>
           </div>
-          <span class="sub" style="margin:0">Calendário de disparos e ativações</span>
+          <span class="sub" style="margin:0;display:inline-flex;align-items:center;gap:5px">${headingIcon('calendar')} Calendário de disparos e ativações</span>
         </div>
         <div class="cal">
           ${dows.map(x => `<div class="h">${x}</div>`).join('')}
@@ -2504,7 +2546,6 @@ function pSq() {
       ${kpis(rs)}
       <div class="g c2">
         ${funnelDiagram(rs, squadName)}
-        ${volumeCard(rs)}
         ${attentionOps(rs)}
         ${bars('Marcas (' + squadName + ')', cnt(rs, r => r.marca), 'marca')}
         ${bars('Status das ações', cnt(rs, r => r.sc), 'sc')}
