@@ -232,8 +232,11 @@
     .sprint-corner .heading-icon { width:14px;height:14px;color:var(--bl); }
     .sprint-corner .heading-icon svg { width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
     .sprint-corner b { color:var(--tx); }
-    .aux-tool-sprint { position:relative;display:grid;place-items:center; }
-    .aux-tool-sprint::after { content:'';position:absolute;inset:-3px;border:1px solid color-mix(in srgb,var(--bl) 55%,transparent);border-radius:12px;animation:sprintPulse 1.8s ease-out infinite;pointer-events:none; }
+    .aux-tool.aux-tool-sprint { position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:112px;height:38px;padding:0 14px;color:#fff;border:1px solid #6d28d9;background:linear-gradient(135deg,#7c3aed,#5b21b6);font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(91,33,182,.22); }
+    .aux-tool-sprint svg { color:#fff;width:17px;height:17px; }
+    .aux-tool-sprint span { color:#fff; }
+    .aux-tool.aux-tool-sprint:hover { color:#fff;border-color:#4c1d95;background:linear-gradient(135deg,#6d28d9,#4c1d95); }
+    .aux-tool-sprint::after { content:'';position:absolute;inset:-3px;border:1px solid color-mix(in srgb,var(--bl) 68%,transparent);border-radius:12px;animation:sprintPulse 1.8s ease-out infinite;pointer-events:none; }
     @keyframes sprintPulse { 0%{transform:scale(.96);opacity:.8} 75%,100%{transform:scale(1.18);opacity:0} }
     @media(prefers-reduced-motion:reduce){.aux-tool-sprint::after{animation:none}}
     .sprint-card { min-height:100%; }
@@ -2535,7 +2538,6 @@ function auxiliaryTools(rs, includeOps = false) {
   const total = keys.reduce((n, key) => n + rs.filter(r => matchesOpsAlert(r, key)).length, 0);
   return `<div class="aux-tools" aria-label="Informações auxiliares">
     ${includeOps ? `<button type="button" class="aux-tool" data-open-ops title="Atenção operacional" aria-label="Abrir atenção operacional">${opsIcon('bell')}${total ? `<span class="aux-tool-count">${total > 99 ? '99+' : total}</span>` : ''}</button>` : ''}
-    <button type="button" class="aux-tool aux-tool-sprint" data-sp-modal title="Abrir resumo da Sprint atual · ${e(spLabel(spCurrent()))}" aria-label="Abrir resumo da Sprint atual ${e(spLabel(spCurrent()))}">${opsIcon('calendar')}</button>
   </div>`;
 }
 
@@ -2711,7 +2713,6 @@ function pOv() {
   const rs = scope();
   return `
     <div class="g">
-      ${auxiliaryTools(rs, false)}
       ${kpis(rs)}
       <div class="g c2">
         ${squadCmp(rs)}
@@ -2732,7 +2733,6 @@ function pSq() {
   const isCustomTab = CUSTOM_SQUADS.includes(squadName);
   return `
     <div class="g">
-      ${auxiliaryTools(rs, true)}
       ${isCustomTab ? `
         <div style="display:flex;justify-content:flex-end">
           <button type="button" class="danger" data-del-tab="${e(squadName)}" style="font-size:11.5px">🗑 Excluir esta squad personalizada</button>
@@ -3301,7 +3301,10 @@ function __render0() {
 
   document.getElementById('app').innerHTML = `
     <div class="top-bar">
-      <h2>${e(V[view])}</h2>
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap">
+        <h2 style="margin:0">${e(V[view])}</h2>
+        ${view !== 'sp' ? `<button type="button" class="aux-tool aux-tool-sprint" data-sp-modal title="Abrir resumo da Sprint atual · ${e(spLabel(spCurrent()))}" aria-label="Abrir resumo da Sprint atual ${e(spLabel(spCurrent()))}">${opsIcon('calendar')}<span>${e(spLabel(spCurrent()))}</span></button>` : ''}
+      </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
         <button data-present title="Tela limpa para reunião, com opção de PDF em paisagem">🖥 Exportar apresentação</button>
         <button data-new-tab>+ Nova squad</button>
@@ -3309,6 +3312,7 @@ function __render0() {
       </div>
     </div>
     <div class="sub">${view === 'sp' ? 'Registro e histórico das sprints (quinzenal · segunda a sexta)' : 'Visão unificada de CRM'}</div>
+    ${view === 'sp' ? '' : ((view === 'ov' || (view !== 'pl' && view !== 'sp')) ? auxiliaryTools(scope(), view !== 'ov') : '')}
     ${view === 'sp' ? '' : fx}
     ${p}
   `;
