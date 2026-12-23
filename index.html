@@ -2835,6 +2835,27 @@ function closeDr() {
   document.getElementById('dr').style.display = 'none';
 }
 
+// Fechar detalhes e pop-ups somente ao clicar no fundo, não no conteúdo.
+// Exigir que o gesto comece e termine no fundo evita fechar ao arrastar texto.
+let backdropDown = null;
+document.addEventListener('pointerdown', ev => {
+  const t = ev.target;
+  backdropDown = (t && (t.id === 'dr' || t.id === 'modalForm')) ? t : null;
+}, true);
+document.addEventListener('pointercancel', () => { backdropDown = null; }, true);
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  const same = backdropDown === t;
+  backdropDown = null;
+  if (!same) return;
+  if (t.id === 'dr' && t.style.display === 'flex') {
+    ev.preventDefault(); ev.stopImmediatePropagation(); closeDr();
+  } else if (t.id === 'modalForm' && t.classList.contains('open')) {
+    ev.preventDefault(); ev.stopImmediatePropagation(); closeFormModal();
+  }
+}, true);
+
+
 function getFunnelSuggestionsHtml(squadName) {
   const stages = getSquadFunnelStages(squadName);
   if (stages) {
@@ -3257,14 +3278,14 @@ function __render0() {
       <div class="auth-box">${IS_EDITOR ? '✔ <b>' + e(EDITOR_EMAIL) + '</b>' : 'Modo visualização'}<br><span id="syncState">${e(SYNC_TXT)}</span></div>
       <button data-auth>${IS_EDITOR ? 'Sair' : '🔒 Entrar como editor'}</button>
       <button class="btn-new" data-new>+ Novo registro</button>
-      <button data-nav-more>${NAV_MORE_OPEN ? 'Dados & Backup ▴' : 'Dados & Backup ▾'}</button>
+      ${IS_EDITOR ? `<button data-nav-more>${NAV_MORE_OPEN ? 'Dados & Backup ▴' : 'Dados & Backup ▾'}</button>
       <div class="nav-more" ${NAV_MORE_OPEN ? '' : 'hidden'}>
         <button data-edtxt>${EDIT_TEXT ? '✔ Concluir textos' : '✎ Editar textos'}</button>
         <button data-tpl-csv>⬇ Modelo CSV</button>
         <button data-imp>⬆ Importar CSV/TSV</button>
         <button data-json-exp>⬇ Backup JSON</button>
         <button data-json-imp>⬆ Mesclar JSON</button>
-      </div>
+      </div>` : ''}
       <input type="file" id="fi" accept=".csv,.tsv,.txt" hidden>
       <input type="file" id="fiJson" accept=".json" hidden>
     </div>
@@ -3361,7 +3382,7 @@ document.addEventListener('click', ev => {
   if (q('[data-bk-apply]')) return bulkApply();
   if (q('[data-bk-clear]')) { SEL.clear(); return renderTbl(); }
   if (q('[data-bk-del]')) return bulkDelete();
-  if (q('[data-nav-more]')) { NAV_MORE_OPEN = !NAV_MORE_OPEN; return render(); }
+  if (IS_EDITOR && q('[data-nav-more]')) { NAV_MORE_OPEN = !NAV_MORE_OPEN; return render(); }
   if (x = q('[data-chip-tg]')) { const row = x.closest('.chip-row'); row.classList.toggle('open'); x.textContent = row.classList.contains('open') ? '− menos' : x.dataset.more; return; }
   if (!q('.colwrap')) { const cp = document.getElementById('colPanel'); if (cp) cp.hidden = true; }
   if (q('[data-colbtn]')) { const cp = document.getElementById('colPanel'); if (cp) cp.hidden = !cp.hidden; return; }
