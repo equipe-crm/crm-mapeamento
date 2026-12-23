@@ -3317,7 +3317,7 @@ function __render0() {
         ${view !== 'sp' ? `<button type="button" class="aux-tool aux-tool-sprint" data-sp-modal title="Abrir resumo da Sprint atual · ${e(spLabel(spCurrent()))}" aria-label="Abrir resumo da Sprint atual ${e(spLabel(spCurrent()))}">${opsIcon('calendar')}<span>${e(spLabel(spCurrent()))}</span></button>` : ''}
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-        <button data-present title="Tela limpa para reunião, com opção de PDF em paisagem">🖥 Exportar apresentação</button>
+        ${IS_EDITOR ? '<button data-present title="Tela limpa para reunião, com opção de PDF em paisagem">🖥 Exportar apresentação</button>' : ''}
         <button data-new-tab>+ Nova squad</button>
         <button class="p" data-new>+ Novo registro</button>
       </div>
@@ -3723,7 +3723,16 @@ const spP2 = n => String(n).padStart(2, '0');
 const spStart = n => spAdd(SP_REF.start, (n - SP_REF.n) * 14);
 const spEnd = n => spAdd(spStart(n), SP_DAYS - 1);
 const spDM = d => spP2(d.getDate()) + '/' + spP2(d.getMonth() + 1);
-const spLabel = n => `Sprint ${spP2(n)}`;
+// Mantém o índice sequencial interno para preservar vínculos e histórico.
+// A identificação exibida reinicia na primeira sprint iniciada em cada ano.
+const spLabel = n => {
+  const d = spStart(n), year = d.getFullYear();
+  if (year <= 2026) return `S${spP2(n)}-${String(year).slice(-2)}`;
+  const jan = new Date(year, 0, 1);
+  const first = spAdd(jan, (SP_REF.start.getDay() - jan.getDay() + 7) % 7);
+  const firstIndex = Math.ceil((Date.UTC(first.getFullYear(), first.getMonth(), first.getDate()) - Date.UTC(SP_REF.start.getFullYear(), SP_REF.start.getMonth(), SP_REF.start.getDate())) / 86400000 / 14) + SP_REF.n;
+  return `S${spP2(n - firstIndex + 1)}-${String(year).slice(-2)}`;
+};
 function spRangeTxt(n) {
   const a = spStart(n), b = spEnd(n);
   return (a.getMonth() === b.getMonth() ? spP2(a.getDate()) : spDM(a)) + ' a ' + spDM(b) + '/' + b.getFullYear();
@@ -4380,6 +4389,7 @@ document.addEventListener('click', ev => {   // captura: o ⓘ dentro de um card
 }, true);
 
 function startPresent() {
+  if (!IS_EDITOR) return showToast('Entre como editor para exportar a apresentação.');
   document.body.classList.add('present');
   if (!document.getElementById('presBar')) {
     const b = document.createElement('div');
@@ -4394,6 +4404,7 @@ function endPresent() {
   const b = document.getElementById('presBar'); if (b) b.remove();
 }
 function printPresent() {
+  if (!IS_EDITOR) return showToast('Entre como editor para exportar a apresentação.');
   const old = document.title, V = getViewsMap();
   document.title = 'CRM · ' + (V[view] || '') + (f.spr ? ' · ' + spLabel(+f.spr) : '');
   window.addEventListener('afterprint', () => { document.title = old; }, { once: true });
