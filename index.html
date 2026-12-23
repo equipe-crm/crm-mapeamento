@@ -2078,7 +2078,7 @@ function renderTbl() {
   if (!tblEl) return;
   let rs = scope(TV === 'kanban').filter(matchQ);
   if (OPS_ALERT_FILTER) rs = rs.filter(r => matchesOpsAlert(r, OPS_ALERT_FILTER));
-  if (TV === 'kanban') { if (KTYPE_FILTER === 'journey') rs = rs.filter(r => r.kind !== 'A'); else if (KTYPE_FILTER === 'adhoc') rs = rs.filter(r => r.kind === 'A'); updateBulkBar(); return renderKanban(tblEl, rs); }
+  if (TV === 'kanban') { if (KTYPE_FILTER === 'journey') rs = rs.filter(r => r.kind !== 'A'); else if (KTYPE_FILTER === 'adhoc') rs = rs.filter(r => r.kind === 'A'); else if (KTYPE_FILTER === 'ab') rs = rs.filter(r => r.journeyType === 'ab' && r.kind !== 'A'); updateBulkBar(); return renderKanban(tblEl, rs); }
 
   const C = cols();
   let get = C[S.k];
@@ -2190,7 +2190,7 @@ const tblBox = () => {
     ${OPS_ALERT_FILTER ? `<div class="ops-filter-note"><b>Filtro operacional:</b> ${e(opsAlertLabel(OPS_ALERT_FILTER))}<button type="button" data-ops-alert-clear>Limpar filtro ×</button></div>` : ''}
     <div class="tbar">
       <input id="q" placeholder="Pesquisar nome, ID, marca, responsável, público…" value="${e(S.q)}">
-      ${TV === 'kanban' ? `<label class="sub" style="display:flex;align-items:center;gap:6px">Exibir <select id="kanbanTypeFilter" style="max-width:150px"><option value="all" ${KTYPE_FILTER==='all'?'selected':''}>Todos</option><option value="journey" ${KTYPE_FILTER==='journey'?'selected':''}>Jornadas</option><option value="adhoc" ${KTYPE_FILTER==='adhoc'?'selected':''}>Adhocs</option></select></label>` : ''}
+      ${TV === 'kanban' ? `<label class="sub" style="display:flex;align-items:center;gap:6px">Exibir <select id="kanbanTypeFilter" style="max-width:150px"><option value="all" ${KTYPE_FILTER==='all'?'selected':''}>Todos</option><option value="journey" ${KTYPE_FILTER==='journey'?'selected':''}>Jornadas</option><option value="adhoc" ${KTYPE_FILTER==='adhoc'?'selected':''}>Adhocs</option><option value="ab" ${KTYPE_FILTER==='ab'?'selected':''}>Testes A/B</option></select></label>` : ''}
       <div class="seg"><button data-tv="table" class="${TV === 'table' ? 'on' : ''}">☰ Tabela</button><button data-tv="kanban" class="${TV === 'kanban' ? 'on' : ''}">▦ Kanban</button></div>
       ${TV === 'table' ? `
         <div class="colwrap">
@@ -2659,11 +2659,11 @@ function funnelDiagram(rs, squadName) {
             const count = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === st.key).length;
             const stageRows = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === st.key);
             // Mesma regra de compatibilidade usada no formulário para registros antigos.
-            const isNonConventional = r => r.journeyType === 'nonconventional' || (r.journeyType == null && !!r.fim);
+            const isNonConventional = r => r.journeyType === 'nonconventional' || (r.journeyType == null && !!r.fim && !String(r.abTest || '').trim());
             const nonConventional = stageRows.filter(isNonConventional).length;
             const conventional = stageRows.filter(r => !isNonConventional(r) && r.journeyType !== 'ab').length;
             const abRows = stageRows.filter(r => r.journeyType === 'ab' || String(r.abTest || '').trim());
-            return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px"><span>Convencionais: <b>${conventional}</b></span><span>Não convencionais: <b>${nonConventional}</b></span></div><div style="margin-top:8px;font-size:12px"><span>Testes A/B em andamento: <b>${abRows.length}</b></span>${abRows.length ? `<ul style="margin:5px 0 0;padding-left:18px">${abRows.map(r => `<li>${e(r.nome || r.id || 'Jornada')} — ${e(r.abTest || 'Teste A/B')}${r.abMetric ? ' · Medição: ' + e(r.abMetric) : ''}${r.abDuration ? ' · Duração: ' + e(r.abDuration) : ''}</li>`).join('')}</ul>` : ''}</div></div>`;
+            return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px"><span>Convencionais: <b>${conventional}</b></span><span>Jornadas Auxiliares: <b>${nonConventional}</b></span></div><div style="margin-top:8px;font-size:12px"><span>Testes A/B em andamento: <b>${abRows.length}</b></span></div></div>`;
           }).join('')}
         </div>`}
     </div>
@@ -2672,7 +2672,6 @@ function funnelDiagram(rs, squadName) {
 
 function calendarBox(rs, allowToggle = false) {
   const dated = rs.filter(r => r.ini);
-  const sd = rs.filter(r => !r.ini).length;
   const y = cal.getFullYear();
   const m = cal.getMonth();
   const off = new Date(y, m, 1).getDay();
@@ -2680,7 +2679,7 @@ function calendarBox(rs, allowToggle = false) {
   const dows = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
   let h = `
-    <div class="fb">
+    ${allowToggle ? `<div class="fb">
       ${allowToggle ? `
         <button class="${pm == 'cal' ? 'p' : ''}" data-pm="cal">Calendário</button>
         <button class="${pm == 'tab' ? 'p' : ''}" data-pm="tab">Lista cronológica</button>
@@ -2688,9 +2687,7 @@ function calendarBox(rs, allowToggle = false) {
           <input type="checkbox" id="fut" ${fut ? 'checked' : ''}> A partir de hoje
         </label>
       ` : ''}
-      <span class="sub" style="margin:0">${sd} registro(s) sem data válida</span>
-      <div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:4px">${Object.keys(COL).map(pill).join('')}</div>
-    </div>
+    </div>` : ''}
   `;
 
   if (!allowToggle || pm == 'cal') {
@@ -3060,7 +3057,7 @@ function openForm(uid = null, isDuplicate = false) {
         <input type="date" name="fimDate" value="${fimIso}">
       </div>
 
-      <div class="fgroup full" id="journeyDaysGroup" style="${selectedActionType === 'A' || selectedActionType === 'B' ? 'display:none' : ''}">
+      <div class="fgroup full" id="journeyDaysGroup" style="${selectedActionType === 'A' ? 'display:none' : ''}">
         <label>Duração da jornada (último dia)</label>
         <input type="text" name="diasJornada" value="${e(data.diasJornada || '')}" placeholder="Ex.: D10 ou D20">
         <small>Informe somente o último dia da jornada. Ex.: D20 para uma jornada de 20 dias. Não é necessário listar todos os dias.</small>
@@ -4803,7 +4800,7 @@ document.addEventListener('change', function(ev) {
     const h = document.getElementById('horaGroup');
     const d = document.getElementById('journeyDaysGroup');
     if (h) h.style.display = special ? '' : 'none';
-    if (d) d.style.display = special ? 'none' : '';
+    if (d) d.style.display = t.value === 'A' ? 'none' : '';
   }
   if (t.id === 'updateEnabled') {
     document.getElementById('updateFlag').value = t.checked ? 'on' : '';
