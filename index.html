@@ -880,6 +880,7 @@
     .sp-transfer-fields small { grid-column:1/-1;color:var(--mu);font-size:10px; }
     @media(max-width:700px) { .sp-cap-grid { grid-template-columns:1fr; } .sp-transfer-fields { grid-template-columns:1fr; } }
   </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%236d28d9%22%2F%3E%3Cpath%20d%3D%22M17%2019h30L36%2033v12l-8%204V33z%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2219%22%20r%3D%223%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2219%22%20r%3D%223%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 </head>
 <body>
 
@@ -1180,6 +1181,7 @@ function qaSummary(qaObj) {
    ========================================================================= */
 let RAW = [];
 let D = [];
+let D_KANBAN = [];
 
 function normalizeBrand(value) {
   const raw = cap(String(value || '').trim());
@@ -1227,7 +1229,8 @@ function rebuild() {
   // Registros Sunset, Impedida e sem status válido permanecem preservados em RAW,
   // mas não entram nos indicadores, gráficos, filtros operacionais ou listagens do dashboard.
   const EXCLUDED_DASH_STATUSES = new Set(['Sunset', 'Impedida', NI]);
-  D = RAW.map((o, i) => enrich(o, i)).filter(r => !EXCLUDED_DASH_STATUSES.has(r.sc));
+  D_KANBAN = RAW.map((o, i) => enrich(o, i));
+  D = D_KANBAN.filter(r => !EXCLUDED_DASH_STATUSES.has(r.sc));
 }
 
 /* ===== Histórico de alterações ===== */
@@ -1565,6 +1568,7 @@ function getViewKeyForSquad(sq) {
 const FILTER_LABELS = {
   squad: 'Squad',
   marca: 'Marca',
+  id: 'ID',
   kind: 'Tipo',
   sc: 'Status',
   ch: 'Canal',
@@ -1588,6 +1592,7 @@ const uniq = fn => [...new Set(D.map(fn))].filter(Boolean).sort();
 const filt = r =>
   (!f.squad || r.squad == f.squad) &&
   (!f.marca || r.marca == f.marca) &&
+  (!f.id || String(r.id || '').toLowerCase().includes(String(f.id).trim().toLowerCase())) &&
   (!f.kind || r.kind == f.kind) &&
   (!f.sc || r.sc == f.sc) &&
   (!f.ch || r.ch.includes(f.ch)) &&
@@ -1596,8 +1601,8 @@ const filt = r =>
   (!f.spr || spLinks(+f.spr).has(r.uid)) &&
   (!f.flag || r.fl.length);
 
-function scope() {
-  let rs = D.filter(filt);
+function scope(includeArchived = false) {
+  let rs = (includeArchived ? D_KANBAN : D).filter(filt);
   const sq = getActiveSquadForView(view);
   if (sq) {
     rs = rs.filter(r => r.squad === sq);
@@ -2054,7 +2059,7 @@ const matchQ = r => !S.q || (r.nome + ' ' + r.id + ' ' + r.marca + ' ' + r.etapa
 function renderTbl() {
   const tblEl = document.getElementById('tbl');
   if (!tblEl) return;
-  let rs = scope().filter(matchQ);
+  let rs = scope(TV === 'kanban').filter(matchQ);
   if (OPS_ALERT_FILTER) rs = rs.filter(r => matchesOpsAlert(r, OPS_ALERT_FILTER));
   if (TV === 'kanban') { updateBulkBar(); return renderKanban(tblEl, rs); }
 
@@ -2622,7 +2627,12 @@ function funnelDiagram(rs, squadName) {
         <div class="funnel-summary-grid">
           ${stages.map(st => {
             const count = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === st.key).length;
-            return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div></div>`;
+            const stageRows = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === st.key);
+            // Mesma regra de compatibilidade usada no formulário para registros antigos.
+            const isNonConventional = r => r.journeyType === 'nonconventional' || (r.journeyType == null && !!r.fim);
+            const nonConventional = stageRows.filter(isNonConventional).length;
+            const conventional = count - nonConventional;
+            return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px"><span>Convencionais: <b>${conventional}</b></span><span>Não convencionais: <b>${nonConventional}</b></span></div></div>`;
           }).join('')}
         </div>`}
     </div>
@@ -3282,6 +3292,7 @@ function __render0() {
       ${sel('spr', 'Sprints', spNums().map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]))}
       ${!activeSq ? sel('squad', 'Squads', allSquads) : ''}
       ${sel('marca', 'Marcas', uniq(r => r.marca))}
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mu)">ID: <input type="search" data-sel="id" placeholder="Filtrar ID" value="${e(f.id || '')}" style="width:100px"></label>
       ${sel('kind', 'Tipos', [['J', 'Jornadas'], ['A', 'Ações pontuais']])}
       ${sel('sc', 'Status', Object.keys(COL))}
       ${sel('ch', 'Canais', ['E-mail', 'WhatsApp', 'SMS', 'Web Push', 'Multicanal', NI])}
@@ -3571,7 +3582,8 @@ document.addEventListener('change', ev => {
     return;
   }
   if (t.dataset.sel) {
-    t.value ? f[t.dataset.sel] = t.value : delete f[t.dataset.sel];
+    const value = t.dataset.sel === 'id' ? t.value.trim() : t.value;
+    value ? f[t.dataset.sel] = value : delete f[t.dataset.sel];
     S.p = 0;
     render();
   } else if (t.id == 'fut') {
