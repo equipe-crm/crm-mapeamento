@@ -813,6 +813,9 @@
     body.present #bulkBar, body.present #cloudBanner, body.present #dr, body.present .modal-backdrop,
     body.present [data-new], body.present [data-new-tab], body.present [data-sp-new], body.present [data-sp-imp], body.present [data-sp-edit],
     body.present [data-sp-csv], body.present [data-sp-json], body.present [data-sp-open], body.present .sp-form, body.present td button, body.present th input[type=checkbox], body.present td input[type=checkbox] { display: none !important; }
+    body.present .crm-calendar-section, body.present .crm-records-section { display: none !important; }
+    .sprint-help { font-size: 13px; opacity: .85; margin-left: 2px; }
+    .preview-tag.full { overflow-wrap: anywhere; min-width: 0; }
     body.present main { padding: 18px 28px; }
     @page { size: A4 landscape; margin: 10mm; }
     @media print {
@@ -881,6 +884,18 @@
     @media(max-width:700px) { .sp-cap-grid { grid-template-columns:1fr; } .sp-transfer-fields { grid-template-columns:1fr; } }
   </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%236d28d9%22%2F%3E%3Cpath%20d%3D%22M17%2019h30L36%2033v12l-8%204V33z%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2219%22%20r%3D%223%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2219%22%20r%3D%223%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
+<style>
+.ab-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;width:100%}
+#abFields{background:#f5f0ff;border:1px solid #dfd1fa;border-radius:12px;padding:14px;box-sizing:border-box}
+#recForm .fgroup{background:var(--card,#fff);border:1px solid var(--bd,#e5e7eb);border-radius:10px;padding:10px;min-width:0}
+#recForm .fgroup.full{grid-column:1/-1}
+#recForm #abFields{background:#f5f0ff}
+#recForm .ab-form-grid .fgroup{background:white}
+.kcard .k-id{font-size:11px;color:var(--mu);margin:3px 0 7px}
+.kcard .kt{overflow-wrap:anywhere}
+</style><style>
+.kc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kcard .kc-id{margin-left:auto;color:#6d28d9;background:#ede9fe;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:750;letter-spacing:.2px}.kc-meta{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:var(--mu);margin-top:8px}.kcard .kt{margin-top:8px;font-weight:650}.kcard.k-muted{background:#f1f2f5;border-color:#d9dce3;color:#626978}.kcard.k-muted .kc-id{background:#e3e5ea;color:#596171}.kh-info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--mu);border-radius:50%;font-size:10px;font-weight:700;color:var(--mu);cursor:help}.kc-detail-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:0 22px!important;margin-top:14px}.kc-detail-grid .kc-field{display:grid;grid-template-columns:minmax(105px, .7fr) minmax(0,1.3fr);gap:10px;padding:9px 2px;border-bottom:1px solid var(--bd);align-items:start}.kc-detail-grid dt{margin:0!important;font-size:11px;color:var(--mu);font-weight:600}.kc-detail-grid dd{margin:0!important;overflow-wrap:anywhere;font-size:12px;color:var(--tx)}@media(max-width:600px){.kc-detail-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -1066,7 +1081,7 @@ const parseVol = v => {
 const SC = s => {
   s = (s || '').toLowerCase();
   return /ativ[ao]$|^ativa/.test(s) && !/inativ/.test(s) ? 'Ativa'
-    : /realizad[ao]|disparad[ao]|conclu/.test(s) ? 'Concluída'
+    : /realizad[ao]|disparad[ao]|conclu/.test(s) ? 'Inativa'
     : /aguardando|agendad[ao]|planej|desenvolv/.test(s) ? 'Planejada'
     : /inativ/.test(s) ? 'Inativa'
     : /sunset|descontinu/.test(s) ? 'Sunset'
@@ -1234,7 +1249,7 @@ function rebuild() {
 }
 
 /* ===== Histórico de alterações ===== */
-const TRACK = { squad: 'Squad', marca: 'Marca', id: 'ID', nome: 'Nome', kind: 'Tipo', st: 'Status', pub: 'Público', obj: 'Objetivo', vol: 'Volume', link: 'Link', iniS: 'Ativação', fimS: 'Encerramento', canais: 'Canais', etapa: 'Etapa', obs: 'Observações', resp: 'Responsável', prio: 'Prioridade', tax: 'Taxonomia', hora: 'Horário', hasUpdate: 'Atualizada', updNote: 'Nota de atualização' };
+const TRACK = { abTest: 'Teste A/B', squad: 'Squad', marca: 'Marca', id: 'ID', nome: 'Nome', kind: 'Tipo', st: 'Status', pub: 'Público', obj: 'Objetivo', vol: 'Volume', link: 'Link', iniS: 'Ativação', fimS: 'Encerramento', canais: 'Canais', etapa: 'Etapa', obs: 'Observações', resp: 'Responsável', prio: 'Prioridade', tax: 'Taxonomia', hora: 'Horário', hasUpdate: 'Atualizada', updNote: 'Nota de atualização', diasJornada: 'Dias da jornada' };
 let PREV = {};
 const trackVal = (r, k) => k === 'kind' ? (r.kind === 'A' ? 'Disparos Pontuais' : 'Jornada') : (r[k] == null ? '' : String(r[k]));
 const shortTxt = v => { v = String(v || ''); return v.length > 70 ? v.slice(0, 67) + '…' : v; };
@@ -1885,7 +1900,7 @@ const chanChips = r => {
   if (l[0] === NI) return '<span class="sub">—</span>';
   return l.map(c => `<span class="chn" title="${e(c)}">${CHIP[c] || '•'}<i>${e(c)}</i></span>`).join('');
 };
-const STATUS_OPTS = ['Ativa', 'Planejada', 'Concluída', 'Inativa', 'Sunset', 'Impedida'];
+const STATUS_OPTS = ['Ativa', 'Planejada', 'Inativa', 'Sunset', 'Impedida'];
 const PRIO_OPTS = ['Alta', 'Média', 'Baixa'];
 const CHAN_OPTS = ['E-mail', 'WhatsApp', 'SMS', 'Webpush'];
 const dash = '<span class="sub">—</span>';
@@ -2044,6 +2059,7 @@ document.addEventListener('focusout', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.classList && el.classList.contains('ie') && (el.tagName === 'SELECT' || el.type === 'date')) finishInline(el.closest('td'));
+  if (el.id === 'kanbanTypeFilter') { KTYPE_FILTER = el.value; return renderTbl(); }
   if (el.id === 'bkField') { BK.f = el.value; const b = document.getElementById('bulkBar'); if (b) b.dataset.f = ''; updateBulkBar(); return; }
   if (el.dataset && el.dataset.colchk) {
     COLPREF[el.dataset.colchk] = el.checked;
@@ -2054,6 +2070,7 @@ document.addEventListener('change', ev => {
 
 /* ---------- busca + tabela ---------- */
 let OPS_ALERT_FILTER = '';
+let KTYPE_FILTER = 'all';
 const matchQ = r => !S.q || (r.nome + ' ' + r.id + ' ' + r.marca + ' ' + r.etapaNorm + ' ' + r.canais + ' ' + r.pub + ' ' + r.obj + ' ' + r.obs + ' ' + (r.resp || '') + ' ' + (r.tax || '')).toLowerCase().includes(S.q.toLowerCase());
 
 function renderTbl() {
@@ -2061,7 +2078,7 @@ function renderTbl() {
   if (!tblEl) return;
   let rs = scope(TV === 'kanban').filter(matchQ);
   if (OPS_ALERT_FILTER) rs = rs.filter(r => matchesOpsAlert(r, OPS_ALERT_FILTER));
-  if (TV === 'kanban') { updateBulkBar(); return renderKanban(tblEl, rs); }
+  if (TV === 'kanban') { if (KTYPE_FILTER === 'journey') rs = rs.filter(r => r.kind !== 'A'); else if (KTYPE_FILTER === 'adhoc') rs = rs.filter(r => r.kind === 'A'); updateBulkBar(); return renderKanban(tblEl, rs); }
 
   const C = cols();
   let get = C[S.k];
@@ -2095,26 +2112,38 @@ function renderTbl() {
 }
 
 /* ---------- Kanban por status ---------- */
-const KCOLS = ['Planejada', 'Ativa', 'Concluída', 'Inativa', 'Sunset', 'Impedida', NI];
+const KCOLS = ['Ativa', 'Sunset', 'Inativa', 'Ajustes', 'Planejada'];
+const KCOL_INFO = {
+  Ativa: 'Jornadas e ações que estão em operação.',
+  Sunset: 'Jornadas descontinuadas ou encerradas por decisão de negócio.',
+  Inativa: 'Registros pausados ou sem operação no momento.',
+  Ajustes: 'Registros com informações essenciais faltando; complete os campos no cadastro.',
+  Planejada: 'Ações previstas, ainda não iniciadas.'
+};
+function needsKanbanFix(r) {
+  return !String(r.id || '').trim() || !String(r.rawNome || '').trim() || !String(r.squad || '').trim() || !String(r.marca || '').trim() || !String(r.pub || '').trim() || !String(r.obj || '').trim() || !String(r.etapa || '').trim() || !String(r.iniS || '').trim() || !String(r.resp || '').trim();
+}
+function journeyDays(r) { return String(r.diasJornada || '').trim() || '—'; }
 function kCard(r) {
-  return `<div class="kcard" draggable="${IS_EDITOR ? 'true' : 'false'}" data-uid="${e(r.uid)}" data-k="${r.k}">
-    <div>${brandBadge(r.marca)}<span class="ktype">${r.kind === 'A' ? 'Disparos Pontuais' : 'Jornada'}</span></div>
-    <div class="kt">${e(r.nome)}</div>
-    <div class="km">${chanChips(r)}${r.ini ? `<span>📅 ${fd(r.ini)}</span>` : ''}${r.resp ? `<span>👤 ${e(r.resp)}</span>` : ''}${r.prio ? prioPill(r.prio) : ''}</div>
+  const muted = r.sc === 'Inativa' || r.sc === 'Concluída' ? ' k-muted' : '';
+  return `<div class="kcard${muted}" draggable="${IS_EDITOR ? 'true' : 'false'}" data-uid="${e(r.uid)}" data-k="${r.k}">
+    <div class="kc-head">${brandBadge(r.marca)}<strong class="kc-id">ID ${e(r.id || '—')}</strong></div>
+    <div class="kt">${e(r.rawNome || extractRawName(r.nome))}</div>
+    <div class="kc-meta"><span>${r.ini ? fd(r.ini) : 'Sem data'}</span><span>${e(r.resp || 'Sem responsável')}</span><span>${e(journeyDays(r))} da jornada</span></div>
   </div>`;
 }
 function renderKanban(tblEl, rs) {
   const g = {};
   KCOLS.forEach(k => g[k] = []);
-  rs.forEach(r => (g[r.sc] || g[NI]).push(r));
+  rs.forEach(r => { const col = r.sc === 'Inativa' ? 'Inativa' : needsKanbanFix(r) ? 'Ajustes' : r.sc; if (g[col]) g[col].push(r); });
   Object.values(g).forEach(a => a.sort((x, y) => (y.ini ? y.ini.getTime() : 0) - (x.ini ? x.ini.getTime() : 0)));
   const hint = IS_EDITOR ? 'arraste um card entre colunas para alterar o status' : 'clique num card para ver detalhes';
   tblEl.innerHTML = `
     <div class="sub">${rs.length} registro(s) · ${hint}</div>
-    <div class="kb">${KCOLS.filter(k => k !== NI || g[NI].length).map(k => {
+    <div class="kb">${KCOLS.map(k => {
     const lim = KLIM[k] || 30;
     return `<div class="kcol" data-ks="${e(k)}">
-        <div class="kh"><span class="dot" style="background:${COL[k] || '#b7bdcc'}"></span>${e(k)}<b>${g[k].length}</b></div>
+        <div class="kh"><span class="dot" style="background:${k === 'Ajustes' ? '#d97706' : (COL[k] || '#b7bdcc')}"></span>${e(k)} <span class="kh-info" title="${e(KCOL_INFO[k] || '')}" aria-label="Informações sobre ${e(k)}">i</span><b>${g[k].length}</b></div>
         <div class="kbody">${g[k].slice(0, lim).map(kCard).join('') || '<div class="sub" style="text-align:center;margin:6px 0">vazio</div>'}
         ${g[k].length > lim ? `<button class="kmore" data-kmore="${e(k)}">+ ${g[k].length - lim} mais</button>` : ''}</div>
       </div>`;
@@ -2147,7 +2176,7 @@ document.addEventListener('drop', ev => {
   ev.preventDefault();
   const uid = DRAG_UID, st = col.dataset.ks;
   DRAG_UID = null;
-  if (st && st !== NI) commitField(uid, 'st', st);
+  if (st && st !== NI && st !== 'Ajustes') commitField(uid, 'st', st);
 });
 
 /* ---------- barra de ferramentas ---------- */
@@ -2157,10 +2186,11 @@ const tblBox = () => {
   const brands = [...new Set(RAW.map(r => cap(r.marca)).filter(m => m && m !== NI))];
   const resps = [...new Set(RAW.map(r => (r.resp || '').trim()).filter(Boolean))].sort();
   return `
-  <div class="card">
+  <div class="card crm-records-section">
     ${OPS_ALERT_FILTER ? `<div class="ops-filter-note"><b>Filtro operacional:</b> ${e(opsAlertLabel(OPS_ALERT_FILTER))}<button type="button" data-ops-alert-clear>Limpar filtro ×</button></div>` : ''}
     <div class="tbar">
       <input id="q" placeholder="Pesquisar nome, ID, marca, responsável, público…" value="${e(S.q)}">
+      ${TV === 'kanban' ? `<label class="sub" style="display:flex;align-items:center;gap:6px">Exibir <select id="kanbanTypeFilter" style="max-width:150px"><option value="all" ${KTYPE_FILTER==='all'?'selected':''}>Todos</option><option value="journey" ${KTYPE_FILTER==='journey'?'selected':''}>Jornadas</option><option value="adhoc" ${KTYPE_FILTER==='adhoc'?'selected':''}>Adhocs</option></select></label>` : ''}
       <div class="seg"><button data-tv="table" class="${TV === 'table' ? 'on' : ''}">☰ Tabela</button><button data-tv="kanban" class="${TV === 'kanban' ? 'on' : ''}">▦ Kanban</button></div>
       ${TV === 'table' ? `
         <div class="colwrap">
@@ -2631,8 +2661,9 @@ function funnelDiagram(rs, squadName) {
             // Mesma regra de compatibilidade usada no formulário para registros antigos.
             const isNonConventional = r => r.journeyType === 'nonconventional' || (r.journeyType == null && !!r.fim);
             const nonConventional = stageRows.filter(isNonConventional).length;
-            const conventional = count - nonConventional;
-            return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px"><span>Convencionais: <b>${conventional}</b></span><span>Não convencionais: <b>${nonConventional}</b></span></div></div>`;
+            const conventional = stageRows.filter(r => !isNonConventional(r) && r.journeyType !== 'ab').length;
+            const abRows = stageRows.filter(r => r.journeyType === 'ab' || String(r.abTest || '').trim());
+            return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px"><span>Convencionais: <b>${conventional}</b></span><span>Não convencionais: <b>${nonConventional}</b></span></div><div style="margin-top:8px;font-size:12px"><span>Testes A/B em andamento: <b>${abRows.length}</b></span>${abRows.length ? `<ul style="margin:5px 0 0;padding-left:18px">${abRows.map(r => `<li>${e(r.nome || r.id || 'Jornada')} — ${e(r.abTest || 'Teste A/B')}${r.abMetric ? ' · Medição: ' + e(r.abMetric) : ''}${r.abDuration ? ' · Duração: ' + e(r.abDuration) : ''}</li>`).join('')}</ul>` : ''}</div></div>`;
           }).join('')}
         </div>`}
     </div>
@@ -2716,7 +2747,7 @@ function calendarBox(rs, allowToggle = false) {
       </div>
     `;
   }
-  return h;
+  return `<div class="crm-calendar-section">${h}</div>`;
 }
 
 function pOv() {
@@ -2771,23 +2802,27 @@ function pPl() {
 6. DETALHES (DRAWER) & POP-UP CENTRALIZADO
    ========================================================================= */
 function openRec(k) {
-  const r = D.find(x => x.k == k);
+  const r = D_KANBAN.find(x => x.k == k);
   if (!r) return;
   const L = [
     ['Squad', r.squad],
     ['Marca', r.marca],
     ['Etapa do funil', r.etapaNorm],
+    ['Teste A/B em andamento', r.abTest || '—'],
+    ['Métrica do teste', r.abMetric || '—'],
+    ['Duração do teste', r.abDuration || '—'],
+    ['Dias da jornada', r.diasJornada || '—'],
     ['Tipo', r.tipo],
     ['ID', r.id],
     ['Nome padronizado', r.nome],
     ['Status de atualização', r.hasUpdate ? `🔄 Atualizada${r.updNote ? ' — ' + r.updNote : ''}` : 'Sem alteração sinalizada'],
     ['Link da campanha', r.link],
+    ['Peça vinculada', r.pecaLink || '—'],
     ['Público', r.pub],
     ['Objetivo', r.obj],
         ['Status', r.sc],
     ['Ativação', r.iniS],
     ['Encerramento', r.fimS],
-    ['Canais', r.canais],
     ['Responsável', r.resp],
         ['Taxonomia / Nome técnico', r.tax],
     ['Horário', r.hora],
@@ -2809,10 +2844,10 @@ function openRec(k) {
     <div style="margin:5px 0 8px">${pill(r.sc)} <span class="sub">${e(r.squad)} · ${brandBadge(r.marca)} · ${e(r.etapaNorm)}</span></div>
     ${r.fl.map(x => `<div class="warn">⚠ ${e(x)}</div>`).join('')}
 
-    <dl>
-      ${L.map(([a, b]) => `
+    <dl class="kc-detail-grid">
+      ${L.map(([a, b]) => `<div class="kc-field">
         <dt>${a}</dt>
-        <dd>${a === 'Marca' ? brandBadge(b) : (/^https?:/.test(b) ? `<a href="${e(b)}" target="_blank" rel="noopener" style="color:var(--bl);font-weight:600">${e(b)} ↗</a>` : e(b || NI))}</dd>
+        <dd>${a === 'Marca' ? brandBadge(b) : (/^https?:/.test(b) ? `<a href="${e(b)}" target="_blank" rel="noopener" style="color:var(--bl);font-weight:600">${e(b)} ↗</a>` : e(b || NI))}</dd></div>
       `).join('')}
     </dl>
 
@@ -2856,18 +2891,13 @@ document.addEventListener('click', ev => {
 }, true);
 
 
-function getFunnelSuggestionsHtml(squadName) {
-  const stages = getSquadFunnelStages(squadName);
-  if (stages) {
-    const existing = squadName === 'Medicina' ? uniq(r => r.etapaNorm) : [];
-    const keys = [...new Set([...stages.map(s => s.key), ...existing])];
-    return keys.map(k => {
-      const found = stages.find(s => s.key === k);
-      return `<option value="${e(k)}">${found ? e(found.label) : e(k)}</option>`;
-    }).join('');
-  }
-  const existing = uniq(r => r.etapaNorm);
-  return [...new Set(['Leads', 'Topo', 'Meio', 'Fundo', ...existing])].map(s => `<option value="${e(s)}">`).join('');
+function getFunnelSuggestionsHtml(squadName, selected = '') {
+  const squad = normalizeSquad(squadName);
+  const stages = getSquadFunnelStages(squad);
+  const keys = stages ? stages.map(s => s.key) : [...new Set(['Leads', ...uniq(r => r.squad === squad ? r.etapaNorm : '').filter(x => x && x !== NI)])];
+  const normalized = selected ? normalizeFunnelStage(squad, selected) : '';
+  const chosen = keys.find(k => k.toLowerCase() === String(normalized || '').toLowerCase()) || '';
+  return `<option value="" ${chosen ? '' : 'selected'}>Selecione a etapa</option>` + keys.map(k => `<option value="${e(k)}" ${k === chosen ? 'selected' : ''}>${e(k)}</option>`).join('');
 }
 
 function openForm(uid = null, isDuplicate = false) {
@@ -2918,7 +2948,7 @@ function openForm(uid = null, isDuplicate = false) {
   const fimIso = brToIso(data.fimS);
   const allSquads = getAllSquads();
   const allBrands = [...new Set(['Anhanguera', 'Unopar', 'Pitágoras', 'Ampli', 'Unime', 'Uniderp', 'UNIC', ...uniq(r => r.marca).filter(m => m !== NI)])];
-  const selectedActionType = data.kind === 'A' ? 'A' : ((data.journeyType === 'nonconventional' || (data.journeyType == null && fimIso)) ? 'JN' : 'JC');
+  const selectedActionType = data.kind === 'A' ? 'A' : data.journeyType === 'ab' ? 'B' : ((data.journeyType === 'nonconventional' || (data.journeyType == null && fimIso)) ? 'JN' : 'JC');
   const selectedBrand = normalizeBrand(data.marca);
 
   const modal = document.getElementById('modalForm');
@@ -2933,14 +2963,24 @@ function openForm(uid = null, isDuplicate = false) {
 
     <form id="recForm" class="fgrid">
       <input type="hidden" name="uid" value="${e(data.uid)}">
+      <div class="preview-tag full" id="nameStandardPreview">
+        Nome padronizado: <b>${e(formatStandardName(data.id, rawNomeVal))}</b>
+      </div>
+
 
       <div class="fgroup">
         <label>Tipo de Ação *</label>
         <select name="kind" id="fKindInput">
           <option value="JC" ${selectedActionType === 'JC' ? 'selected' : ''}>Jornada Convencional</option>
-          <option value="JN" ${selectedActionType === 'JN' ? 'selected' : ''}>Jornada Não Convencional</option>
+          <option value="JN" ${selectedActionType === 'JN' ? 'selected' : ''}>Jornadas Auxiliares</option>
+          <option value="B" ${selectedActionType === 'B' ? 'selected' : ''}>Teste A/B</option>
           <option value="A" ${selectedActionType === 'A' ? 'selected' : ''}>Disparos Pontuais</option>
         </select>
+      </div>
+
+      <div class="fgroup full">
+        <label>Nome da Campanha *</label>
+        <input type="text" id="fNomeInput" name="nome" value="${e(rawNomeVal)}" required placeholder="Ex: Black Friday Leads 27.1">
       </div>
 
       <div class="fgroup full">
@@ -2987,20 +3027,13 @@ function openForm(uid = null, isDuplicate = false) {
         <input type="text" id="fIdInput" name="id" value="${e(data.id)}" required placeholder="Ex: 5241 ou 83920">
       </div>
 
-      <div class="fgroup">
-        <label>Nome da Campanha *</label>
-        <input type="text" id="fNomeInput" name="nome" value="${e(rawNomeVal)}" required placeholder="Ex: Black Friday Leads 27.1">
-      </div>
 
-      <div class="preview-tag full" id="nameStandardPreview">
-        Nome padronizado: <b>${e(formatStandardName(data.id, rawNomeVal))}</b>
-      </div>
 
       <div class="fgroup">
         <label>Status *</label>
         <select name="st" required>
-          ${['Ativa','Planejada','Concluída','Inativa','Sunset','Impedida'].map(v => `<option value="${v}" ${String(data.st || 'Ativa') === v ? 'selected' : ''}>${v}</option>`).join('')}
-          ${data.st && !['Ativa','Planejada','Concluída','Inativa','Sunset','Impedida'].includes(data.st) ? `<option value="${e(data.st)}" selected>${e(data.st)} (valor anterior)</option>` : ''}
+          ${['Ativa','Planejada','Inativa','Sunset'].map(v => `<option value="${v}" ${(SC(data.st) === 'Inativa' ? 'Inativa' : String(data.st || 'Ativa')) === v ? 'selected' : ''}>${v}</option>`).join('')}
+          ${data.st && SC(data.st) !== 'Inativa' && !['Ativa','Planejada','Inativa','Sunset'].includes(data.st) ? `<option value="${e(data.st)}" selected>${e(data.st)} (valor anterior)</option>` : ''}
         </select>
       </div>
 
@@ -3027,48 +3060,66 @@ function openForm(uid = null, isDuplicate = false) {
         <input type="date" name="fimDate" value="${fimIso}">
       </div>
 
+      <div class="fgroup full" id="journeyDaysGroup" style="${selectedActionType === 'A' || selectedActionType === 'B' ? 'display:none' : ''}">
+        <label>Duração da jornada (último dia)</label>
+        <input type="text" name="diasJornada" value="${e(data.diasJornada || '')}" placeholder="Ex.: D10 ou D20">
+        <small>Informe somente o último dia da jornada. Ex.: D20 para uma jornada de 20 dias. Não é necessário listar todos os dias.</small>
+      </div>
+
       <div class="fgroup">
         <label>Canais</label>
-        <select name="canais">
-          ${['E-mail','WhatsApp','SMS','Webpush'].map(v => `<option value="${v}" ${String(data.canais || '').toLowerCase() === v.toLowerCase() ? 'selected' : ''}>${v}</option>`).join('')}
-          ${data.canais && !['E-mail','WhatsApp','SMS','Webpush'].some(v => v.toLowerCase() === String(data.canais).toLowerCase()) ? `<option value="${e(data.canais)}" selected>${e(data.canais)} (valor anterior)</option>` : ''}
-        </select>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 0">
+          ${['E-mail','WhatsApp','SMS','Web Push','Multicanal'].map(v => `<label style="display:flex;align-items:center;gap:5px;font-weight:normal"><input type="checkbox" name="canais" value="${v}" ${chans(data.canais).includes(v) ? 'checked' : ''}> ${v}</label>`).join('')}
+        </div>
+        <small>Selecione todos os canais utilizados.</small>
       </div>
 
       <div class="fgroup">
         <label>Etapa do Funil *</label>
         <select name="etapa" id="fEtapaInput" required>
-          ${['Leads','PDP','PDM','PDA','PMA'].map(v => `<option value="${v}" ${String(normalizeFunnelStage(data.squad, data.etapa) || 'Leads').toUpperCase() === v ? 'selected' : ''}>${v}</option>`).join('')}
-          ${data.etapa && !['Leads','PDP','PDM','PDA','PMA'].includes(String(data.etapa).trim()) ? `<option value="${e(data.etapa)}" selected>${e(data.etapa)} (valor anterior)</option>` : ''}
+          ${getFunnelSuggestionsHtml(data.squad, data.etapa)}
         </select>
       </div>
 
-      ${existing && !isDuplicate ? `
-        <div class="qa-box full" style="border-color:#3b6cf045">
-          <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--tx);cursor:pointer">
-            <input type="checkbox" name="hasUpdate" ${data.hasUpdate ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--bl)">
-            <span>🔄 Sinalizar atualização recente nesta jornada</span>
-          </label>
-          <div class="fgroup" style="margin-top:6px">
-            <label>O que foi atualizado? (Ex: Nova régua D+5, troca de oferta, ajuste de público)</label>
-            <input type="text" name="updNote" value="${e(data.updNote || '')}" placeholder="Descreva rapidamente a atualização feita na jornada...">
-          </div>
-        </div>
-      ` : ''}
+      <div class="fgroup full">
+        <label>Peça vinculada à jornada / ação (opcional)</label>
+        <input type="url" name="pecaLink" value="${e(data.pecaLink || '')}" placeholder="https://...">
+        <small>Link da performance criativa ou pasta com os headers e peças que serão utilizados nesta ação.</small>
+      </div>
+
       <div class="fgroup">
         <label>Responsável</label>
         <input type="text" name="resp" list="respListForm" value="${e(data.resp || '')}" placeholder="Ex: Paula">
         <datalist id="respListForm">${uniq(r => r.resp).map(x => `<option value="${e(x)}">`).join('')}</datalist>
       </div>
-      <div class="fgroup">
-        <label>Horário (ações pontuais)</label>
+      <div class="fgroup" id="horaGroup" style="${selectedActionType === 'A' || selectedActionType === 'B' ? '' : 'display:none'}">
+        <label>Horário (disparos pontuais ou testes)</label>
         <input type="text" name="hora" value="${e(data.hora || '')}" placeholder="Ex: 17h00">
       </div>
+      <div id="abFields" class="fgroup full" style="${selectedActionType === 'B' || data.abTest ? '' : 'display:none'}">
+        <div class="ab-form-grid">
+          <div class="fgroup"><label>Nome do teste A/B</label><input name="abTest" value="${e(data.abTest || '')}" placeholder="Ex.: Assunto A vs. B"></div>
+          <div class="fgroup"><label>O que será medido?</label><input name="abMetric" value="${e(data.abMetric || '')}" placeholder="Ex.: taxa de abertura, conversão"></div>
+          <div class="fgroup"><label>Duração do teste</label><input name="abDuration" value="${e(data.abDuration || '')}" placeholder="Ex.: 14 dias"></div>
+        </div>
+        <small class="sub">Para encerrar o teste, altere o tipo de ação e revise os dados do teste.</small>
+      </div>
+
       <div class="fgroup full">
         <label>Observações</label>
         <input type="text" name="obs" value="${e(data.obs)}" placeholder="Anotações importantes">
       </div>
 
+      ${existing && !isDuplicate ? `
+      <div class="full">
+        <input type="hidden" name="hasUpdate" id="updateFlag" value="${data.hasUpdate ? 'on' : ''}">
+        <button type="button" id="btnUpdateNote" aria-expanded="false">🔄 ${data.hasUpdate ? 'Editar atualização recente' : 'Sinalizar atualização recente'}</button>
+        <div id="updateNoteBox" style="display:none;margin-top:8px">
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="updateEnabled" ${data.hasUpdate ? 'checked' : ''}> Sinalizar esta jornada como atualizada</label>
+          <input type="text" name="updNote" id="updateNote" value="${e(data.updNote || '')}" placeholder="Descreva a atualização realizada" style="width:100%;margin-top:6px">
+          <small>O sinalizador e a descrição serão salvos ao salvar o registro.</small>
+        </div>
+      </div>` : ''}
       <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--bd)">
         ${existing && !isDuplicate
           ? `<button type="button" class="danger" data-del="${e(existing.uid)}">Excluir registro</button>`
@@ -3166,7 +3217,7 @@ function saveRecordFromForm(form) {
   const standardName = formatStandardName(idVal, rawNameVal);
   const selectedKind = fdObj.get('kind') || 'JC';
   const kind = selectedKind === 'A' ? 'A' : 'J';
-  const journeyType = selectedKind === 'JN' ? 'nonconventional' : 'conventional';
+  const journeyType = selectedKind === 'B' ? 'ab' : selectedKind === 'JN' ? 'nonconventional' : 'conventional';
   const squadVal = normalizeSquad(fdObj.get('squad') || 'Graduação');
 
   if (!BASE_SQUADS.includes(squadVal) && !CUSTOM_SQUADS.includes(squadVal)) {
@@ -3193,13 +3244,18 @@ function saveRecordFromForm(form) {
     link: (fdObj.get('link') || '').trim(),
     iniS: isoToBr(fdObj.get('iniDate')),
     fimS: isoToBr(fdObj.get('fimDate')),
-    canais: (fdObj.get('canais') || '').trim(),
+    diasJornada: selectedKind === 'A' || selectedKind === 'B' ? '' : (fdObj.get('diasJornada') || '').trim(),
+    canais: fdObj.getAll('canais').join(', '),
+    pecaLink: (fdObj.get('pecaLink') || '').trim(),
     etapa: (fdObj.get('etapa') || '').trim(),
     obs: (fdObj.get('obs') || '').trim(),
+    abTest: selectedKind === 'B' ? ((fdObj.get('abTest') || '').trim() || rawNameVal) : '',
+    abMetric: (fdObj.get('abMetric') || '').trim(),
+    abDuration: (fdObj.get('abDuration') || '').trim(),
     resp: (fdObj.get('resp') || '').trim(),
     prio: (fdObj.get('prio') || '').trim(),
     tax: (fdObj.get('tax') || '').trim(),
-    hora: (fdObj.get('hora') || '').trim(),
+    hora: selectedKind === 'A' || selectedKind === 'B' ? (fdObj.get('hora') || '').trim() : '',
     hasUpdate: fdObj.get('hasUpdate') === 'on',
     updNote: (fdObj.get('updNote') || '').trim(),
     updatedAt: new Date().toISOString(),
@@ -3335,7 +3391,7 @@ function __render0() {
     <div class="top-bar">
       <div style="display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap">
         <h2 style="margin:0">${e(V[view])}</h2>
-        ${view !== 'sp' ? `<button type="button" class="aux-tool aux-tool-sprint" data-sp-modal title="Abrir resumo da Sprint atual · ${e(spLabel(spCurrent()))}" aria-label="Abrir resumo da Sprint atual ${e(spLabel(spCurrent()))}">${opsIcon('calendar')}<span>${e(spLabel(spCurrent()))}</span></button>` : ''}
+        ${view !== 'sp' ? `<button type="button" class="aux-tool aux-tool-sprint" data-sp-modal title="Abrir resumo da Sprint atual · ${e(spLabel(spCurrent()))}" aria-label="Abrir resumo da Sprint atual ${e(spLabel(spCurrent()))}">${opsIcon('calendar')}<span>${e(spLabel(spCurrent()))}</span><span class="sprint-help" aria-hidden="true">ⓘ</span></button>` : ''}
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
         ${IS_EDITOR ? '<button data-present title="Tela limpa para reunião, com opção de PDF em paisagem">🖥 Exportar apresentação</button>' : ''}
@@ -3343,7 +3399,7 @@ function __render0() {
         <button class="p" data-new>+ Novo registro</button>
       </div>
     </div>
-    <div class="sub">${view === 'sp' ? 'Registro e histórico das sprints (quinzenal · segunda a sexta)' : 'Visão unificada de CRM'}</div>
+    ${view === 'sp' ? '<div class="sub">Registro e histórico das sprints (quinzenal · segunda a sexta)</div>' : ''}
     ${view === 'sp' ? '' : ((view === 'ov' || (view !== 'pl' && view !== 'sp')) ? auxiliaryTools(scope(), view !== 'ov') : '')}
     ${view === 'sp' ? '' : fx}
     ${p}
@@ -3583,7 +3639,7 @@ document.addEventListener('change', ev => {
     return render();
   }
   if (t.id === 'fSquadInput') {
-    const etapaList = document.getElementById('etapaList');
+    const etapaList = document.getElementById('fEtapaInput');
     if (etapaList) etapaList.innerHTML = getFunnelSuggestionsHtml(normalizeSquad(t.value));
     return;
   }
@@ -3654,8 +3710,10 @@ document.addEventListener('change', ev => {
 
 document.addEventListener('change', ev => {
   if (ev.target && ev.target.id === 'fKindInput') {
+    const ab = document.getElementById('abFields');
+    if (ab) ab.style.display = ev.target.value === 'B' ? '' : 'none';
     const dateGroup = document.getElementById('fimDateGroup');
-    const needsEndDate = ev.target.value === 'A' || ev.target.value === 'JN';
+    const needsEndDate = ev.target.value !== 'JC';
     if (dateGroup) dateGroup.style.display = needsEndDate ? '' : 'none';
     if (!needsEndDate) { const date = document.querySelector('#recForm [name="fimDate"]'); if (date) date.value = ''; }
   }
@@ -4333,8 +4391,10 @@ document.addEventListener('change', ev => {
 });
 document.addEventListener('change', ev => {
   if (ev.target && ev.target.id === 'fKindInput') {
+    const ab = document.getElementById('abFields');
+    if (ab) ab.style.display = ev.target.value === 'B' ? '' : 'none';
     const dateGroup = document.getElementById('fimDateGroup');
-    const needsEndDate = ev.target.value === 'A' || ev.target.value === 'JN';
+    const needsEndDate = ev.target.value !== 'JC';
     if (dateGroup) dateGroup.style.display = needsEndDate ? '' : 'none';
     if (!needsEndDate) { const date = document.querySelector('#recForm [name="fimDate"]'); if (date) date.value = ''; }
   }
@@ -4734,3 +4794,30 @@ onAuthStateChanged(auth, user => {
 </script>
 </body>
 </html>
+<script>
+// Controles complementares do formulário de registros.
+document.addEventListener('change', function(ev) {
+  const t = ev.target;
+  if (t.id === 'fKindInput') {
+    const special = t.value === 'A' || t.value === 'B';
+    const h = document.getElementById('horaGroup');
+    const d = document.getElementById('journeyDaysGroup');
+    if (h) h.style.display = special ? '' : 'none';
+    if (d) d.style.display = special ? 'none' : '';
+  }
+  if (t.id === 'updateEnabled') {
+    document.getElementById('updateFlag').value = t.checked ? 'on' : '';
+    const b = document.getElementById('btnUpdateNote');
+    if (b) b.textContent = t.checked ? '🔄 Editar atualização recente' : '🔄 Sinalizar atualização recente';
+  }
+});
+document.addEventListener('click', function(ev) {
+  const b = ev.target.closest('#btnUpdateNote');
+  if (!b) return;
+  const panel = document.getElementById('updateNoteBox');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? '' : 'none';
+  b.setAttribute('aria-expanded', String(open));
+  if (open) document.getElementById('updateNote').focus();
+});
+</script>
