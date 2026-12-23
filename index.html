@@ -3241,7 +3241,7 @@ function saveRecordFromForm(form) {
     link: (fdObj.get('link') || '').trim(),
     iniS: isoToBr(fdObj.get('iniDate')),
     fimS: isoToBr(fdObj.get('fimDate')),
-    diasJornada: selectedKind === 'A' || selectedKind === 'B' ? '' : (fdObj.get('diasJornada') || '').trim(),
+    diasJornada: selectedKind === 'A' ? '' : (fdObj.get('diasJornada') || '').trim(),
     canais: fdObj.getAll('canais').join(', '),
     pecaLink: (fdObj.get('pecaLink') || '').trim(),
     etapa: (fdObj.get('etapa') || '').trim(),
