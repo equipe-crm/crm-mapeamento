@@ -934,6 +934,26 @@
     .sp-transfer-fields small { grid-column:1/-1;color:var(--mu);font-size:10px; }
     @media(max-width:700px) { .sp-cap-grid { grid-template-columns:1fr; } .sp-transfer-fields { grid-template-columns:1fr; } }
   body.present .sp-create-menu, body.present .sp-tools-bottom { display:none !important; }
+
+/* Correção do resumo da sprint: ícones e calendário no modal */
+#modalFormContent .sp-calendar-disclosure > summary {
+  display:flex; align-items:center; justify-content:flex-start; gap:10px;
+  width:100%; box-sizing:border-box; min-height:42px;
+}
+#modalFormContent .sp-calendar-disclosure > summary > svg {
+  display:block; width:18px; height:18px; flex:0 0 18px;
+  fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+#modalFormContent .sp-calendar-disclosure > summary > span:not(.aux-tool-count) {
+  display:inline; font-size:13px; line-height:1.4;
+}
+#modalFormContent .sp-calendar-disclosure > summary .aux-tool-count {
+  position:static; flex:0 0 auto;
+}
+#modalFormContent .sp-calendar-disclosure > summary:after { margin-left:auto; }
+#modalFormContent .sp-calendar-disclosure { margin-top:12px; }
+
 </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%236d28d9%22%2F%3E%3Cpath%20d%3D%22M17%2019h30L36%2033v12l-8%204V33z%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2219%22%20r%3D%223%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2219%22%20r%3D%223%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <style>
@@ -963,6 +983,13 @@
 .sp-tools-bottom .sp-tools-menu-panel{position:relative;top:auto!important;right:auto!important;width:100%;margin-top:8px;box-sizing:border-box}
 .sp-create-menu-panel button:hover{background:var(--lav,#ede9fe)}
 @media(max-width:600px){.sp-create-menu{right:12px;bottom:12px}}
+</style>
+<style id="crm-icon-size-fix">
+/* Icones vetoriais da interface: dimensoes explicitas, inclusive em modais. */
+#modalFormContent svg, #modalFormContent .sp-calendar-disclosure > summary > svg {
+ width:18px !important; height:18px !important; min-width:18px !important; min-height:18px !important; max-width:18px !important; max-height:18px !important; flex:0 0 18px !important; display:inline-block !important; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+}
+#modalFormContent .sp-calendar-disclosure > summary {display:flex !important; align-items:center; gap:8px;}
 </style>
 </head>
 <body>
@@ -2656,7 +2683,7 @@ function openSprintModal() {
   document.getElementById('modalFormContent').innerHTML = `
     <div class="aux-modal-head"><h3>${headingIcon('calendar')} ${e(spLabel(n))} · Resumo da Sprint</h3><button type="button" data-close-modal aria-label="Fechar">✕</button></div>
     ${n === SP_MERGED_SPRINT.primary ? `<div class="sp-cap-foot"><b>Observação:</b> S05 e S06 foram unificadas excepcionalmente em uma única sprint devido ao feriado/recesso de fim de ano, com encerramento em 30/12/2026.</div>` : ''}
-    ${spPauseCard(n)}
+    ${spPauseCard(n).replace('<details ', '<details open ')}
     ${spCapacityCard(SP_DATA, n, false)}
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" data-close-modal>Fechar</button><button type="button" class="p" data-sp-open>Ver detalhes da Sprint</button></div>`;
   modal.classList.add('open');
