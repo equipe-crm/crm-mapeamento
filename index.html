@@ -2235,7 +2235,15 @@ function kCard(r) {
 function renderKanban(tblEl, rs) {
   const g = {};
   KCOLS.forEach(k => g[k] = []);
-  rs.forEach(r => { const col = r.sc === 'Inativa' ? 'Inativa' : needsKanbanFix(r) ? 'Ajustes' : r.sc; if (g[col]) g[col].push(r); });
+  rs.forEach(r => {
+    // Status Ativa é soberano: não deve ser sobrescrito pela validação de campos pendentes.
+    // Os demais status continuam podendo ser direcionados para Ajustes quando faltarem dados essenciais.
+    const col = r.sc === 'Ativa' ? 'Ativa'
+      : r.sc === 'Inativa' ? 'Inativa'
+      : needsKanbanFix(r) ? 'Ajustes'
+      : r.sc;
+    if (g[col]) g[col].push(r);
+  });
   Object.values(g).forEach(a => a.sort((x, y) => (y.ini ? y.ini.getTime() : 0) - (x.ini ? x.ini.getTime() : 0)));
   const hint = IS_EDITOR ? 'arraste um card entre colunas para alterar o status' : 'clique num card para ver detalhes';
   tblEl.innerHTML = `
