@@ -3926,10 +3926,17 @@ function spMake(o) {
   const lblN = o.sprintN ? +o.sprintN : (+((/(\d+)/.exec(String(o.sprint || '')) || [])[1]) || 0);
   const perN = spPeriodSprint(o.periodo);
   const moved = !!(perN && lblN && perN !== lblN);
+  const normalizedStatus = spStatusOf(o.status);
+  const explicitDestination = Number(o.destinationSprint || 0);
+  // Em transbordos, o destino informado pelo editor é a fonte de verdade.
+  // O período original/importado nunca deve devolver o item à sprint de origem.
+  const effectiveSprint = normalizedStatus === 'Transbordo' && explicitDestination > 0
+    ? explicitDestination
+    : (moved ? perN : lblN);
   return {
     uid: o.uid || ('sp_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3)),
     crmUid: String(o.crmUid || ''),
-    sprintN: moved ? perN : lblN,
+    sprintN: effectiveSprint,
     movedFrom: moved ? lblN : (o.movedFrom || 0),
     originSprint: Number(o.originSprint || o.movedFrom || (moved ? lblN : 0)) || 0,
     destinationSprint: Number(o.destinationSprint || (moved ? perN : 0)) || 0,
@@ -3942,7 +3949,7 @@ function spMake(o) {
     nome: String(o.nome || '').trim(),
     squad: spSquadName(o.squad || ''),
     marca: spMarca(o.marca),
-    status: spStatusOf(o.status),
+    status: normalizedStatus,
     medicao: String(o.medicao || '').trim(),
     cr: String(o.cr || '').trim(),
     ctas: String(o.ctas || '').trim(),
@@ -4036,7 +4043,10 @@ function spSave(items) {
 function syncCrmRecordToSprint(record) {
   if (!record || !record.uid || !IS_EDITOR) return;
   const crmUid = String(record.uid);
-  const existing = SP_DATA.find(i => i.crmUid === crmUid || i.uid === ('crm_' + crmUid));
+  // Um item criado manualmente em Sprints pode estar vinculado ao registro CRM
+  // por meio de recs, mesmo que ainda não tenha crmUid/uid='crm_<id>'.
+  // Reutilizamos esse item para evitar criar uma segunda linha na sprint de origem.
+  const existing = SP_DATA.find(i => i.crmUid === crmUid || i.uid === ('crm_' + crmUid) || (i.recs || []).some(u => String(u) === crmUid));
   const sprintN = Number(record.sprintN || 0);
   if (!sprintN) {
     if (existing) {
@@ -4048,10 +4058,15 @@ function syncCrmRecordToSprint(record) {
   const item = spMake({
     ...(existing || {}),
     uid: existing ? existing.uid : 'crm_' + crmUid, crmUid,
-    // O cadastro do CRM não deve desfazer um transbordo feito em Sprints.
-    sprintN: existing && (existing.movedFrom || existing.originSprint) ? existing.sprintN : sprintN,
-    squad: record.squad, formato: record.kind === 'A' ? 'A' : 'J', qtd: existing ? existing.qtd : 1,
-    marca: record.marca, status: existing ? existing.status : 'No prazo', nome: record.nome || record.id || 'Registro CRM',
+    // A sincronização do cadastro CRM não pode desfazer um transbordo nem
+    // alterar o formato/quantidade já definidos na aba Sprints.
+    sprintN: existing && (existing.status === 'Transbordo' || existing.movedFrom || existing.originSprint) ? existing.sprintN : sprintN,
+    squad: record.squad || (existing && existing.squad) || '',
+    formato: (existing && existing.formato) || (record.kind === 'A' ? 'A' : 'J'),
+    qtd: existing ? existing.qtd : 1,
+    marca: record.marca || (existing && existing.marca) || '',
+    status: existing ? existing.status : 'No prazo',
+    nome: record.nome || record.id || (existing && existing.nome) || 'Registro CRM',
     recs: existing ? [...new Set([...(existing.recs || []), crmUid])] : [crmUid]
   });
   item.crmUid = crmUid;
@@ -4072,9 +4087,12 @@ window.__app.setSprintCalendar = cal => {
   if (JSON.stringify(next) !== JSON.stringify(SP_CAL)) { SP_CAL=next; scheduleRender(); }
 };
 window.__app.setSprints = items => {
+  // Normaliza também os dados recebidos do Firebase para aplicar a regra
+  // de destino de forma idêntica a todos os formatos de sprint.
+  const normalized = (Array.isArray(items) ? items : []).map(spMake);
   const key = a => JSON.stringify([...a].sort((x, y) => x.uid < y.uid ? -1 : 1));
-  if (key(items) === key(SP_DATA)) return;
-  SP_DATA = items; SP_LK = {};
+  if (key(normalized) === key(SP_DATA)) return;
+  SP_DATA = normalized; SP_LK = {};
   spBackup();
   if (view === 'sp' || view === 'ov' || getActiveSquadForView(view)) scheduleRender();
 };
