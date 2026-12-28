@@ -2582,6 +2582,7 @@ function openSprintModal() {
   const items = SP_DATA.filter(i => Number(i.sprintN) === n);
   document.getElementById('modalFormContent').innerHTML = `
     <div class="aux-modal-head"><h3>${headingIcon('calendar')} ${e(spLabel(n))} · Resumo da Sprint</h3><button type="button" data-close-modal aria-label="Fechar">✕</button></div>
+    ${spPauseCard(n)}
     ${spCapacityCard(SP_DATA, n, false)}
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" data-close-modal>Fechar</button><button type="button" class="p" data-sp-open>Ver detalhes da Sprint</button></div>`;
   modal.classList.add('open');
@@ -3814,12 +3815,67 @@ function spRangeTxt(n) {
   return (a.getMonth() === b.getMonth() ? spP2(a.getDate()) : spDM(a)) + ' a ' + spDM(b) + '/' + b.getFullYear();
 }
 const spCurrent = () => Math.max(1, SP_REF.n + Math.floor(Math.round((T0 - SP_REF.start) / 864e5) / 14));
+// Calendário operacional por sprint.
+let SP_CAL = {};
+const SP_PAUSE_REASONS = ['Feriado','Recesso','Emenda de feriado','Férias ou ausência do time','Treinamento','Indisponibilidade de sistemas','Outros'];
+const spISO = d => d.getFullYear()+'-'+spP2(d.getMonth()+1)+'-'+spP2(d.getDate());
+function spPauseInfo(n) {
+  const days=[], pauses=SP_CAL[String(n)]?.pauses || [], blocked=new Set();
+  for(let i=0;i<SP_DAYS;i++){const d=spAdd(spStart(n),i);if(d.getDay()!==0 && d.getDay()!==6) days.push(spISO(d));}
+  pauses.forEach(p=>days.forEach(d=>{if(d>=p.start && d<=p.end) blocked.add(d);}));
+  return {days,pauses,blocked,available:days.length-blocked.size};
+}
+function spPauseCard(n,all=false) {
+  if(all){
+    const ns=Object.keys(SP_CAL).map(Number).filter(k=>k>0 && SP_CAL[k]?.pauses?.length).sort((a,b)=>b-a);
+    return `<div class="card"><h3>Calendário operacional · histórico</h3><p class="sp-mu">Selecione uma sprint para consultar ou editar as pausas.</p>${ns.map(k=>{const c=spPauseInfo(k);return `<div class="sp-it"><b>${e(spLabel(k))}</b><span>${c.blocked.size} dias úteis de pausa · ${c.available} disponíveis</span></div>`;}).join('') || 'Nenhuma pausa registrada.'}</div>`;
+  }
+  const c=spPauseInfo(n), pct=c.days.length?Math.round(c.available/c.days.length*100):0;
+  const sums={};
+  SP_DATA.filter(i=>i.sprintN===n && (!SP.squad || spIn(i,SP.squad)) && (!SP.marca || i.marca===SP.marca) && i.status!=='Cancelado').forEach(i=>{sums[i.formato]=(sums[i.formato]||0)+(Number(i.qtd)||0);});
+  return `<div class="card sp-capacity-card"><div class="sp-cap-head"><h3>Calendário operacional da sprint</h3>${IS_EDITOR?`<button type="button" data-sp-calendar="${n}">Editar pausas</button>`:''}</div>
+    <div class="sp-cap-grid"><div class="sp-cap-block"><span class="sp-cap-label">Dias úteis previstos</span><b>${c.days.length}</b></div><div class="sp-cap-block"><span class="sp-cap-label">Dias úteis de pausa</span><b>${c.blocked.size}</b></div><div class="sp-cap-block"><span class="sp-cap-label">Dias úteis disponíveis</span><b>${c.available}</b> · ${pct}% do tempo previsto</div></div>
+    <div style="height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:10px 0"><div style="height:100%;width:${pct}%;background:var(--bl)"></div></div>
+    ${c.pauses.map(p=>`<div class="sp-it"><b>${e(p.reason)}</b><span>${e(p.start.split('-').reverse().join('/'))} a ${e(p.end.split('-').reverse().join('/'))}${p.note?' · '+e(p.note):''}</span></div>`).join('') || '<p class="sp-mu">Nenhuma pausa registrada.</p>'}
+    ${c.blocked.size?`<div class="sp-cap-foot"><b>Demandas registradas nesta sprint com pausa:</b> ${Object.entries(sums).map(([k,v])=>e(SP_FMT[k]?.[0]||k)+': '+v).join(' · ')||'Nenhuma'}. Quantidades registradas, não necessariamente entregues.</div>`:''}
+    <div class="sp-cap-foot">Dias úteis de segunda a sexta, descontando pausas cadastradas sem duplicar datas sobrepostas. Tempo disponível não equivale a limite de produtividade.</div></div>`;
+}
+function spCalendarOpen(n){
+  if(!IS_EDITOR) return;
+  const old=SP_CAL[String(n)]?.pauses || [], modal=document.getElementById('modalForm');
+  const row=(p={})=>`<div class="sp-pause-row" style="border:1px solid var(--bd);padding:10px;border-radius:8px;margin:8px 0;display:grid;gap:6px">
+    <label>Motivo<select class="pause-reason">${SP_PAUSE_REASONS.map(r=>`<option ${p.reason===r?'selected':''}>${e(r)}</option>`).join('')}</select></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label>De <input class="pause-start" type="date" value="${e(p.start||'')}"></label><label>Até <input class="pause-end" type="date" value="${e(p.end||'')}"></label></div>
+    <label>Observação (opcional)<input class="pause-note" value="${e(p.note||'')}"></label><button type="button" data-pause-remove>Remover pausa</button></div>`;
+  document.getElementById('modalFormContent').innerHTML=`<div class="aux-modal-head"><h3>Calendário · ${e(spLabel(n))}</h3><button type="button" data-close-modal>✕</button></div>
+    <p class="sp-mu">Cadastre feriados e pausas desta sprint (${e(spRangeTxt(n))}). Datas fora do período não entram no cálculo.</p>
+    <div id="pauseRows">${old.map(row).join('')}</div><button type="button" id="pauseAdd">+ Adicionar pausa</button>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" data-close-modal>Cancelar</button><button type="button" class="p" id="pauseSave">Salvar calendário</button></div>`;
+  modal.classList.add('open');
+  document.getElementById('pauseAdd').onclick=()=>document.getElementById('pauseRows').insertAdjacentHTML('beforeend',row());
+  document.getElementById('pauseRows').onclick=ev=>{if(ev.target.closest('[data-pause-remove]')) ev.target.closest('.sp-pause-row').remove();};
+  document.getElementById('pauseSave').onclick=async function(){
+    const pauses=[];
+    for(const r of document.querySelectorAll('#pauseRows .sp-pause-row')){
+      const start=r.querySelector('.pause-start').value,end=r.querySelector('.pause-end').value;
+      if(!start || !end || end<start) return showToast('Informe um período de pausa válido.');
+      if(end<spISO(spStart(n)) || start>spISO(spEnd(n))) return showToast('A pausa precisa coincidir com o período da sprint.');
+      pauses.push({start,end,reason:r.querySelector('.pause-reason').value,note:r.querySelector('.pause-note').value.trim()});
+    }
+    if(!window.__cloud?.saveSprintCalendar) return showToast('Sem conexão para salvar o calendário.');
+    this.disabled=true;
+    const ok=await window.__cloud.saveSprintCalendar(n,pauses);
+    this.disabled=false;
+    if(ok){SP_CAL[String(n)]={pauses};closeFormModal();render();showToast('Calendário salvo.');}
+  };
+}
 function spProgress(n) {
   const s = spStart(n), en = spEnd(n);
   let tot = 0, done = 0;
   for (let i = 0; i < SP_DAYS; i++) {
     const d = spAdd(s, i), wd = d.getDay();
     if (wd === 0 || wd === 6) continue;
+    if (spPauseInfo(n).blocked.has(spISO(d))) continue;
     tot++; if (d <= T0) done++;
   }
   return { tot, done, state: T0 < s ? 'future' : (T0 > en ? 'done' : 'now') };
@@ -3910,6 +3966,8 @@ function spSum(items) {
 }
 const SP_TRANSFER_REASONS = [
   'Excesso de demandas',
+  'Feriado ou recesso',
+  'Capacidade operacional reduzida',
   'Mudança de prioridade',
   'Atraso operacional',
   'Dependência externa',
@@ -3988,10 +4046,13 @@ function syncCrmRecordToSprint(record) {
     return;
   }
   const item = spMake({
-    uid: existing ? existing.uid : 'crm_' + crmUid, crmUid, sprintN,
-    squad: record.squad, formato: record.kind === 'A' ? 'A' : 'J', qtd: 1,
-    marca: record.marca, status: 'No prazo', nome: record.nome || record.id || 'Registro CRM',
-    recs: [crmUid]
+    ...(existing || {}),
+    uid: existing ? existing.uid : 'crm_' + crmUid, crmUid,
+    // O cadastro do CRM não deve desfazer um transbordo feito em Sprints.
+    sprintN: existing && (existing.movedFrom || existing.originSprint) ? existing.sprintN : sprintN,
+    squad: record.squad, formato: record.kind === 'A' ? 'A' : 'J', qtd: existing ? existing.qtd : 1,
+    marca: record.marca, status: existing ? existing.status : 'No prazo', nome: record.nome || record.id || 'Registro CRM',
+    recs: existing ? [...new Set([...(existing.recs || []), crmUid])] : [crmUid]
   });
   item.crmUid = crmUid;
   const idx = SP_DATA.findIndex(i => i.uid === item.uid);
@@ -4006,6 +4067,10 @@ function spRemove(uids) {
   spBackup(); render();
   if (window.__cloud && window.__cloud.sprintDelete) window.__cloud.sprintDelete(uids);
 }
+window.__app.setSprintCalendar = cal => {
+  const next = cal && typeof cal === 'object' ? cal : {};
+  if (JSON.stringify(next) !== JSON.stringify(SP_CAL)) { SP_CAL=next; scheduleRender(); }
+};
 window.__app.setSprints = items => {
   const key = a => JSON.stringify([...a].sort((x, y) => x.uid < y.uid ? -1 : 1));
   if (key(items) === key(SP_DATA)) return;
@@ -4168,7 +4233,7 @@ function spForm() {
     <div class="card sp-form">
       <h3>${f.uid ? 'Editar item' : 'Novo item'}</h3>
       <div class="sp-fg">
-        <label>Sprint de origem / atual${sel('spfSprint', nums.map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]), String(f.status === 'Transbordo' && f.originSprint ? f.originSprint : f.sprintN))}</label>
+        <label>Sprint de origem / atual${sel('spfSprint', nums.map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]), String(f.status === 'Transbordo' && f.destinationSprint && f.originSprint ? f.originSprint : f.sprintN))}</label>
         <label>Squad${sel('spfSquad', [['', 'Sem squad'], ...spSquadList().map(s => [s, s])], f.squad)}</label>
         <label>Formato${sel('spfFmt', SP_FORMATS.map(x => [x[0], x[2]]), f.formato)}</label>
         <label>Quantidade<input id="spfQtd" type="number" min="0" value="${f.qtd}"></label>
@@ -4194,7 +4259,7 @@ function spForm() {
         <button class="p" data-sp-save>Salvar</button>
         <button data-sp-cancel>Cancelar</button>
         ${f.uid ? `<button class="danger" data-sp-del="${e(f.uid)}" style="margin-left:auto">Excluir</button>` : ''}
-        ${f.status === 'Transbordo' ? `<span class="sp-mu" style="font-size:11.5px">transbordo → ${e(spLabel(+f.sprintN + 1))}</span>` : ''}
+        ${f.status === 'Transbordo' ? `<span class="sp-mu" style="font-size:11.5px">transbordo → ${e(spLabel(f.destinationSprint || (+f.sprintN + 1)))}</span>` : ''}
       </div>
     </div>`;
 }
@@ -4215,7 +4280,7 @@ function spRecListHTML() {
 }
 function spNums() {
   const cur = spCurrent();
-  const max = Math.max(cur + 1, ...SP_DATA.map(i => i.sprintN));
+  const max = Math.max(cur + 1, ...SP_DATA.flatMap(i => [Number(i.sprintN) || 0, Number(i.destinationSprint) || 0]));
   const min = Math.min(SP_REF.n, cur, ...SP_DATA.map(i => i.sprintN));
   const out = []; for (let k = max; k >= Math.max(1, min); k--) out.push(k);
   return out;
@@ -4272,7 +4337,7 @@ function pSp() {
       <div class="sp-leg">${['J', 'A', 'T', 'D', 'X'].map(k => `<span><i style="background:${SP_FMT[k][1]}"></i>${SP_FMT[k][0]}</span>`).join('')}</div>
     </div>`;
 
-  const tr = all.filter(i => i.status === 'Transbordo' && inM(i) && inQ(i) && (isAll || i.sprintN === n || i.sprintN + 1 === n));
+  const tr = all.filter(i => i.status === 'Transbordo' && inM(i) && inQ(i) && (isAll || i.sprintN === n || i.originSprint === n || i.movedFrom === n || (i.transfers || []).some(t => t.from === n || t.to === n)));
   const tTr = tr.length ? `
     <div class="card"><h3>Transbordo${isAll ? '' : ' · ' + e(spLabel(n))}</h3>
       ${tr.map(i => `<div class="sp-it"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span><b>${i.qtd}</b><span style="flex:1">${e(i.nome)}<small class="sp-mu" style="display:block">${e(i.transbordoReason || 'Motivo não registrado')}${i.transbordoNote ? ' · ' + e(i.transbordoNote) : ''}</small></span><span class="sp-mu" style="font-size:11px">${e(i.squad || SP_NO_SQ)}${i.marca ? ' · ' + e(i.marca) : ''}</span><span class="sp-tr">${e(spLabel(i.originSprint || i.movedFrom || i.sprintN - 1))} → ${e(spLabel(i.destinationSprint || i.sprintN))}</span></div>`).join('')}
@@ -4288,7 +4353,7 @@ function pSp() {
         <thead><tr>${isAll ? '<th class="l">Sprint</th>' : ''}<th class="l">Squad</th><th class="l">Formato</th><th>Qtd</th><th class="l">Marca</th><th class="l">Régua / ação</th><th class="l">Status</th>${IS_EDITOR ? '<th></th>' : ''}</tr></thead>
         <tbody>${items.map(i => `<tr>${isAll ? `<td class="l">${e(spLabel(i.sprintN))}</td>` : ''}<td class="l">${e(i.squad || SP_NO_SQ)}</td><td class="l"><span class="sp-b" style="background:${SP_FMT[i.formato][1]}">${SP_FMT[i.formato][0]}</span></td><td><b>${i.qtd}</b></td><td class="l">${e(i.marca || '—')}</td>
           <td class="l">${e(i.nome)}${(i.recs || []).length ? ` <span class="sp-rl" title="Jornadas do dash vinculadas">🔗 ${i.recs.length}</span>` : ''}${(i.medicao || i.cr || i.ctas) ? `<div class="sp-mu" style="font-size:11px">${[i.medicao && 'mensuração ' + e(i.medicao), i.cr && 'CR ' + e(i.cr), i.ctas && e(i.ctas)].filter(Boolean).join(' · ')}</div>` : ''}</td>
-          <td class="l"><span style="color:${stCl(i.status)};font-weight:600;font-size:11.5px">${e(i.status)}</span>${i.status === 'Transbordo' ? ` <span class="sp-mu" style="font-size:11px">→ ${e(spLabel(i.sprintN + 1))}</span>` : ''}${i.movedFrom ? ` <span class="sp-mu" style="font-size:11px">(era ${e(spLabel(i.movedFrom))})</span>` : ''}</td>
+          <td class="l"><span style="color:${stCl(i.status)};font-weight:600;font-size:11.5px">${e(i.status)}</span>${i.status === 'Transbordo' ? ` <span class="sp-mu" style="font-size:11px">→ ${e(spLabel(i.destinationSprint || i.sprintN))}</span>` : ''}${i.movedFrom ? ` <span class="sp-mu" style="font-size:11px">(era ${e(spLabel(i.movedFrom))})</span>` : ''}</td>
           ${IS_EDITOR ? `<td><button data-sp-edit="${e(i.uid)}" title="Editar">✎</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="8" class="sp-mu">Nenhum item para estes filtros.</td></tr>`}</tbody></table></div>
     </div>`;
 
@@ -4314,6 +4379,7 @@ function pSp() {
     ${noSq ? `<div class="sp-warn" style="margin:0">⚠ ${noSq} item(ns) sem squad</div>` : ''}
     ${spForm()}
     ${hero}
+    ${spPauseCard(n, isAll)}
     ${spCapacityCard(scope, n, isAll)}
     ${tSq}
     ${tEvo}
@@ -4324,6 +4390,7 @@ function pSp() {
 
 document.addEventListener('click', ev => {
   const t = ev.target; let x;
+  if (x = t.closest('[data-sp-calendar]')) return spCalendarOpen(+x.dataset.spCalendar);
   if (t.closest('[data-sp-open]')) return go('sp');
   if (view !== 'sp') return;
   if (t.closest('[data-sp-new]')) { const sn = SP.sprint === 'all' ? spCurrent() : (SP.sprint || spCurrent()); SP.form = { sprintN: sn, destinationSprint: sn + 1, originSprint: 0, transbordoReason: '', transbordoNote: '', transfers: [], squad: SP.squad && SP.squad !== SP_NO_SQ ? SP.squad : '', formato: 'J', qtd: 1, marca: SP.marca || 'Anhanguera', status: 'No prazo', nome: '', medicao: '', cr: '', ctas: '', recs: [] }; return render(); }
@@ -4340,7 +4407,10 @@ document.addEventListener('click', ev => {
     if (status === 'Transbordo' && (!destinationSprint || destinationSprint <= sourceSprint)) return showToast('A Sprint de destino precisa ser posterior à Sprint de origem.');
     if (status === 'Transbordo' && !reason) return showToast('Selecione o motivo do transbordo.');
     const previous = SP.form || {};
-    const transferEvent = status === 'Transbordo' ? {
+    const alreadyTransferred = status === 'Transbordo' && previous.status === 'Transbordo' &&
+      Number(previous.destinationSprint || previous.sprintN) === destinationSprint &&
+      Number(previous.originSprint || previous.movedFrom) === sourceSprint;
+    const transferEvent = status === 'Transbordo' && !alreadyTransferred ? {
       from: sourceSprint, to: destinationSprint, reason,
       note: (document.getElementById('spfTransNote').value || '').trim(),
       at: new Date().toISOString()
@@ -4559,6 +4629,7 @@ function applyRemote() {
   let labels = {};
   try { labels = JSON.parse(cfgData.labelsJson || '{}') || {}; } catch (e) { labels = {}; }
 
+  A.setSprintCalendar(cfgData.sprintCalendar || {});
   A.setSprints(Object.values(cfgData.sprintItems || {}));
 
   const first = !loaded;
@@ -4693,7 +4764,14 @@ async function sprintDelete(uids) {
   } catch (err) { explainWriteError(err); return false; }
 }
 
-window.__cloud = { pushRecords, pushConfig, resync, sprintSave, sprintDelete };
+async function saveSprintCalendar(n, pauses) {
+  if (!auth.currentUser) { A.toast('Entre como editor para salvar.'); return false; }
+  try {
+    await setDoc(cfgRef, { sprintCalendar: { [String(n)]: { pauses: clean(pauses) } } }, { merge: true });
+    return true;
+  } catch(err) { explainWriteError(err); return false; }
+}
+window.__cloud = { pushRecords, pushConfig, resync, sprintSave, sprintDelete, saveSprintCalendar };
 
 function openLogin() {
   const modal = document.getElementById('modalForm');
