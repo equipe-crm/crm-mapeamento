@@ -2221,7 +2221,15 @@ const KCOL_INFO = {
   Planejada: 'Ações previstas, ainda não iniciadas.'
 };
 function needsKanbanFix(r) {
-  return !String(r.id || '').trim() || !String(r.rawNome || '').trim() || !String(r.squad || '').trim() || !String(r.marca || '').trim() || !String(r.pub || '').trim() || !String(r.obj || '').trim() || !String(r.etapa || '').trim() || !String(r.iniS || '').trim() || !String(r.resp || '').trim();
+  // Ajustes é exclusivamente uma fila de qualidade cadastral.
+  // A regra acompanha os campos realmente obrigatórios do formulário:
+  // Nome, Squad, Marca, ID, Objetivo e Etapa do Funil.
+  // Público e Data de Ativação não possuem required no formulário; portanto,
+  // não podem desviar uma jornada de seu status. Responsável também é opcional.
+  const requiredValues = [r.id, r.rawNome || extractRawName(r.nome), r.squad, r.marca, r.obj, r.etapa];
+  const hasMissingRequired = requiredValues.some(v => !String(v == null ? '' : v).trim());
+  const statusIsRecognized = ['Ativa', 'Planejada', 'Inativa', 'Sunset'].includes(SC(r.st || r.sc));
+  return hasMissingRequired || !statusIsRecognized;
 }
 function journeyDays(r) { return String(r.diasJornada || '').trim() || '—'; }
 function kCard(r) {
@@ -2236,13 +2244,11 @@ function renderKanban(tblEl, rs) {
   const g = {};
   KCOLS.forEach(k => g[k] = []);
   rs.forEach(r => {
-    // Status Ativa é soberano: não deve ser sobrescrito pela validação de campos pendentes.
-    // Os demais status continuam podendo ser direcionados para Ajustes quando faltarem dados essenciais.
-    const col = r.sc === 'Ativa' ? 'Ativa'
-      : r.sc === 'Inativa' ? 'Inativa'
-      : needsKanbanFix(r) ? 'Ajustes'
-      : r.sc;
-    if (g[col]) g[col].push(r);
+    // O status salvo define a esteira. Ajustes só é usado quando falta
+    // algum campo obrigatório ou o status salvo não pode ser reconhecido.
+    const status = SC(r.st || r.sc);
+    const col = needsKanbanFix(r) ? 'Ajustes' : status;
+    if (g[col]) g[col].push({ ...r, sc: status });
   });
   Object.values(g).forEach(a => a.sort((x, y) => (y.ini ? y.ini.getTime() : 0) - (x.ini ? x.ini.getTime() : 0)));
   const hint = IS_EDITOR ? 'arraste um card entre colunas para alterar o status' : 'clique num card para ver detalhes';
