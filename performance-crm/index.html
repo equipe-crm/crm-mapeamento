@@ -639,9 +639,13 @@ closeModal();
 draw();
 status('Resultado salvo com sucesso.');
 }catch(err){
-status('Não foi possível salvar. Verifique sua conexão e as permissões do Firestore.');
+console.error("ERRO AO SALVAR:", err);
+alert(
+  "Erro ao salvar resultado:\n" +
+  err.code + "\n" +
+  err.message
+);
 }
-};
 
 $('newBtn').onclick=()=>openModal();
 $('newAb').onclick=()=>openModal(null,'Teste A/B');
