@@ -2772,13 +2772,22 @@ const FUNNEL_DISPLAY_DEFINITIONS = {
   };
 
 
+const FUNNEL_STAGE_ORDER = ['Leads', 'PDM', 'PDP', 'PDA', 'PMA', 'Matriculado'];
+function funnelStageRank(key) {
+  const i = FUNNEL_STAGE_ORDER.indexOf(key);
+  return i < 0 ? FUNNEL_STAGE_ORDER.length : i;
+}
+function orderFunnelStages(stages) {
+  return [...stages].sort((a,b) => funnelStageRank(a.key) - funnelStageRank(b.key));
+}
+
 function getDisplayedFunnelStages(squadName) {
-  if (CUSTOM_FUNNELS[squadName]?.length) return getSquadFunnelStages(squadName).map(st => ({key: st.key, desc: st.desc, color:'#6d28d9'}));
-  if (FUNNEL_DISPLAY_DEFINITIONS[squadName]) return FUNNEL_DISPLAY_DEFINITIONS[squadName];
-  return (getSquadFunnelStages(squadName) || []).map(st => ({key: st.key, desc: st.desc, color:'#6d28d9'}));
+  if (CUSTOM_FUNNELS[squadName]?.length) return orderFunnelStages(getSquadFunnelStages(squadName).map(st => ({key: st.key, desc: st.desc, color:'#6d28d9'}))); 
+  if (FUNNEL_DISPLAY_DEFINITIONS[squadName]) return orderFunnelStages(FUNNEL_DISPLAY_DEFINITIONS[squadName]);
+  return orderFunnelStages((getSquadFunnelStages(squadName) || []).map(st => ({key: st.key, desc: st.desc, color:'#6d28d9'}))); 
 }
 function funnelFilterDescription(key, desc) {
-  const labels = {Leads:'Captação', Inscritos:'', Matriculado:'', PDM:'Aprovado aguardando matrícula', PDP:'Aguardando realização de prova', PDA:'Aguardando aceite de contrato'};
+  const labels = {Leads:'Captação', PMA:'Inscritos', Inscritos:'', Matriculado:'', PDM:'Aprovado aguardando matrícula', PDP:'Aguardando realização de prova', PDA:'Aguardando aceite de contrato'};
   return Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : (desc || '');
 }
 function kanbanFunnelOptions() {
@@ -2789,7 +2798,7 @@ function kanbanFunnelOptions() {
     const key = normalizeFunnelStage(sq, st.key);
     if (key && !options.has(key)) options.set(key, funnelFilterDescription(key, st.desc));
   }));
-  return [...options.entries()];
+  return [...options.entries()].sort((a,b) => funnelStageRank(a[0]) - funnelStageRank(b[0]));
 }
 function funnelDiagram(rs, squadName) {
   const stages = getDisplayedFunnelStages(squadName);
@@ -3459,7 +3468,7 @@ function topFunnelFilterOptions(activeSq) {
       if (key && !options.has(key)) options.set(key, key);
     }
   });
-  return [...options.entries()].sort((a,b) => a[0].localeCompare(b[0], 'pt-BR'));
+  return [...options.entries()].sort((a,b) => funnelStageRank(a[0]) - funnelStageRank(b[0]));
 }
 
 function renderActiveFilterTags() {
