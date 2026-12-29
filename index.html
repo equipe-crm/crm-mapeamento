@@ -1233,6 +1233,11 @@ function normalizeSquad(sq) {
 
 function normalizeFunnelStage(squad, rawStage, fullText = '') {
   const rawClean = (rawStage || '').trim();
+  // Unifica variações equivalentes para reduzir duplicidade nos filtros do Kanban.
+  const aliasText = rawClean.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (/^(fundo\s*[-–:]?\s*matricula|matricula)$/.test(aliasText)) return 'Matrícula';
+  if (/^(inscritos\s+e\s+leads|inscritos\s+na\s+lp|meio|meios|pma|inscritos)$/.test(aliasText)) return 'Inscritos';
+  if (/^(leads\s*\+\s*inscritos|topo\s*[-–:]?\s*leads?|leadas?|leads)$/.test(aliasText)) return 'Leads';
   if (CUSTOM_FUNNELS[squad] && Array.isArray(CUSTOM_FUNNELS[squad]) && CUSTOM_FUNNELS[squad].length) {
     const match = CUSTOM_FUNNELS[squad].find(s => s.key.toLowerCase() === rawClean.toLowerCase());
     if (match) return match.key;
@@ -2160,6 +2165,7 @@ document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.classList && el.classList.contains('ie') && (el.tagName === 'SELECT' || el.type === 'date')) finishInline(el.closest('td'));
   if (el.id === 'kanbanTypeFilter') { KTYPE_FILTER = el.value; return renderTbl(); }
+  if (el.id === 'kanbanStageFilter') { KETAPA_FILTER = el.value; return renderTbl(); }
   if (el.id === 'bkField') { BK.f = el.value; const b = document.getElementById('bulkBar'); if (b) b.dataset.f = ''; updateBulkBar(); return; }
   if (el.dataset && el.dataset.colchk) {
     COLPREF[el.dataset.colchk] = el.checked;
@@ -2171,6 +2177,7 @@ document.addEventListener('change', ev => {
 /* ---------- busca + tabela ---------- */
 let OPS_ALERT_FILTER = '';
 let KTYPE_FILTER = 'all';
+let KETAPA_FILTER = 'all';
 const matchQ = r => !S.q || (r.nome + ' ' + r.id + ' ' + r.marca + ' ' + r.etapaNorm + ' ' + r.canais + ' ' + r.pub + ' ' + r.obj + ' ' + r.obs + ' ' + (r.resp || '') + ' ' + (r.tax || '')).toLowerCase().includes(S.q.toLowerCase());
 
 function renderTbl() {
@@ -2178,7 +2185,7 @@ function renderTbl() {
   if (!tblEl) return;
   let rs = scope(TV === 'kanban').filter(matchQ);
   if (OPS_ALERT_FILTER) rs = rs.filter(r => matchesOpsAlert(r, OPS_ALERT_FILTER));
-  if (TV === 'kanban') { if (KTYPE_FILTER === 'journey') rs = rs.filter(r => r.kind !== 'A'); else if (KTYPE_FILTER === 'adhoc') rs = rs.filter(r => r.kind === 'A'); else if (KTYPE_FILTER === 'ab') rs = rs.filter(r => r.journeyType === 'ab' && r.kind !== 'A'); updateBulkBar(); return renderKanban(tblEl, rs); }
+  if (TV === 'kanban') { if (KETAPA_FILTER !== 'all') rs = rs.filter(r => String(r.etapaNorm || '').trim() === KETAPA_FILTER); if (KTYPE_FILTER === 'journey') rs = rs.filter(r => r.kind !== 'A'); else if (KTYPE_FILTER === 'adhoc') rs = rs.filter(r => r.kind === 'A'); else if (KTYPE_FILTER === 'ab') rs = rs.filter(r => r.journeyType === 'ab' && r.kind !== 'A'); updateBulkBar(); return renderKanban(tblEl, rs); }
 
   const C = cols();
   let get = C[S.k];
@@ -2304,7 +2311,7 @@ const tblBox = () => {
     ${OPS_ALERT_FILTER ? `<div class="ops-filter-note"><b>Filtro operacional:</b> ${e(opsAlertLabel(OPS_ALERT_FILTER))}<button type="button" data-ops-alert-clear>Limpar filtro ×</button></div>` : ''}
     <div class="tbar">
       <input id="q" placeholder="Pesquisar nome, ID, marca, responsável, público…" value="${e(S.q)}">
-      ${TV === 'kanban' ? `<label class="sub" style="display:flex;align-items:center;gap:6px">Exibir <select id="kanbanTypeFilter" style="max-width:150px"><option value="all" ${KTYPE_FILTER==='all'?'selected':''}>Todos</option><option value="journey" ${KTYPE_FILTER==='journey'?'selected':''}>Jornadas</option><option value="adhoc" ${KTYPE_FILTER==='adhoc'?'selected':''}>Adhocs</option><option value="ab" ${KTYPE_FILTER==='ab'?'selected':''}>Testes A/B</option></select></label>` : ''}
+      ${TV === 'kanban' ? `<label class="sub" style="display:flex;align-items:center;gap:6px">Exibir <select id="kanbanTypeFilter" style="max-width:150px"><option value="all" ${KTYPE_FILTER==='all'?'selected':''}>Todos</option><option value="journey" ${KTYPE_FILTER==='journey'?'selected':''}>Jornadas</option><option value="adhoc" ${KTYPE_FILTER==='adhoc'?'selected':''}>Adhocs</option><option value="ab" ${KTYPE_FILTER==='ab'?'selected':''}>Testes A/B</option></select></label><label class="sub" style="display:flex;align-items:center;gap:6px">Etapa do funil <select id="kanbanStageFilter" style="max-width:190px"><option value="all" ${KETAPA_FILTER==='all'?'selected':''}>Todas as etapas</option>${kanbanFunnelOptions().map(([v,desc])=>`<option value="${e(v)}" ${KETAPA_FILTER===v?'selected':''}>${e(v)}${desc?' — '+e(desc):''}</option>`).join('')}</select></label>` : ''}
       <div class="seg"><button data-tv="table" class="${TV === 'table' ? 'on' : ''}">☰ Tabela</button><button data-tv="kanban" class="${TV === 'kanban' ? 'on' : ''}">▦ Kanban</button></div>
       ${TV === 'table' ? `
         <div class="colwrap">
@@ -2740,8 +2747,8 @@ function attentionOps(rs) {
   `;
 }
 
-function funnelDiagram(rs, squadName) {
-  const definitions = {
+// Fonte única das etapas exibidas no resumo e no filtro do Kanban.
+const FUNNEL_DISPLAY_DEFINITIONS = {
     'Graduação': [
       { key:'Leads', desc:'Captação e geração de interessados', color:'#4c1d95' },
       { key:'PDP', desc:'Pendente de prova', color:'#5b21b6' },
@@ -2753,16 +2760,26 @@ function funnelDiagram(rs, squadName) {
       { key:'PMA', desc:'Inscrição e pagamento', color:'#0f766e' }
     ]
   };
-  const stages = definitions[squadName] || null;
-  const normalizeStageForCount = (record) => {
-    const raw = String(record.etapaNorm || record.etapa || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
-    if (/\bPDP\b|PENDENTE\s+DE\s+PROVA/.test(raw)) return 'PDP';
-    if (/\bPDM\b|PENDENTE\s+DE\s+MATRICULA/.test(raw)) return 'PDM';
-    if (/\bPDA\b|PENDENTE\s+DE\s+ACEITE/.test(raw)) return 'PDA';
-    if (/\bPMA\b/.test(raw)) return 'PMA';
-    if (/^LEAD(S)?$/.test(raw) || /CAPTACAO|GERACAO\s+DE\s+INTERESSADOS/.test(raw)) return 'Leads';
-    return raw;
-  };
+
+
+function getDisplayedFunnelStages(squadName) {
+  if (CUSTOM_FUNNELS[squadName]?.length) return getSquadFunnelStages(squadName).map(st => ({key: st.key, desc: st.desc, color:'#6d28d9'}));
+  if (FUNNEL_DISPLAY_DEFINITIONS[squadName]) return FUNNEL_DISPLAY_DEFINITIONS[squadName];
+  return (getSquadFunnelStages(squadName) || []).map(st => ({key: st.key, desc: st.desc, color:'#6d28d9'}));
+}
+function kanbanFunnelOptions() {
+  const squad = getActiveSquadForView(view);
+  const squads = squad ? [squad] : getAllSquads();
+  const options = new Map();
+  squads.forEach(sq => getDisplayedFunnelStages(sq).forEach(st => {
+    const key = normalizeFunnelStage(sq, st.key);
+    if (key && !options.has(key)) options.set(key, st.desc);
+  }));
+  return [...options.entries()];
+}
+function funnelDiagram(rs, squadName) {
+  const stages = getDisplayedFunnelStages(squadName);
+  const normalizeStageForCount = record => normalizeFunnelStage(squadName, record.etapaNorm || record.etapa || '');
   return `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
