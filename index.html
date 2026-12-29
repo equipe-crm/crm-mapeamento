@@ -1235,6 +1235,14 @@ function normalizeFunnelStage(squad, rawStage, fullText = '') {
   const rawClean = (rawStage || '').trim();
   // Unifica variações equivalentes para reduzir duplicidade nos filtros do Kanban.
   const aliasText = rawClean.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  // Nomes padronizados para filtros; mantém compatibilidade com registros antigos.
+  if (/^(fim|topo)$/.test(aliasText)) return '';
+  if (/^(inscritos\s*[-–:]?\s*meio\s+inscritos\s+e\s+pagamento|meio\s*[-–:]?\s*inscritos|inscritos\s+e\s+pagamento)$/.test(aliasText)) return 'Inscritos';
+  if (/^leads\s*[-–:]?\s*topo\s*[·–-]?\s*captacao(\s+e\s+inscritos)?$/.test(aliasText)) return 'Leads';
+  if (/^matriculado\s*[-–:]?\s*fundo\s+matriculado\s+medicina$/.test(aliasText)) return 'Matriculado';
+  if (/^pdm\s*[-–:]?\s*aprovado aguardando matricula$/.test(aliasText)) return 'PDM';
+  if (/^pdp\s*[-–:]?\s*aguardando realizacao de prova$/.test(aliasText)) return 'PDP';
+  if (/^pda\s*[-–:]?\s*aguardando aceite de contrato$/.test(aliasText)) return 'PDA';
   if (/^(fundo\s*[-–:]?\s*matricula|matricula)$/.test(aliasText)) return 'Matrícula';
   if (/^(inscritos\s+e\s+leads|inscritos\s+na\s+lp|meio|meios|pma|inscritos)$/.test(aliasText)) return 'Inscritos';
   if (/^(leads\s*\+\s*inscritos|topo\s*[-–:]?\s*leads?|leadas?|leads)$/.test(aliasText)) return 'Leads';
@@ -1695,7 +1703,8 @@ const FILTER_LABELS = {
   from: 'Ativação de',
   to: 'Ativação até',
   flag: 'Com alerta',
-  spr: 'Sprint'
+  spr: 'Sprint',
+  etapa: 'Etapa do funil'
 };
 
 const currentYM = `${T0.getFullYear()}-${String(T0.getMonth() + 1).padStart(2, '0')}`;
@@ -1719,6 +1728,7 @@ const filt = r =>
   (!f.from || (r.ini && r.ini >= new Date(f.from + 'T00:00'))) &&
   (!f.to || (r.ini && r.ini <= new Date(f.to + 'T00:00'))) &&
   (!f.spr || spLinks(+f.spr).has(r.uid)) &&
+  (!f.etapa || normalizeFunnelStage(r.squad, r.etapaNorm || r.etapa || '') === f.etapa) &&
   (!f.flag || r.fl.length);
 
 function scope(includeArchived = false) {
@@ -2767,13 +2777,17 @@ function getDisplayedFunnelStages(squadName) {
   if (FUNNEL_DISPLAY_DEFINITIONS[squadName]) return FUNNEL_DISPLAY_DEFINITIONS[squadName];
   return (getSquadFunnelStages(squadName) || []).map(st => ({key: st.key, desc: st.desc, color:'#6d28d9'}));
 }
+function funnelFilterDescription(key, desc) {
+  const labels = {Leads:'Captação', Inscritos:'', Matriculado:'', PDM:'Aprovado aguardando matrícula', PDP:'Aguardando realização de prova', PDA:'Aguardando aceite de contrato'};
+  return Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : (desc || '');
+}
 function kanbanFunnelOptions() {
   const squad = getActiveSquadForView(view);
   const squads = squad ? [squad] : getAllSquads();
   const options = new Map();
   squads.forEach(sq => getDisplayedFunnelStages(sq).forEach(st => {
     const key = normalizeFunnelStage(sq, st.key);
-    if (key && !options.has(key)) options.set(key, st.desc);
+    if (key && !options.has(key)) options.set(key, funnelFilterDescription(key, st.desc));
   }));
   return [...options.entries()];
 }
@@ -3431,6 +3445,23 @@ function go(v) {
   render();
 }
 
+function topFunnelFilterOptions(activeSq) {
+  const squads = activeSq ? [activeSq] : getAllSquads();
+  const options = new Map();
+  squads.forEach(sq => getDisplayedFunnelStages(sq).forEach(st => {
+    const key = normalizeFunnelStage(sq, st.key);
+    if (key && !options.has(key)) { const desc = funnelFilterDescription(key, st.desc); options.set(key, key + (desc ? ' — ' + desc : '')); }
+  }));
+  // Inclui etapas já utilizadas nos registros, mesmo que não estejam configuradas no resumo.
+  D.forEach(r => {
+    if ((!activeSq || r.squad === activeSq) && r.etapaNorm) {
+      const key = normalizeFunnelStage(r.squad, r.etapaNorm);
+      if (key && !options.has(key)) options.set(key, key);
+    }
+  });
+  return [...options.entries()].sort((a,b) => a[0].localeCompare(b[0], 'pt-BR'));
+}
+
 function renderActiveFilterTags() {
   const entries = Object.entries(f).filter(([, v]) => v);
   if (!entries.length) return '';
@@ -3503,6 +3534,7 @@ function __render0() {
       ${sel('spr', 'Sprints', spNums().map(k => [String(k), spLabel(k) + ' · ' + spRangeTxt(k)]))}
       ${!activeSq ? sel('squad', 'Squads', allSquads) : ''}
       ${sel('marca', 'Marcas', uniq(r => r.marca))}
+      ${sel('etapa', 'Etapas do funil', topFunnelFilterOptions(activeSq))}
       <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mu)">ID: <input type="search" data-sel="id" placeholder="Filtrar ID" value="${e(f.id || '')}" style="width:100px"></label>
       ${sel('kind', 'Tipos', [['J', 'Jornadas'], ['A', 'Ações pontuais']])}
       ${sel('sc', 'Status', Object.keys(COL))}
