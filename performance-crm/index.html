@@ -1,0 +1,784 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance CRM · Pós-Graduação</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#20263b;--muted:#788096;--line:#e7e9f0;--accent:#5b5bd6;--accent2:#eeeefe;--green:#16845b;--red:#c34b55;--shadow:0 8px 24px #26304b0a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1440px;margin:auto;padding:28px 32px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.top h1{font-size:23px;line-height:1.2;margin:2px 0}
+.top p{margin:3px 0;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;color:var(--ink);font-weight:650}
+.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn.soft{background:var(--accent2);border-color:transparent;color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{padding:10px 13px;border-radius:9px;background:#fff;border:1px solid var(--line);color:var(--muted);margin:0 0 16px}
+.status:empty{display:none}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;height:max-content;position:sticky;top:16px;box-shadow:var(--shadow)}
+.nav{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;color:#646d82;margin:2px 0;cursor:pointer;font-weight:600}
+.nav.active{background:var(--accent2);color:var(--accent)}
+.nav .ico{width:20px;text-align:center}
+.side small{display:block;padding:15px 12px 4px;color:#9aa1b1;text-transform:uppercase;letter-spacing:.08em;font-size:10px;font-weight:800}
+.main{min-width:0}
+.filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;background:var(--card);padding:14px;border:1px solid var(--line);border-radius:13px;margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:125px}
+.field label{font-size:11px;color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 10px;min-width:0;color:var(--ink)}
+.field.grow{flex:1;min-width:180px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.metric{padding:16px}
+.metric .label{font-size:12px;color:var(--muted);font-weight:650}
+.metric .value{font-size:25px;font-weight:760;letter-spacing:-.04em;margin:5px 0 1px}
+.metric .hint{font-size:11px;color:var(--muted)}
+.metric .hint.good{color:var(--green)}
+.panel{padding:17px;margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.panel h2{font-size:15px;margin:0}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.bars{height:190px;display:flex;align-items:end;gap:12px;padding:12px 4px 0;border-bottom:1px solid var(--line)}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:7px;min-width:0}
+.bar{width:min(38px,75%);background:#8585e8;border-radius:6px 6px 2px 2px;min-height:2px;position:relative}
+.bar-col span{font-size:10px;color:var(--muted);white-space:nowrap}
+.bar-col b{font-size:10px;color:var(--ink)}
+.legend{display:flex;gap:15px;color:var(--muted);font-size:11px;margin-top:10px}
+.legend i{display:inline-block;width:8px;height:8px;background:#8585e8;border-radius:2px;margin-right:5px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:750}
+td{font-size:12px}
+td.num,th.num{text-align:right}
+.pill{display:inline-flex;padding:3px 8px;border-radius:20px;background:#f0f1f6;color:#626b80;font-size:10px;font-weight:700}
+.pill.jornada{background:#eeefff;color:#5557c7}
+.pill.pontual{background:#fff3e8;color:#a85b19}
+.pill.ab{background:#e9f7f1;color:#187c59}
+.pill.transacional{background:#eaf3ff;color:#3267a5}
+.row-actions{display:flex;gap:6px}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;padding:3px 5px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.login{max-width:380px;margin:40px auto;background:#fff;border:1px solid var(--line);padding:22px;border-radius:14px}
+.login .field{margin:12px 0}
+.login input{width:100%}
+.hidden{display:none!important}
+.modal-back{position:fixed;inset:0;background:#171b2c88;display:grid;place-items:center;padding:16px;z-index:5}
+.modal{background:#fff;border-radius:15px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 70px #0003}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-head h2{margin:0;font-size:18px}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.formgrid .field{min-width:0}
+.formgrid input,.formgrid select,.formgrid textarea{width:100%}
+.formgrid .wide{grid-column:1/-1}
+.section-label{grid-column:1/-1;border-bottom:1px solid var(--line);padding:10px 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.note{font-size:11px;color:var(--muted)}
+.login-row{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}
+.channel-list{display:grid;gap:12px}
+.channel-line{display:grid;grid-template-columns:85px 1fr 50px;gap:8px;align-items:center;font-size:12px}
+.track{height:9px;background:#f0f1f6;border-radius:20px;overflow:hidden}
+.track span{display:block;height:100%;background:#8585e8;border-radius:20px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.detail-grid div{background:#f7f8fb;padding:12px;border-radius:9px}
+.detail-grid small{display:block;color:var(--muted)}
+.detail-grid b{font-size:18px}
+@media(max-width:900px){
+.layout{grid-template-columns:1fr}
+.side{position:static;display:flex;overflow:auto}
+.side small{display:none}
+.nav{white-space:nowrap}
+.cards{grid-template-columns:repeat(2,1fr)}
+.grid2{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+.shell{padding:18px 12px 36px}
+.top{align-items:flex-start;flex-direction:column}
+.cards{gap:8px}
+.metric{padding:12px}
+.metric .value{font-size:21px}
+.formgrid{grid-template-columns:1fr 1fr}
+.formgrid .wide,.section-label{grid-column:1/-1}
+.filters .field{flex:1}
+.filters .field.grow{min-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top">
+<div class="brand">
+<div class="logo">P</div>
+<div>
+<div class="eyebrow">CRM · Pós-graduação</div>
+<h1>Performance de campanhas</h1>
+<p>Acompanhe jornadas, disparos e experimentos em um só lugar.</p>
+</div>
+</div>
+<div class="actions">
+<button class="btn" id="importBtn">↥ Importar Insider</button>
+<button class="btn primary" id="newBtn">＋ Registrar resultado</button>
+</div>
+</header>
+
+<div id="status" class="status" role="status"></div>
+
+<section id="login" class="login">
+<h2 style="margin:0 0 4px">Acesse seu painel</h2>
+<p class="sub">Entre com seu usuário para consultar e registrar resultados.</p>
+<div class="field">
+<label>E-mail</label>
+<input id="email" type="email" placeholder="seu@email.com">
+</div>
+<div class="field">
+<label>Senha</label>
+<input id="senha" type="password" placeholder="Sua senha">
+</div>
+<button class="btn primary" id="entrar" style="width:100%">Entrar</button>
+</section>
+
+<div id="app" class="layout hidden">
+<aside class="side">
+<small>Workspace</small>
+<div class="nav active" data-view="overview"><span class="ico">▦</span> Visão geral</div>
+<div class="nav" data-view="campaigns"><span class="ico">▤</span> Campanhas</div>
+<div class="nav" data-view="channels"><span class="ico">◉</span> Canais</div>
+<div class="nav" data-view="ab"><span class="ico">⚗</span> Testes A/B</div>
+<small>Dados</small>
+<div class="nav" data-view="records"><span class="ico">☷</span> Lançamentos</div>
+</aside>
+
+<main class="main">
+<div class="filters">
+<div class="field"><label>Data inicial</label><input type="date" id="from"></div>
+<div class="field"><label>Data final</label><input type="date" id="to"></div>
+<div class="field">
+<label>Marca</label>
+<select id="brand">
+<option value="">Todas</option>
+<option>Anhanguera</option>
+<option>Unopar</option>
+</select>
+</div>
+<div class="field">
+<label>Tipo</label>
+<select id="type">
+<option value="">Todos</option>
+<option value="Jornada convencional">Jornada convencional</option>
+<option value="Disparo pontual">Disparo pontual</option>
+<option value="Teste A/B">Teste A/B</option>
+<option value="Reativação">Reativação</option>
+<option value="Transacional">Transacional</option>
+</select>
+</div>
+<div class="field">
+<label>Canal</label>
+<select id="channel">
+<option value="">Todos</option>
+<option>E-mail</option>
+<option>WhatsApp</option>
+<option>Webpush</option>
+<option>SMS</option>
+<option>Multicanal</option>
+</select>
+</div>
+<div class="field grow">
+<label>Buscar campanha</label>
+<input id="search" placeholder="Nome da campanha ou jornada">
+</div>
+<button class="btn" id="clear">Limpar</button>
+</div>
+
+<section id="overviewView">
+<div class="cards" id="metrics"></div>
+<div class="grid2">
+<section class="panel">
+<div class="panel-head">
+<div>
+<h2>Evolução de matrículas</h2>
+<div class="sub">Resultados agrupados por dia, semana ou mês</div>
+</div>
+<select id="granularity">
+<option value="day">Dia</option>
+<option value="week" selected>Semana</option>
+<option value="month">Mês</option>
+</select>
+</div>
+<div id="trend"></div>
+</section>
+<section class="panel">
+<div class="panel-head">
+<div>
+<h2>Performance por canal</h2>
+<div class="sub">Participação nas matrículas registradas</div>
+</div>
+</div>
+<div id="channelSummary" class="channel-list"></div>
+</section>
+</div>
+<section class="panel">
+<div class="panel-head">
+<div>
+<h2>Campanhas com melhor resultado</h2>
+<div class="sub">Ordenadas por matrículas no período selecionado</div>
+</div>
+<button class="linkbtn" data-goto="campaigns">Ver todas →</button>
+</div>
+<div id="topCampaigns" class="table-wrap"></div>
+</section>
+</section>
+
+<section id="campaignsView" class="panel hidden">
+<div class="panel-head">
+<div>
+<h2>Todas as campanhas</h2>
+<div class="sub">Cada linha representa uma campanha ou jornada consolidada.</div>
+</div>
+</div>
+<div id="campaignTable" class="table-wrap"></div>
+</section>
+
+<section id="channelsView" class="panel hidden">
+<div class="panel-head">
+<div>
+<h2>Análise por canal</h2>
+<div class="sub">Indicadores somados conforme os dados disponíveis em cada canal.</div>
+</div>
+</div>
+<div id="channelTable" class="table-wrap"></div>
+</section>
+
+<section id="abView" class="panel hidden">
+<div class="panel-head">
+<div>
+<h2>Testes A/B</h2>
+<div class="sub">Compare variantes cadastradas com o mesmo nome de experimento.</div>
+</div>
+<button class="btn primary" id="newAb">＋ Registrar teste</button>
+</div>
+<div id="abTable" class="table-wrap"></div>
+</section>
+
+<section id="recordsView" class="panel hidden">
+<div class="panel-head">
+<div>
+<h2>Histórico de lançamentos</h2>
+<div class="sub">Registros manuais e importações da Insider.</div>
+</div>
+<span class="pill" id="recordCount">0 registros</span>
+</div>
+<div id="recordsTable" class="table-wrap"></div>
+</section>
+</main>
+</div>
+</div>
+
+<input type="file" id="file" accept=".xlsx,.xls" hidden>
+
+<div class="modal-back hidden" id="modal">
+<div class="modal">
+<div class="modal-head">
+<div>
+<div class="eyebrow">Base de performance</div>
+<h2 id="modalTitle">Registrar resultado</h2>
+</div>
+<button class="btn" id="closeModal">✕</button>
+</div>
+<form id="recordForm">
+<input type="hidden" id="recordId">
+<div class="formgrid">
+<div class="section-label">Identificação</div>
+<div class="field wide">
+<label>Nome da campanha / jornada *</label>
+<input id="campaign" required placeholder="Ex.: Carrinho abandonado ou BF - disparo 01">
+</div>
+<div class="field">
+<label>Tipo *</label>
+<select id="recordType" required>
+<option value="Jornada convencional">Jornada convencional</option>
+<option value="Disparo pontual">Disparo pontual</option>
+<option value="Teste A/B">Teste A/B</option>
+<option value="Reativação">Reativação</option>
+<option value="Transacional">Transacional</option>
+</select>
+</div>
+<div class="field">
+<label>Marca *</label>
+<select id="recordBrand" required>
+<option>Anhanguera</option>
+<option>Unopar</option>
+<option>Ambas</option>
+</select>
+</div>
+<div class="field">
+<label>Canal *</label>
+<select id="recordChannel" required>
+<option>E-mail</option>
+<option>WhatsApp</option>
+<option>Webpush</option>
+<option>SMS</option>
+<option>Multicanal</option>
+</select>
+</div>
+<div class="field">
+<label>Data do resultado *</label>
+<input type="date" id="recordDate" required>
+</div>
+<div class="field">
+<label>Experimento (se A/B)</label>
+<input id="experiment" placeholder="Ex.: Teste assunto BF">
+</div>
+<div class="field">
+<label>Variante</label>
+<input id="variant" placeholder="A, B, controle...">
+</div>
+<div class="section-label">Indicadores</div>
+<div class="field">
+<label>Enviados</label>
+<input type="number" min="0" step="1" id="sent" value="0">
+</div>
+<div class="field">
+<label>Entregues</label>
+<input type="number" min="0" step="1" id="delivered" value="0">
+</div>
+<div class="field">
+<label>Aberturas</label>
+<input type="number" min="0" step="1" id="opens" value="0">
+</div>
+<div class="field">
+<label>Cliques</label>
+<input type="number" min="0" step="1" id="clicks" value="0">
+</div>
+<div class="field">
+<label>Matrículas</label>
+<input type="number" min="0" step="1" id="enrollments" value="0">
+</div>
+<div class="field">
+<label>Receita (R$)</label>
+<input type="number" min="0" step="0.01" id="revenue" value="0">
+</div>
+<div class="field wide">
+<label>Observações / aprendizados</label>
+<textarea id="notes" rows="2" placeholder="Contexto, hipótese do teste, observações sobre o resultado..."></textarea>
+</div>
+<div class="field wide">
+<label>Origem do dado</label>
+<select id="source">
+<option value="Manual">Registro manual</option>
+<option value="Insider">Importação Insider</option>
+</select>
+<div class="note">Taxas serão calculadas automaticamente. Deixe zero ou em branco quando a métrica não se aplicar ou não estiver disponível.</div>
+</div>
+</div>
+<div class="modal-actions">
+<button type="button" class="btn" id="cancel">Cancelar</button>
+<button class="btn primary" type="submit">Salvar resultado</button>
+</div>
+</form>
+</div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,setDoc,deleteDoc,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAqAPSAuvZKq2BFr8_pWRMKF_hHsHgUYHo",
+authDomain:"crm-mapeamento.firebaseapp.com",
+projectId:"crm-mapeamento",
+storageBucket:"crm-mapeamento.firebasestorage.app",
+messagingSenderId:"499107579796",
+appId:"1:499107579796:web:8eb3728ee7900faa077181",
+measurementId:"G-P9WK67SGDF"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let shards=[],records=[],unsubs=[];
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>Number(v||0);
+const fmt=v=>num(v).toLocaleString('pt-BR');
+const money=v=>num(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct=(a,b)=>b?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'—';
+const status=t=>{$('status').textContent=t||''};
+const sum=arr=>arr.reduce((a,x)=>{
+['sent','delivered','opens','clicks','enrollments','revenue'].forEach(k=>a[k]+=num(x[k]));
+return a;
+},{sent:0,delivered:0,opens:0,clicks:0,enrollments:0,revenue:0});
+
+const allJourneys=()=>shards.flatMap(x=>Object.values(x||{})).filter(x=>/^p[oó]s/i.test(x.squad||''));
+
+function dateKey(d,g){
+if(g==='month')return d.slice(0,7);
+if(g==='day')return d;
+let x=new Date(d+'T12:00:00');
+x.setDate(x.getDate()-(x.getDay()+6)%7);
+return x.toISOString().slice(0,10);
+}
+
+function filtered(){
+let a=$('from').value,b=$('to').value,brand=$('brand').value,type=$('type').value,channel=$('channel').value,q=$('search').value.toLowerCase();
+return records.filter(r=>
+(!a||r.date>=a)&&
+(!b||r.date<=b)&&
+(!brand||r.brand===brand||r.brand==='Ambas')&&
+(!type||r.type===type)&&
+(!channel||r.channel===channel)&&
+(!q||(`${r.campaign} ${r.experiment||''}`).toLowerCase().includes(q))
+);
+}
+
+function metric(label,value,hint){
+return `<div class="card metric"><div class="label">${label}</div><div class="value">${value}</div><div class="hint">${hint}</div></div>`;
+}
+
+function table(rows,headers){
+if(!rows.length)return '<div class="empty">Nenhum resultado encontrado para os filtros selecionados.</div>';
+return `<table><thead><tr>${headers.map(h=>`<th class="${h.num?'num':''}">${h.label}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${headers[i]?.num?'num':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function typePill(t){
+let c=t==='Teste A/B'?'ab':t==='Disparo pontual'?'pontual':t==='Jornada convencional'?'jornada':t==='Transacional'?'transacional':'';
+return `<span class="pill ${c}">${esc(t||'Não informado')}</span>`;
+}
+
+function groupedCampaigns(list){
+let m=new Map();
+list.forEach(r=>{
+let key=[r.campaign,r.type,r.brand].join('|');
+if(!m.has(key))m.set(key,{campaign:r.campaign,type:r.type,brand:r.brand,rows:[]});
+m.get(key).rows.push(r);
+});
+return [...m.values()].map(g=>({...g,...sum(g.rows)})).sort((a,b)=>b.enrollments-a.enrollments);
+}
+
+function draw(){
+let list=filtered(),s=sum(list),groups=groupedCampaigns(list);
+
+$('metrics').innerHTML=[
+metric('Matrículas',fmt(s.enrollments),'Conversão sobre entregues: '+pct(s.enrollments,s.delivered)),
+metric('Enviados',fmt(s.sent),'Taxa de entrega: '+pct(s.delivered,s.sent)),
+metric('Entregues',fmt(s.delivered),'Aberturas: '+fmt(s.opens)),
+metric('Cliques',fmt(s.clicks),'CTR sobre entregues: '+pct(s.clicks,s.delivered))
+].join('');
+
+let g=$('granularity').value,buckets={};
+list.forEach(r=>{
+let k=dateKey(r.date||'',g);
+if(k){(buckets[k]??=[]).push(r)}
+});
+let keys=Object.keys(buckets).sort().slice(-12);
+let vals=keys.map(k=>sum(buckets[k]).enrollments);
+let max=Math.max(1,...vals);
+
+$('trend').innerHTML=keys.length?
+`<div class="bars">${keys.map((k,i)=>`<div class="bar-col"><b>${fmt(vals[i])}</b><div class="bar" style="height:${Math.max(2,vals[i]/max*135)}px"></div><span>${g==='month'?k.slice(5):g==='day'?k.slice(8)+'/'+k.slice(5,7):k.slice(8)+'/'+k.slice(5,7)}</span></div>`).join('')}</div><div class="legend"><span><i></i>Matrículas</span></div>`:
+'<div class="empty">Cadastre resultados para visualizar a evolução.</div>';
+
+let chans={};
+list.forEach(r=>{
+let k=r.channel||'Não informado';
+(chans[k]??=[]).push(r);
+});
+let cs=Object.entries(chans).map(([k,v])=>[k,sum(v).enrollments]).sort((a,b)=>b[1]-a[1]);
+let cmax=Math.max(1,...cs.map(x=>x[1]));
+
+$('channelSummary').innerHTML=cs.length?
+cs.map(([k,v])=>`<div class="channel-line"><b>${esc(k)}</b><div class="track"><span style="width:${v/cmax*100}%"></span></div><strong>${fmt(v)}</strong></div>`).join(''):
+'<div class="empty">Sem dados por canal.</div>';
+
+let campRows=groups.map(x=>[
+`<b>${esc(x.campaign)}</b>`,
+typePill(x.type),
+esc(x.brand||'—'),
+esc(x.rows.length),
+fmt(x.sent),
+fmt(x.enrollments),
+pct(x.enrollments,x.delivered)
+]);
+let heads=[
+{label:'Campanha'},
+{label:'Tipo'},
+{label:'Marca'},
+{label:'Registros',num:true},
+{label:'Enviados',num:true},
+{label:'Matrículas',num:true},
+{label:'Conversão',num:true}
+];
+
+$('topCampaigns').innerHTML=table(campRows.slice(0,6),heads);
+$('campaignTable').innerHTML=table(campRows,heads);
+
+let byChannel=Object.entries(chans).map(([k,v])=>{
+let z=sum(v);
+return [
+esc(k),fmt(z.sent),fmt(z.delivered),pct(z.delivered,z.sent),
+fmt(z.opens),fmt(z.clicks),pct(z.clicks,z.delivered),
+fmt(z.enrollments),pct(z.enrollments,z.delivered)
+];
+});
+
+$('channelTable').innerHTML=table(byChannel,[
+{label:'Canal'},
+{label:'Enviados',num:true},
+{label:'Entregues',num:true},
+{label:'Entrega',num:true},
+{label:'Aberturas',num:true},
+{label:'Cliques',num:true},
+{label:'CTR',num:true},
+{label:'Matrículas',num:true},
+{label:'Conversão',num:true}
+]);
+
+let abs=list.filter(r=>r.type==='Teste A/B');
+let exps={};
+abs.forEach(r=>{
+let k=r.experiment||r.campaign;
+(exps[k]??=[]).push(r);
+});
+
+$('abTable').innerHTML=Object.keys(exps).length?
+Object.entries(exps).map(([k,v])=>
+`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(k)}</b><div class="detail-grid" style="margin-top:9px">${v.map(r=>`<div><small>Variante ${esc(r.variant||'—')}</small><b>${fmt(r.enrollments)} matrículas</b><small>Conversão ${pct(r.enrollments,r.delivered)}</small></div>`).join('')}</div></div>`
+).join(''):
+'<div class="empty">Ainda não há testes A/B cadastrados. Registre um teste e informe o nome do experimento e a variante.</div>';
+
+$('recordCount').textContent=list.length+' registros';
+
+let rr=list.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(r=>[
+`<b>${esc(r.campaign)}</b><div class="note">${esc(r.experiment||'')}</div>`,
+typePill(r.type),
+esc(r.brand||'—'),
+esc(r.channel||'—'),
+esc(r.date||'—'),
+fmt(r.enrollments),
+`<span class="pill">${esc(r.source||'Manual')}</span>`,
+`<div class="row-actions"><button class="linkbtn" data-edit="${esc(r.id)}">Editar</button><button class="linkbtn" data-delete="${esc(r.id)}">Excluir</button></div>`
+]);
+
+$('recordsTable').innerHTML=table(rr,[
+{label:'Campanha'},
+{label:'Tipo'},
+{label:'Marca'},
+{label:'Canal'},
+{label:'Data'},
+{label:'Matrículas',num:true},
+{label:'Origem'},
+{label:'Ações'}
+]);
+}
+
+function openModal(r=null,defaultType='Jornada convencional'){
+$('recordForm').reset();
+$('recordId').value=r?.id||'';
+$('modalTitle').textContent=r?'Editar resultado':'Registrar resultado';
+$('recordType').value=r?.type||defaultType;
+$('recordDate').value=r?.date||new Date().toISOString().slice(0,10);
+$('campaign').value=r?.campaign||'';
+$('recordBrand').value=r?.brand||'Anhanguera';
+$('recordChannel').value=r?.channel||'E-mail';
+$('experiment').value=r?.experiment||'';
+$('variant').value=r?.variant||'';
+$('sent').value=r?.sent??0;
+$('delivered').value=r?.delivered??0;
+$('opens').value=r?.opens??0;
+$('clicks').value=r?.clicks??0;
+$('enrollments').value=r?.enrollments??0;
+$('revenue').value=r?.revenue??0;
+$('notes').value=r?.notes||'';
+$('source').value=r?.source||'Manual';
+$('modal').classList.remove('hidden');
+}
+
+function closeModal(){
+$('modal').classList.add('hidden');
+}
+
+$('recordForm').onsubmit=async e=>{
+e.preventDefault();
+let id=$('recordId').value||('manual_'+Date.now());
+let r={
+id,
+campaign:$('campaign').value.trim(),
+type:$('recordType').value,
+brand:$('recordBrand').value,
+channel:$('recordChannel').value,
+date:$('recordDate').value,
+experiment:$('experiment').value.trim(),
+variant:$('variant').value.trim(),
+sent:num($('sent').value),
+delivered:num($('delivered').value),
+opens:num($('opens').value),
+clicks:num($('clicks').value),
+enrollments:num($('enrollments').value),
+revenue:num($('revenue').value),
+notes:$('notes').value.trim(),
+source:$('source').value,
+updatedAt:new Date().toISOString()
+};
+try{
+await setDoc(doc(db,'resultados_pos',id),r);
+records=[...records.filter(x=>x.id!==id),r];
+closeModal();
+draw();
+status('Resultado salvo com sucesso.');
+}catch(err){
+status('Não foi possível salvar. Verifique sua conexão e as permissões do Firestore.');
+}
+};
+
+$('newBtn').onclick=()=>openModal();
+$('newAb').onclick=()=>openModal(null,'Teste A/B');
+$('closeModal').onclick=$('cancel').onclick=closeModal;
+$('modal').onclick=e=>{
+if(e.target===$('modal'))closeModal();
+};
+$('importBtn').onclick=()=>$('file').click();
+
+function parseInsider(rows){
+const numv=v=>Number(String(v??'').replace(/,/g,''))||0;
+const after=t=>{
+for(const r of rows){
+let i=r.indexOf(t);
+if(i>=0)return String(r.slice(i+1).find(x=>x!==''&&x!=null)??'');
+}
+return '';
+};
+let dates=(after('Report Time Interval').match(/\d{2}\.\d{2}\.\d{4}/g)||[]).map(d=>d.split('.').reverse().join('-'));
+let h=rows.findIndex(r=>r.includes('Total Clicks')&&r.includes('Dropped'));
+let jid=after('Journey ID');
+if(dates.length<2||h<0||!jid)throw Error('Arquivo não reconhecido como relatório de jornada da Insider.');
+let col=n=>rows[h].indexOf(n),steps=[];
+for(let i=h+1;i<rows.length&&rows[i][0];i++){
+let r=rows[i];
+steps.push({
+campaign:String(r[0]),
+channel:'Multicanal',
+sent:numv(r[col('Sent')]),
+delivered:numv(r[col('Delivered')]),
+opens:numv(r[col('Total Opens')]),
+clicks:numv(r[col('Total Clicks')]),
+enrollments:numv(r[col('Conversions')]),
+revenue:numv(r[col('Revenue')])
+});
+}
+return {jid,date:dates[0],end:dates[1],steps};
+}
+
+$('file').onchange=async e=>{
+for(const f of e.target.files){
+try{
+let wb=XLSX.read(await f.arrayBuffer());
+let rows=XLSX.utils.sheet_to_json(wb.Sheets.Report||wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
+let r=parseInsider(rows);
+if(r.date!==r.end)throw Error('Exporte um único dia por arquivo.');
+let matches=allJourneys().filter(j=>String(j.id).trim()===r.jid);
+if(matches.length!==1)throw Error(`ID ${r.jid}: ${matches.length} jornadas de Pós encontradas; é necessário encontrar exatamente uma.`);
+let j=matches[0];
+let s=r.steps.reduce((a,x)=>{
+['sent','delivered','opens','clicks','enrollments','revenue'].forEach(k=>a[k]+=x[k]);
+return a;
+},{sent:0,delivered:0,opens:0,clicks:0,enrollments:0,revenue:0});
+let old=records.find(x=>x.id===r.jid+'_'+r.date);
+let rec={
+id:r.jid+'_'+r.date,
+campaign:j.nome||'Jornada '+r.jid,
+type:'Jornada convencional',
+brand:j.marca||j.brand||'Não identificada',
+channel:'Multicanal',
+date:r.date,
+...s,
+experiment:'',
+variant:'',
+source:'Insider',
+journeyId:r.jid,
+steps:r.steps,
+notes:'Importado do relatório diário da Insider.',
+updatedAt:new Date().toISOString()
+};
+await setDoc(doc(db,'resultados_pos',rec.id),rec);
+records=[...records.filter(x=>x.id!==rec.id),rec];
+status('Importado: '+rec.campaign+' · '+r.date+(old?' (registro atualizado)':''));
+}catch(err){
+status(f.name+': '+(err.message||'falha na importação'));
+}
+}
+e.target.value='';
+draw();
+};
+
+$('entrar').onclick=()=>signInWithEmailAndPassword(auth,$('email').value,$('senha').value).catch(()=>status('E-mail ou senha não conferem.'));
+
+['from','to','brand','type','channel','search','granularity'].forEach(id=>$(id).addEventListener('input',draw));
+
+$('clear').onclick=()=>{
+['from','to','brand','type','channel','search'].forEach(id=>$(id).value='');
+draw();
+};
+
+function showView(v){
+['overview','campaigns','channels','ab','records'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));
+document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
+draw();
+}
+
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>showView(n.dataset.view));
+document.querySelectorAll('[data-goto]').forEach(n=>n.onclick=()=>showView(n.dataset.goto));
+
+document.addEventListener('click',async e=>{
+let edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
+if(edit){
+let r=records.find(x=>x.id===edit.dataset.edit);
+if(r)openModal(r);
+}
+if(del){
+let id=del.dataset.delete;
+if(confirm('Excluir este lançamento? Esta ação não pode ser desfeita.')){
+try{
+await deleteDoc(doc(db,'resultados_pos',id));
+records=records.filter(x=>x.id!==id);
+draw();
+status('Lançamento excluído.');
+}catch(err){
+status('Não foi possível excluir o lançamento.');
+}
+}
+}
+});
+
+onAuthStateChanged(auth,u=>{
+$('login').classList.toggle('hidden',!!u);
+$('app').classList.toggle('hidden',!u);
+unsubs.forEach(f=>f());
+unsubs=[];
+if(!u)return;
+status('');
+unsubs=[...Array(8)].map((_,i)=>
+onSnapshot(doc(db,'shards','rec_'+i),s=>{
+shards[i]=s.data()?.records||{};
+},()=>status('Falha ao carregar o cadastro de jornadas.'))
+);
+unsubs.push(onSnapshot(collection(db,'resultados_pos'),s=>{
+records=s.docs.map(d=>({...d.data(),id:d.id}));
+draw();
+},()=>status('Falha ao carregar resultados. Confira as permissões do Firestore.')));
+});
+</script>
+</body>
+</html>
