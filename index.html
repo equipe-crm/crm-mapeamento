@@ -1237,20 +1237,20 @@ function normalizeFunnelStage(squad, rawStage, fullText = '') {
   const aliasText = rawClean.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   // Nomes padronizados para filtros; mantém compatibilidade com registros antigos.
   if (/^(fim|topo)$/.test(aliasText)) return '';
-  if (/^(inscritos\s*[-–:]?\s*meio\s+inscritos\s+e\s+pagamento|meio\s*[-–:]?\s*inscritos|inscritos\s+e\s+pagamento)$/.test(aliasText)) return 'Inscritos';
+  if (/^(inscritos\s*[-–:]?\s*meio\s+inscritos\s+e\s+pagamento|meio\s*[-–:]?\s*inscritos|inscritos\s+e\s+pagamento)$/.test(aliasText)) return 'PMA';
   if (/^leads\s*[-–:]?\s*topo\s*[·–-]?\s*captacao(\s+e\s+inscritos)?$/.test(aliasText)) return 'Leads';
   if (/^matriculado\s*[-–:]?\s*fundo\s+matriculado\s+medicina$/.test(aliasText)) return 'Matriculado';
   if (/^pdm\s*[-–:]?\s*aprovado aguardando matricula$/.test(aliasText)) return 'PDM';
   if (/^pdp\s*[-–:]?\s*aguardando realizacao de prova$/.test(aliasText)) return 'PDP';
   if (/^pda\s*[-–:]?\s*aguardando aceite de contrato$/.test(aliasText)) return 'PDA';
-  if (/^(fundo\s*[-–:]?\s*matricula|matricula)$/.test(aliasText)) return 'Matrícula';
-  if (/^(inscritos\s+e\s+leads|inscritos\s+na\s+lp|meio|meios|pma|inscritos)$/.test(aliasText)) return 'Inscritos';
+  if (/^(fundo\s*[-–:]?\s*matricula|matricula)$/.test(aliasText)) return squad === 'Pós-Graduação' ? 'Matrícula' : 'Matriculado';
+  if (/^(inscritos\s+e\s+leads|inscritos\s+na\s+lp|meio|meios|pma|inscritos)$/.test(aliasText)) return 'PMA';
   if (/^(leads\s*\+\s*inscritos|topo\s*[-–:]?\s*leads?|leadas?|leads)$/.test(aliasText)) return 'Leads';
   if (CUSTOM_FUNNELS[squad] && Array.isArray(CUSTOM_FUNNELS[squad]) && CUSTOM_FUNNELS[squad].length) {
     const match = CUSTOM_FUNNELS[squad].find(s => s.key.toLowerCase() === rawClean.toLowerCase());
     if (match) return match.key;
   }
-  const canonicalStage = ['Leads','PDP','PDM','PDA','PMA'].find(stage => stage.toLowerCase() === rawClean.toLowerCase());
+  const canonicalStage = ['Leads','PDP','PDM','PDA','PMA','Matriculado'].find(stage => stage.toLowerCase() === rawClean.toLowerCase());
   if (canonicalStage) return canonicalStage;
   if (CUSTOM_FUNNELS[squad] && Array.isArray(CUSTOM_FUNNELS[squad]) && CUSTOM_FUNNELS[squad].length) {
     return rawClean || CUSTOM_FUNNELS[squad][0].key;
@@ -2772,7 +2772,7 @@ const FUNNEL_DISPLAY_DEFINITIONS = {
   };
 
 
-const FUNNEL_STAGE_ORDER = ['Leads', 'PDM', 'PDP', 'PDA', 'PMA', 'Matriculado'];
+const FUNNEL_STAGE_ORDER = ['Leads', 'PDM', 'PDP', 'PDA', 'PMA', 'Matriculado', 'Matrícula'];
 function funnelStageRank(key) {
   const i = FUNNEL_STAGE_ORDER.indexOf(key);
   return i < 0 ? FUNNEL_STAGE_ORDER.length : i;
@@ -2813,8 +2813,9 @@ function funnelDiagram(rs, squadName) {
       ${!stages ? `<div class="sub" style="margin:8px 0 2px">Etapas do funil: a configurar.</div>` : `
         <div class="funnel-summary-grid">
           ${stages.map(st => {
-            const count = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === st.key).length;
-            const stageRows = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === st.key);
+            const stageKey = normalizeFunnelStage(squadName, st.key);
+            const stageRows = rs.filter(r => r.kind !== 'A' && normalizeStageForCount(r) === stageKey);
+            const count = stageRows.length;
             // Mesma regra de compatibilidade usada no formulário para registros antigos.
             const isNonConventional = r => r.journeyType === 'nonconventional' || (r.journeyType == null && !!r.fim && !String(r.abTest || '').trim());
             const nonConventional = stageRows.filter(isNonConventional).length;
