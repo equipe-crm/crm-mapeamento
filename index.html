@@ -1221,6 +1221,7 @@ function normalizeSquad(sq) {
   const raw = (sq || '').trim();
   if (!raw) return 'Graduação';
   const s = raw.toLowerCase();
+  if (/^p[oó]s([\s-]*gradua[cç][aã]o)?$/.test(s)) return 'Pós-Graduação';
   if (s === 'graduação' || s === 'graduacao') return 'Graduação';
   if (s === 'pós-graduação' || s === 'pos-graduacao' || s === 'pós' || s === 'pos') return 'Pós-Graduação';
   if (s === 'medicina') return 'Medicina';
@@ -1236,7 +1237,8 @@ function normalizeFunnelStage(squad, rawStage, fullText = '') {
   // Unifica variações equivalentes para reduzir duplicidade nos filtros do Kanban.
   const aliasText = rawClean.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   // Nomes padronizados para filtros; mantém compatibilidade com registros antigos.
-  if (/^(fim|topo)$/.test(aliasText)) return '';
+  if (aliasText === 'topo') return 'Leads';
+  if (aliasText === 'fim' || (squad === 'Pós-Graduação' && aliasText === 'matriculado')) return squad === 'Pós-Graduação' ? 'Matrícula' : 'Matriculado';
   if (/^(inscritos\s*[-–:]?\s*meio\s+inscritos\s+e\s+pagamento|meio\s*[-–:]?\s*inscritos|inscritos\s+e\s+pagamento)$/.test(aliasText)) return 'PMA';
   if (/^leads\s*[-–:]?\s*topo\s*[·–-]?\s*captacao(\s+e\s+inscritos)?$/.test(aliasText)) return 'Leads';
   if (/^matriculado\s*[-–:]?\s*fundo\s+matriculado\s+medicina$/.test(aliasText)) return 'Matriculado';
@@ -2767,7 +2769,8 @@ const FUNNEL_DISPLAY_DEFINITIONS = {
     ],
     'Pós-Graduação': [
       { key:'Leads', desc:'Captação e geração de interessados', color:'#4c1d95' },
-      { key:'PMA', desc:'Inscrição e pagamento', color:'#0f766e' }
+      { key:'PMA', desc:'Inscrição e pagamento', color:'#0f766e' },
+      { key:'Matrícula', desc:'Conversão final', color:'#16a34a' }
     ]
   };
 
@@ -2823,7 +2826,13 @@ function funnelDiagram(rs, squadName) {
             const abRows = stageRows.filter(r => r.journeyType === 'ab' || String(r.abTest || '').trim());
             return `<div class="funnel-summary-item"><div class="funnel-summary-top"><span class="funnel-summary-dot" style="background:${st.color}"></span><b>${st.key}</b><strong>${count}</strong></div><div class="funnel-summary-desc">${e(st.desc)}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px"><span>Convencionais: <b>${conventional}</b></span><span>Jornadas Auxiliares: <b>${nonConventional}</b></span></div><div style="margin-top:8px;font-size:12px"><span>Testes A/B em andamento: <b>${abRows.length}</b></span></div></div>`;
           }).join('')}
-        </div>`}
+        </div>
+        ${(() => {
+          const journeys = rs.filter(r => r.kind !== 'A');
+          const keys = new Set(stages.map(st => normalizeFunnelStage(squadName, st.key)));
+          const outside = journeys.filter(r => !keys.has(normalizeStageForCount(r)));
+          return `<div class="sub" style="margin-top:10px">Total de jornadas: <b>${journeys.length}</b>${outside.length ? ` · Fora das etapas acima: <b>${outside.length}</b> (ID ${outside.map(r => e(r.id || 'sem ID')).join(', ')})` : ''}</div>`;
+        })()}`}
     </div>
   `;
 }
