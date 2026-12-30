@@ -1553,15 +1553,25 @@ function importSpreadsheet(text) {
 
     // só atualiza registros que já existiam ANTES da importação (cada um uma única vez);
     // linhas com o mesmo ID dentro da própria planilha viram registros separados.
-    const existingIdx = RAW.findIndex(x => before.has(x.uid) && !used.has(x.uid)
+    const matches = x => before.has(x.uid) && !used.has(x.uid)
       && normalizeSquad(x.squad) === squad
       && (!rawMarca || !x.marca || low(x.marca) === low(rawMarca))
-      && (rawId ? low(x.id) === low(rawId) : (!x.id && low(x.nome) === low(payload.nome))));
+      && (rawId ? low(x.id) === low(rawId) : (!x.id && low(x.nome) === low(payload.nome)));
+    // com ID repetido, prefere o registro de mesmo nome
+    let existingIdx = RAW.findIndex(x => matches(x) && low(x.nome) === low(payload.nome));
+    if (existingIdx < 0) existingIdx = RAW.findIndex(matches);
 
     if (existingIdx >= 0) {
       const old = RAW[existingIdx];
       used.add(old.uid);
       ['resp', 'prio', 'tax', 'hora'].forEach(k => { if (!payload[k]) payload[k] = old[k] || ''; });
+      // Coluna que não existe na planilha não pode apagar o que já está salvo.
+      const fields = { diasJornada: 'dias', abMetric: 'metric', abDuration: 'duration', pecaLink: 'peca', sprintN: 'sprint',
+        st: 'status', iniS: 'ini', fimS: 'fim', canais: 'canais', etapa: 'etapa', pub: 'publico', obj: 'objetivo', vol: 'vol', link: 'link', obs: 'obs' };
+      Object.entries(fields).forEach(([key, c]) => { if (col[c] < 0) delete payload[key]; });
+      // "Jornada" sozinho não diz se é auxiliar ou teste A/B: mantém o que estava.
+      if (kind === 'J' && !/teste|a\s*\/\s*b|auxiliar|convencional/i.test(rawTipo)) { delete payload.journeyType; delete payload.abTest; }
+      else if (col.ab < 0 && old.abTest && jt === 'ab') delete payload.abTest;
       RAW[existingIdx] = { ...old, ...payload, uid: old.uid, qa: old.qa || {} };
       updated++;
     } else {
