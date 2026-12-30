@@ -2197,7 +2197,7 @@ function renderTbl() {
   if (!tblEl) return;
   let rs = scope(TV === 'kanban').filter(matchQ);
   if (OPS_ALERT_FILTER) rs = rs.filter(r => matchesOpsAlert(r, OPS_ALERT_FILTER));
-  if (TV === 'kanban') { if (KETAPA_FILTER !== 'all') rs = rs.filter(r => String(r.etapaNorm || '').trim() === KETAPA_FILTER); if (KTYPE_FILTER === 'journey') rs = rs.filter(r => r.kind !== 'A'); else if (KTYPE_FILTER === 'adhoc') rs = rs.filter(r => r.kind === 'A'); else if (KTYPE_FILTER === 'ab') rs = rs.filter(r => r.journeyType === 'ab' && r.kind !== 'A'); updateBulkBar(); return renderKanban(tblEl, rs); }
+  if (TV === 'kanban') { if (KETAPA_FILTER !== 'all') rs = rs.filter(r => normalizeFunnelStage(r.squad, r.etapaNorm || r.etapa || '') === KETAPA_FILTER); if (KTYPE_FILTER === 'journey') rs = rs.filter(r => r.kind !== 'A'); else if (KTYPE_FILTER === 'adhoc') rs = rs.filter(r => r.kind === 'A'); else if (KTYPE_FILTER === 'ab') rs = rs.filter(r => r.journeyType === 'ab' && r.kind !== 'A'); updateBulkBar(); return renderKanban(tblEl, rs); }
 
   const C = cols();
   let get = C[S.k];
@@ -3456,6 +3456,8 @@ function deleteRecord(uid) {
 7. RENDERIZAÇÃO PRINCIPAL E EVENTOS
    ========================================================================= */
 function go(v) {
+  KETAPA_FILTER = 'all';
+  KTYPE_FILTER = 'all';
   SEL.clear();
   OPS_ALERT_FILTER = '';
   const V = getViewsMap();
@@ -3710,6 +3712,19 @@ document.addEventListener('click', ev => {
   if (q('[data-imp]')) return document.getElementById('fi').click();
   if (q('[data-json-imp]')) return document.getElementById('fiJson').click();
   if (q('[data-json-exp]')) {
+    const sq = getActiveSquadForView(view);
+    if (sq) {
+      // Aba de squad: arquivo leve, só dela (sem histórico, checklist, links e campos vazios).
+      const records = RAW.filter(r => normalizeSquad(r.squad) === sq).map(r =>
+        Object.fromEntries(Object.entries(r).filter(([k, v]) => !['hist', 'qa', 'link'].includes(k) && v !== '' && v != null)));
+      const payload = { squad: sq, customFunnels: CUSTOM_FUNNELS[sq] ? { [sq]: CUSTOM_FUNNELS[sq] } : {}, records };
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+      link.download = `crm_${sq.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\W+/g, '-').toLowerCase()}_${currentYM}.json`;
+      link.click();
+      showToast(`Backup de ${sq} baixado (${records.length} registros).`);
+      return;
+    }
     const backupPayload = {
       customSquads: CUSTOM_SQUADS,
       customFunnels: CUSTOM_FUNNELS,
